@@ -143,6 +143,8 @@ test('preferências valem na hora e são mantidas', async ({ page }) => {
   await page.getByRole('switch', { name: 'Tema claro' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
   await page.getByRole('switch', { name: 'Finanças' }).click();
+  // O botão só muda depois de gravar no aparelho; a partir daí, recarregar não pode perder nada.
+  await expect(page.getByRole('switch', { name: 'Finanças' })).not.toBeChecked();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
   await expect(page.getByRole('switch', { name: 'Finanças' })).not.toBeChecked();
