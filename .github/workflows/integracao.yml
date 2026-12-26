@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -38,7 +39,7 @@ jobs:
   # Veja docs/publicacao.md.
   publicar:
     needs: verificar
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.PUBLICAR_PAGES == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLICAR_PAGES == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -48,6 +49,14 @@ jobs:
       name: github-pages
       url: ${{ steps.publicacao.outputs.page_url }}
     steps:
+      - name: Conferir o identificador do Google
+        env:
+          ID_DO_CLIENTE: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+        run: |
+          if ! [[ "$ID_DO_CLIENTE" =~ ^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$ ]]; then
+            echo "::error::VITE_GOOGLE_CLIENT_ID está vazia ou não é um ID de cliente. Veja docs/publicacao.md."
+            exit 1
+          fi
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
