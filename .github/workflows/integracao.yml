@@ -35,11 +35,11 @@ jobs:
           name: relatorio-de-interface
           path: playwright-report
 
-  # Só roda depois que a variável PUBLICAR_PAGES for criada com o valor "true".
-  # Veja docs/publicacao.md.
+  # O ID do cliente é público. Aceitamos variável ou secret para a configuração
+  # funcionar em qualquer um dos dois lugares. Veja docs/publicacao.md.
   publicar:
     needs: verificar
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLICAR_PAGES == 'true'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -51,7 +51,7 @@ jobs:
     steps:
       - name: Conferir o identificador do Google
         env:
-          ID_DO_CLIENTE: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          ID_DO_CLIENTE: ${{ vars.VITE_GOOGLE_CLIENT_ID || secrets.VITE_GOOGLE_CLIENT_ID }}
         run: |
           if ! [[ "$ID_DO_CLIENTE" =~ ^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$ ]]; then
             echo "::error::VITE_GOOGLE_CLIENT_ID está vazia ou não é um ID de cliente. Veja docs/publicacao.md."
@@ -65,7 +65,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID || secrets.VITE_GOOGLE_CLIENT_ID }}
           VITE_CAMINHO_BASE: /${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
