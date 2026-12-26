@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+:root {
+  --fundo: #121316;
+  --menu: #191b20;
+  --cartao: #22252b;
+  --borda: #343840;
+  --texto: #f1f1f1;
+  --secundario: #a0a4ad;
+  --sucesso: #5ea882;
+  --atencao: #d9ad5b;
+  --erro: #e07a7a;
+  --destaque: #c0a080;
+  --destaque-texto: #c0a080;
+  --sobre-destaque: #121316;
+  color-scheme: dark;
+}
+
+[data-tema='claro'] {
+  --fundo: #f6f5f2;
+  --menu: #efede8;
+  --cartao: #ffffff;
+  --borda: #d6d3cb;
+  --texto: #1d1e22;
+  --secundario: #5a5e68;
+  --sucesso: #2b7450;
+  --atencao: #8a5d0b;
+  --erro: #b23a3a;
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-fundo: var(--fundo);
+  --color-menu: var(--menu);
+  --color-cartao: var(--cartao);
+  --color-borda: var(--borda);
+  --color-texto: var(--texto);
+  --color-secundario: var(--secundario);
+  --color-sucesso: var(--sucesso);
+  --color-atencao: var(--atencao);
+  --color-erro: var(--erro);
+  --color-destaque: var(--destaque);
+  --color-destaque-texto: var(--destaque-texto);
+  --color-sobre-destaque: var(--sobre-destaque);
+}
+
+@layer base {
+  body {
+    @apply bg-fundo text-texto antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--destaque-texto);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

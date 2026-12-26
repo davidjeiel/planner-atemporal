@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { gravarContaLocal, lerContaLocal } from '@/auth/conta-local';
+import { Autorizacao, carregarGoogle, ErroEntrada, type Conta, type FalhaEntrada } from '@/auth/google';
+import { BancoLocal } from '@/data/banco';
+import { usePreferencias } from '@/modules/configuracoes/preferencias';
+import { calcularEstado } from '@/sync/estado';
+import { MENSAGENS, Sincronizador } from '@/sync/sincronizador';
+import { AvisoFlutuante } from './AvisoFlutuante';
+import { ContextoPlanner } from './contexto';
+import { Entrada } from './Entrada';
+import { Rotas } from './Rotas';
+import { aplicarAparencia } from './tema';
+
+const CLIENTE_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
+const autorizacao = new Autorizacao(CLIENTE_ID ?? '');
+
+const FALHAS: Record<FalhaEntrada, string> = {
+  'janela-fechada': 'A janela do Google foi fechada antes de terminar. Tente de novo quando quiser.',
+  'janela-bloqueada': 'O navegador bloqueou a janela do Google. Permita janelas deste site e tente de novo.',
+  'permissao-negada': 'Sem a permissão do Google Drive, o planner não tem onde guardar seus dados. Tente de novo e mantenha a opção marcada.',
+  'sem-conexao': 'Não foi possível falar com o Google. Confira sua internet.',
+  desconhecida: 'O Google não concluiu a entrada. Tente de novo em instantes.',
+};
+
+export function App() {
+  const [conta, setConta] = useState(lerContaLocal);
+  const [conectando, setConectando] = useState(false);
+  const [falha, setFalha] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Sem internet, o script é pedido de novo no próximo toque em Conectar.
+    if (CLIENTE_ID) carregarGoogle().catch(() => undefined);
+  }, []);
+
+  const conectar = useCallback(async () => {
+    setConectando(true);
+    setFalha(null);
+    try {
+      const nova = await autorizacao.entrar(conta?.email);
+      gravarContaLocal(nova);
+      // Escolher outra conta abre outro banco local; os dados das duas nunca se misturam.
+      setConta((atual) => (atual?.id === nova.id && atual.email === nova.email && atual.nome === nova.nome ? atual : nova));
+      void navigator.storage?.persist?.();
+    } catch (erro) {
+      setFalha(FALHAS[erro instanceof ErroEntrada ? erro.motivo : 'desconhecida']);
+    } finally {
+      setConectando(false);
+    }
+  }, [conta]);
+
+  const sair = useCallback(() => {
+    autorizacao.invalidar();
+    gravarContaLocal(null);
+    setConta(null);
+  }, []);
+
+  return (
+    <>
+      {conta ? (
+        <ContaAberta key={conta.id} conta={conta} conectar={() => void conectar()} conectando={conectando} aoSair={sair} />
+      ) : (
+        <Entrada configurado={Boolean(CLIENTE_ID)} conectar={() => void conectar()} conectando={conectando} />
+      )}
+      <AvisoFlutuante mensagem={falha} aoFechar={() => setFalha(null)} />
+    </>
+  );
+}
+
+const observarRede = (aviso: () => void) => {
+  window.addEventListener('online', aviso);
+  window.addEventListener('offline', aviso);
+  return () => {
+    window.removeEventListener('online', aviso);
+    window.removeEventListener('offline', aviso);
+  };
+};
+const observarAutorizacao = (aviso: () => void) => autorizacao.observar(aviso);
+
+function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; conectar: () => void; conectando: boolean; aoSair: () => void }) {
+  const [banco] = useState(() => new BancoLocal(conta.id));
+  const [sincronizador] = useState(() => new Sincronizador(banco, autorizacao));
+  const preferencias = usePreferencias(banco);
+  const motor = useSyncExternalStore(sincronizador.observar, sincronizador.estado);
+  const online = useSyncExternalStore(observarRede, () => navigator.onLine);
+  const autorizado = useSyncExternalStore(observarAutorizacao, () => autorizacao.token() !== null);
+  const fila = useLiveQuery(
+    async () => ({
+      pendentes: await banco.revisoes.where('envio').notEqual('enviada').count(),
+      conflitos: await banco.registros.where({ conflito: 1 }).count(),
+      ultima: (await banco.lerMeta<string>('ultima_sincronizacao')) ?? null,
+    }),
+    [banco],
+  );
+
+  useEffect(() => sincronizador.iniciar(), [sincronizador]);
+  useEffect(() => {
+    if (autorizado) void sincronizador.executar();
+  }, [autorizado, sincronizador]);
+  useEffect(() => {
+    if (preferencias) aplicarAparencia(preferencias);
+  }, [preferencias]);
+
+  const sair = useCallback(
+    async ({ apagarDados }: { apagarDados: boolean }) => {
+      if (apagarDados) await banco.delete();
+      else banco.close();
+      aoSair();
+    },
+    [banco, aoSair],
+  );
+
+  const planner = useMemo(() => {
+    if (!preferencias || !fila) return null;
+    const situacao = {
+      configurado: Boolean(CLIENTE_ID),
+      online,
+      autorizado,
+      sincronizando: motor.sincronizando,
+      erro: motor.problema && MENSAGENS[motor.problema],
+      ...fila,
+    };
+    return { conta, banco, preferencias, sincronizador, situacao, estado: calcularEstado(situacao), problema: motor.problema, conectar, conectando, sair };
+  }, [preferencias, fila, online, autorizado, motor, conta, banco, sincronizador, conectar, conectando, sair]);
+
+  if (!planner) return <p className="p-8 text-secundario">Abrindo seu planner…</p>;
+  return (
+    <ContextoPlanner value={planner}>
+      <Rotas />
+    </ContextoPlanner>
+  );
+}
