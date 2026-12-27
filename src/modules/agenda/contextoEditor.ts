@@ -13,7 +13,7 @@ export interface Padroes {
 /** Registros editados por uma ficha comum. */
 export type NomeDaFicha = Extract<
   NomeEntidade,
-  'projetos' | 'habitos' | 'metas' | 'treinos' | 'exercicios' | 'consultas' | 'registros_saude' | 'transacoes' | 'categorias' | 'contas' | 'cartoes' | 'reservas' | 'investimentos'
+  'projetos' | 'habitos' | 'metas' | 'treinos' | 'exercicios' | 'consultas' | 'registros_saude' | 'medidas' | 'transacoes' | 'categorias' | 'contas' | 'cartoes' | 'reservas' | 'investimentos'
   | 'perguntas' | 'autoconhecimento' | 'memorias' | 'visao' | 'biblioteca' | 'compras' | 'refeicoes' | 'rotinas' | 'viagens' | 'checklists'
 >;
 export interface Editor {

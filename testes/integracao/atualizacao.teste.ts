@@ -30,7 +30,7 @@ it('uma planilha da Fase 1 ganha as abas novas e mantém o que tinha, no aparelh
   await sincronizar(antigo, pedir, {});
   expect(google.aba('Notas')).toHaveLength(linhas);
   expect(google.aba('Tarefas')).toHaveLength(2);
-  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '5']);
+  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '6']);
 
   const novo = new BancoLocal('atualizacao-2');
   await sincronizar(novo, pedir, {});
@@ -99,4 +99,26 @@ it('uma planilha da Fase 4 ganha a coluna de categoria no fim das notas', async 
   const novo = new BancoLocal('atualizacao-8');
   await sincronizar(novo, pedir, {});
   expect((await listar(novo, 'notas'))[0]?.campos).toMatchObject({ titulo: 'Nota antiga', fixada: true, categoria: 'Estudos' });
+});
+
+it('uma planilha da versão 5 ganha a aba de medidas, e dois aparelhos completam o mesmo dia', async () => {
+  const pedir = criarCliente({ token: () => 'token-valido', invalidar: () => undefined });
+  const antigo = new BancoLocal('atualizacao-9');
+  await salvar(antigo, 'registros_saude', 'r1', { campos: { titulo: 'Pressão', tipo: 'medida' } });
+  await sincronizar(antigo, pedir, {});
+  const abas = [...google.planilhas.values()][0]!;
+  abas.splice(0, abas.length, ...abas.filter((a) => a.title !== 'Medidas corporais'));
+  google.aba('Controle de sincronização').find((l) => l[0] === 'versao_esquema')![1] = '5';
+  const { medidas: _, ...cursores } = (await antigo.lerMeta<Record<string, unknown>>('cursores'))!;
+  await antigo.gravarMeta('cursores', cursores);
+
+  await salvar(antigo, 'medidas', '2027-03-10', { data_ref: '2027-03-10', campos: { peso: 80.5 } });
+  await sincronizar(antigo, pedir, {});
+  expect(google.aba('Medidas corporais')).toHaveLength(2);
+  const novo = new BancoLocal('atualizacao-10');
+  await salvar(novo, 'medidas', '2027-03-10', { data_ref: '2027-03-10', campos: { cintura: 82.5 } });
+  await sincronizar(novo, pedir, {});
+  await sincronizar(antigo, pedir, {});
+  for (const b of [antigo, novo]) expect(await listar(b, 'medidas')).toMatchObject([{ conflito: 0, campos: { peso: 80.5, cintura: 82.5 } }]);
+  expect((await listar(novo, 'registros_saude')).map((r) => r.campos.titulo)).toEqual(['Pressão']);
 });
