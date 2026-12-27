@@ -165,6 +165,8 @@ test('exporta em JSON e apaga os dados ao sair', async ({ page }) => {
 
 for (const tema of ['escuro', 'claro']) {
   test(`acessível no tema ${tema} e sem rolagem lateral`, async ({ page }) => {
+    // São muitas páginas, e a máquina do GitHub é mais lenta.
+    test.setTimeout(120_000);
     await entrar(page);
     if (tema === 'claro') {
       await page.goto('./#/configuracoes');

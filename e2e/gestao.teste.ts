@@ -167,7 +167,7 @@ test('uma consulta aparece no calendário, e os medicamentos só depois de ligad
 
 for (const tema of ['escuro', 'claro']) {
   test(`telas preenchidas acessíveis no tema ${tema} e sem rolagem lateral`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     await entrar(page);
     if (tema === 'claro') {
       await page.goto('./#/configuracoes');
