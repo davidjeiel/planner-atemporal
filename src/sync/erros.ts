@@ -24,3 +24,7 @@ export class ErroGoogle extends Error {
     super(`O Google respondeu com o erro ${codigo}.`);
   }
 }
+/** A agenda do planner não existe mais no Google. */
+export class ErroAgendaAusente extends Error {
+  override name = 'ErroAgendaAusente';
+}

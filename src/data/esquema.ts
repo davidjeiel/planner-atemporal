@@ -5,7 +5,7 @@
  * Regra de evolução: colunas e entidades só podem ser ACRESCENTADAS, sempre ao
  * fim da lista. Ao mudar qualquer coisa aqui, aumente VERSAO_ESQUEMA.
  */
-export const VERSAO_ESQUEMA = 1;
+export const VERSAO_ESQUEMA = 2;
 
 export type Valor = string | number | boolean | null | Valor[] | { [chave: string]: Valor };
 export type TipoCampo = 'texto' | 'inteiro' | 'booleano' | 'json';
@@ -30,6 +30,49 @@ export const ENTIDADES = definir({
     campos: { titulo: 'texto', texto: 'texto', etiquetas: 'json', fixada: 'booleano' },
     conflito: 'manual',
   },
+  // status: a_fazer, fazendo ou feito. data_ref: dia planejado ou prazo.
+  tarefas: {
+    aba: 'Tarefas',
+    campos: {
+      titulo: 'texto', descricao: 'texto', hora: 'texto', duracao: 'inteiro', prioridade: 'texto',
+      etiquetas: 'json', checklist: 'json', concluida_em: 'texto', privado: 'booleano',
+    },
+    conflito: 'manual',
+  },
+  /**
+   * data_ref: primeiro dia. Uma ocorrência alterada de uma série é um registro
+   * próprio, com serie_id e original (a data que ela teria); status "cancelado"
+   * retira só essa ocorrência.
+   */
+  eventos: {
+    aba: 'Eventos',
+    campos: {
+      titulo: 'texto', descricao: 'texto', local: 'texto', tipo: 'texto', hora_inicio: 'texto', data_fim: 'texto', hora_fim: 'texto',
+      fuso: 'texto', repeticao: 'json', serie_id: 'texto', original: 'texto', privado: 'booleano',
+    },
+    conflito: 'manual',
+  },
+  // O id é a própria data, AAAA-MM-DD: dois aparelhos abrem sempre o mesmo registro.
+  registros_diarios: {
+    aba: 'Registros diários',
+    campos: {
+      prioridades: 'json', agua_ml: 'inteiro', sono_minutos: 'inteiro', sono_qualidade: 'inteiro', humor: 'inteiro', energia: 'inteiro',
+      notas: 'texto', diario: 'texto', gratidao: 'texto', revisao: 'texto',
+    },
+    conflito: 'manual',
+  },
+  // O id diz o período: ano-2027, mes-2027-03 ou semana-2027-03-01 (a segunda-feira).
+  periodos: {
+    aba: 'Períodos',
+    campos: {
+      foco: 'texto', intencoes: 'texto', prioridades: 'json', objetivos: 'json', checklist: 'json', projetos: 'json',
+      notas: 'texto', favoritos: 'json', revisao: 'texto',
+    },
+    conflito: 'manual',
+  },
+  // O id é o do registro de origem. status: ativo; desligado, se o usuário excluiu o evento
+  // no Google; ou retirado, se o planner deixou de enviá-lo.
+  vinculos: { aba: 'Vínculos do Calendar', campos: { origem: 'texto', evento: 'texto', calendario: 'texto' }, conflito: 'recente' },
 });
 
 export type NomeEntidade = keyof typeof ENTIDADES;

@@ -7,11 +7,18 @@ export interface FonteDeToken {
   invalidar(): void;
 }
 
+export interface FonteComEscopos extends FonteDeToken {
+  /** O token atual vale para este escopo? */
+  temEscopo(escopo: string): boolean;
+}
+
 export interface OpcoesPedido {
-  metodo?: 'GET' | 'POST' | 'PATCH';
+  metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   corpo?: unknown;
   /** false para criações que o Google não reconhece como repetidas. */
   repetivel?: boolean;
+  /** Só altera se o recurso ainda for esta versão; senão, o Google responde 412. */
+  seVersao?: string | null;
 }
 
 export type Pedir = <T>(url: string, opcoes?: OpcoesPedido) => Promise<T>;
@@ -26,7 +33,7 @@ export function criarCliente(
   fonte: FonteDeToken,
   { tentativas = 5, esperaBase = 1000, esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)) } = {},
 ): Pedir {
-  return async <T>(url: string, { metodo = 'GET', corpo, repetivel = true }: OpcoesPedido = {}): Promise<T> => {
+  return async <T>(url: string, { metodo = 'GET', corpo, repetivel = true, seVersao }: OpcoesPedido = {}): Promise<T> => {
     for (let tentativa = 0; ; tentativa++) {
       const token = fonte.token();
       if (!token) throw new ErroAutorizacao('Reconexão com o Google necessária.');
@@ -38,12 +45,14 @@ export function criarCliente(
           headers: {
             Authorization: `Bearer ${token}`,
             ...(corpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+            ...(seVersao ? { 'If-Match': seVersao } : {}),
           },
           ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
         });
       } catch {
         throw new ErroRede('Sem conexão com o Google.');
       }
+      if (resposta.status === 204) return undefined as T;
       if (resposta.ok) return (await resposta.json()) as T;
 
       if (resposta.status === 401) {

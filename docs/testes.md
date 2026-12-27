@@ -17,10 +17,17 @@ Na primeira vez, `npx playwright install chromium`. Para usar um Chromium já in
 
 Requer a [configuração do Google Cloud](google-cloud.md).
 
-- [ ] Entrar com a conta e ver a pasta "Planner Atemporal" no Drive, sem compartilhamento
+- [x] Entrar com a conta e ver a pasta "Planner Atemporal" no Drive, sem compartilhamento
+- [x] Criar uma nota e vê-la gravada na planilha
 - [ ] Recarregar, conectar de novo e confirmar que nada foi criado em dobro
 - [ ] Criar uma nota, sincronizar e vê-la em outro aparelho com a mesma conta
 - [ ] Desligar a internet, editar a nota, religar e sincronizar
 - [ ] Editar a mesma nota em dois aparelhos sem internet e resolver o conflito
 - [ ] Instalar no celular e abrir sem internet
 - [ ] Deixar aberto por mais de uma hora e reconectar
+- [ ] Ligar o Google Calendar e ver a agenda "Planner Atemporal"
+- [ ] Criar um evento aqui e vê-lo no Google Calendar
+- [ ] Mudar o horário dele no Google Calendar, sincronizar e ver a mudança aqui
+- [ ] Criar um evento no Google Calendar, na agenda do planner, e vê-lo aqui
+- [ ] Mudar e excluir um só dia de um evento semanal, dos dois lados
+- [ ] Excluir e recriar o envio de uma tarefa com data

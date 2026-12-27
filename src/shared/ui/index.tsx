@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 
 type Estilo = 'principal' | 'secundario' | 'discreto' | 'perigo';
 const ESTILOS: Record<Estilo, string> = {
@@ -18,12 +18,12 @@ export function Botao({ estilo = 'secundario', className = '', ...resto }: Butto
   );
 }
 
-export function Pagina({ titulo, descricao, acoes, children }: { titulo: string; descricao: string; acoes?: ReactNode; children: ReactNode }) {
+export function Pagina({ titulo, descricao, acoes, larga = false, children }: { titulo: string; descricao: string; acoes?: ReactNode; larga?: boolean; children: ReactNode }) {
   useEffect(() => {
     document.title = `${titulo} · Planner Atemporal`;
   }, [titulo]);
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 md:px-8 md:py-10">
+    <div className={`mx-auto w-full px-4 py-6 md:px-8 md:py-10 ${larga ? 'max-w-7xl' : 'max-w-4xl'}`}>
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
@@ -36,13 +36,16 @@ export function Pagina({ titulo, descricao, acoes, children }: { titulo: string;
   );
 }
 
-export function Cartao({ titulo, children }: { titulo: string; children: ReactNode }) {
+export function Cartao({ titulo, acoes, children }: { titulo: string; acoes?: ReactNode; children: ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="rounded-xl border border-borda bg-cartao p-5">
-      <h2 id={id} className="mb-3 font-semibold">
-        {titulo}
-      </h2>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 id={id} className="font-semibold">
+          {titulo}
+        </h2>
+        {acoes}
+      </div>
       {children}
     </section>
   );
@@ -65,7 +68,7 @@ export function Vazio({ children, acao }: { children: ReactNode; acao?: ReactNod
   );
 }
 
-export function Campo({ rotulo, oculto = false, className = '', ...resto }: InputHTMLAttributes<HTMLInputElement> & { rotulo: string; oculto?: boolean }) {
+export function Campo({ rotulo, oculto = false, className = '', ...resto }: InputHTMLAttributes<HTMLInputElement> & { rotulo: string; oculto?: boolean; 'data-foco'?: true | undefined }) {
   const id = useId();
   return (
     <div className={className}>
@@ -77,6 +80,51 @@ export function Campo({ rotulo, oculto = false, className = '', ...resto }: Inpu
         className="min-h-11 w-full rounded-lg border border-borda bg-fundo px-3 text-texto placeholder:text-secundario"
         {...resto}
       />
+    </div>
+  );
+}
+
+export function AreaDeTexto({ rotulo, className = '', ...resto }: TextareaHTMLAttributes<HTMLTextAreaElement> & { rotulo: string }) {
+  const id = useId();
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-1 block text-sm text-secundario">
+        {rotulo}
+      </label>
+      <textarea id={id} rows={3} className="w-full rounded-lg border border-borda bg-fundo p-3 leading-relaxed" {...resto} />
+    </div>
+  );
+}
+
+export function Selecao<T extends string>({
+  rotulo, opcoes, valor, aoMudar, className = '', ...resto
+}: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'onChange'> & { rotulo: string; opcoes: readonly (readonly [T, string])[]; valor: T; aoMudar: (valor: T) => void }) {
+  const id = useId();
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-1 block text-sm text-secundario">
+        {rotulo}
+      </label>
+      <select id={id} value={valor} onChange={(e) => aoMudar(e.target.value as T)} className="min-h-11 w-full rounded-lg border border-borda bg-fundo px-3 text-texto" {...resto}>
+        {opcoes.map(([v, nome]) => (
+          <option key={v} value={v}>
+            {nome}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** Escolha entre poucas opções, sempre à vista. */
+export function Alternador<T extends string>({ rotulo, opcoes, valor, aoMudar, className = '' }: { rotulo: string; opcoes: readonly (readonly [T, string])[]; valor: T; aoMudar: (valor: T) => void; className?: string }) {
+  return (
+    <div role="group" aria-label={rotulo} className={`inline-flex rounded-lg border border-borda bg-cartao p-1 ${className}`}>
+      {opcoes.map(([v, nome]) => (
+        <button key={v} type="button" aria-pressed={v === valor} onClick={() => aoMudar(v)} className="min-h-9 rounded-md px-3 text-sm text-secundario aria-pressed:bg-destaque aria-pressed:text-sobre-destaque">
+          {nome}
+        </button>
+      ))}
     </div>
   );
 }
@@ -112,6 +160,7 @@ export function Dialogo({ titulo, aoFechar, children }: { titulo: string; aoFech
   useEffect(() => {
     const dialogo = ref.current;
     dialogo?.showModal();
+    dialogo?.querySelector<HTMLElement>('[data-foco]')?.focus();
     return () => dialogo?.close();
   }, []);
   return (
@@ -122,7 +171,7 @@ export function Dialogo({ titulo, aoFechar, children }: { titulo: string; aoFech
         e.preventDefault();
         aoFechar();
       }}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-borda bg-cartao p-6 text-texto backdrop:bg-black/60"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-borda bg-cartao p-6 text-texto backdrop:bg-black/60"
     >
       <h2 id={id} className="mb-3 text-lg font-semibold">
         {titulo}

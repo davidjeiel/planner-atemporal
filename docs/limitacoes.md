@@ -8,4 +8,8 @@
 - Cada campo de texto aceita até 50 mil caracteres.
 - O histórico de versões cresce sem compactação automática, prevista para uma fase posterior.
 - A exportação em JSON existe; a importação chega na Fase 5.
-- A integração com o Google real ainda precisa ser conferida com uma conta (veja [testes.md](testes.md)).
+- O Google Calendar só foi testado com um Google simulado. Falta conferir com uma conta real (veja [testes.md](testes.md)).
+- Em um evento que se repete, dá para mudar um dia ou a série toda, mas não "este e os próximos". Para isso, encerre a série em uma data e crie outra.
+- Como no Google, um evento mensal no dia 31 não aparece nos meses mais curtos. Aniversários de 29 de fevereiro aparecem no dia 28 nos outros anos.
+- Tarefas não se repetem.
+- Se o horário de uma série muda no Google, os dias alterados individualmente podem ser refeitos por ele.

@@ -93,7 +93,8 @@ export function unir(a: Revisao, b: Revisao, valores: Record<string, Valor>, op_
 
 export function mesclar(a: Revisao, b: Revisao, todas: readonly Revisao[]): Mescla {
   const base = ancestralComum(a, b, new Map(todas.map((r) => [r.op_id, r])));
-  const [va, vb, vbase] = [conteudo(a), conteudo(b), base ? conteudo(base) : undefined];
+  // Sem origem comum, como no registro de um dia aberto em dois aparelhos, parte-se do vazio.
+  const [va, vb, vbase]: [Record<string, Valor>, Record<string, Valor>, Record<string, Valor>] = [conteudo(a), conteudo(b), base ? conteudo(base) : {}];
   const recente = a.atualizado_em === b.atualizado_em ? compararVersoes(a, b) < 0 : a.atualizado_em > b.atualizado_em;
   const politica = definicao(a.entidade).conflito;
 
@@ -102,8 +103,8 @@ export function mesclar(a: Revisao, b: Revisao, todas: readonly Revisao[]): Mesc
   for (const campo of new Set([...Object.keys(va), ...Object.keys(vb)])) {
     const [xa, xb] = [va[campo] ?? null, vb[campo] ?? null];
     if (iguais(xa, xb)) resultado[campo] = xa;
-    else if (vbase && iguais(xa, vbase[campo])) resultado[campo] = xb;
-    else if (vbase && iguais(xb, vbase[campo])) resultado[campo] = xa;
+    else if (iguais(xa, vbase[campo])) resultado[campo] = xb;
+    else if (iguais(xb, vbase[campo])) resultado[campo] = xa;
     else if (politica === 'recente') resultado[campo] = recente ? xa : xb;
     else divergencias.push({ campo, a: xa, b: xb });
   }
@@ -111,7 +112,7 @@ export function mesclar(a: Revisao, b: Revisao, todas: readonly Revisao[]): Mesc
   // Excluir de um lado e editar do outro não pode apagar a edição em silêncio.
   if (politica === 'manual' && a.excluido !== b.excluido && divergencias.length === 0) {
     const mantida = a.excluido ? vb : va;
-    const editada = !vbase || Object.keys(mantida).some((c) => c !== 'excluido' && !iguais(mantida[c], vbase[c]));
+    const editada = !base || Object.keys(mantida).some((c) => c !== 'excluido' && !iguais(mantida[c], vbase[c]));
     if (editada) divergencias.push({ campo: 'excluido', a: a.excluido, b: b.excluido });
   }
 

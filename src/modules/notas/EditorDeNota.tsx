@@ -7,7 +7,8 @@ import type { Valor } from '@/data/esquema';
 import { excluir, salvar } from '@/data/repositorio';
 import { Aviso, Botao, Campo, Dialogo, Pagina, Vazio } from '@/shared/ui';
 import { useRascunho } from '@/shared/useRascunho';
-import { lerEtiquetas, paraNota } from './notas';
+import { lerEtiquetas } from '@/shared/texto';
+import { paraNota } from './notas';
 
 export function EditorDeNota() {
   const { id = '' } = useParams();

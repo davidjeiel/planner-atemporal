@@ -171,7 +171,7 @@ for (const tema of ['escuro', 'claro']) {
       await page.getByRole('switch', { name: 'Tema claro' }).click();
       await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
     }
-    for (const rota of ['', 'notas', 'notas/nova-de-teste', 'configuracoes', 'metas']) {
+    for (const rota of ['', 'notas', 'notas/nova-de-teste', 'configuracoes', 'metas', 'busca', 'projetos', 'ano/2028', 'mes/2028-02', 'semana/2028-02-29', 'dia/2028-02-29']) {
       await page.goto(`./#/${rota}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();

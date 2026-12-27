@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { gravarContaLocal, lerContaLocal } from '@/auth/conta-local';
-import { Autorizacao, carregarGoogle, ErroEntrada, type Conta, type FalhaEntrada } from '@/auth/google';
+import { Autorizacao, carregarGoogle, ErroEntrada, ESCOPO_AGENDA, ESCOPOS_LEITURA, type Conta, type FalhaEntrada } from '@/auth/google';
 import { BancoLocal } from '@/data/banco';
 import { usePreferencias } from '@/modules/configuracoes/preferencias';
 import { calcularEstado } from '@/sync/estado';
-import { MENSAGENS, Sincronizador } from '@/sync/sincronizador';
+import { MENSAGENS, MENSAGENS_DA_AGENDA, Sincronizador } from '@/sync/sincronizador';
 import { AvisoFlutuante } from './AvisoFlutuante';
 import { ContextoPlanner } from './contexto';
 import { Entrada } from './Entrada';
@@ -33,17 +33,20 @@ export function App() {
     if (CLIENTE_ID) carregarGoogle().catch(() => undefined);
   }, []);
 
-  const conectar = useCallback(async () => {
+  /** Devolve true se a mesma conta autorizou tudo o que foi pedido. */
+  const conectar = useCallback(async (extras: readonly string[] = []) => {
     setConectando(true);
     setFalha(null);
     try {
-      const nova = await autorizacao.entrar(conta?.email);
+      const nova = await autorizacao.entrar(conta?.email, extras);
       gravarContaLocal(nova);
       // Escolher outra conta abre outro banco local; os dados das duas nunca se misturam.
       setConta((atual) => (atual?.id === nova.id && atual.email === nova.email && atual.nome === nova.nome ? atual : nova));
       void navigator.storage?.persist?.();
+      return nova.id === conta?.id && extras.every((e) => autorizacao.temEscopo(e));
     } catch (erro) {
       setFalha(FALHAS[erro instanceof ErroEntrada ? erro.motivo : 'desconhecida']);
+      return false;
     } finally {
       setConectando(false);
     }
@@ -58,7 +61,7 @@ export function App() {
   return (
     <>
       {conta ? (
-        <ContaAberta key={conta.id} conta={conta} conectar={() => void conectar()} conectando={conectando} aoSair={sair} />
+        <ContaAberta key={conta.id} conta={conta} conectar={conectar} conectando={conectando} aoSair={sair} />
       ) : (
         <Entrada configurado={Boolean(CLIENTE_ID)} conectar={() => void conectar()} conectando={conectando} />
       )}
@@ -77,7 +80,7 @@ const observarRede = (aviso: () => void) => {
 };
 const observarAutorizacao = (aviso: () => void) => autorizacao.observar(aviso);
 
-function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; conectar: () => void; conectando: boolean; aoSair: () => void }) {
+function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; conectar: (extras?: readonly string[]) => Promise<boolean>; conectando: boolean; aoSair: () => void }) {
   const [banco] = useState(() => new BancoLocal(conta.id));
   const [sincronizador] = useState(() => new Sincronizador(banco, autorizacao));
   const preferencias = usePreferencias(banco);
@@ -91,6 +94,19 @@ function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; co
       ultima: (await banco.lerMeta<string>('ultima_sincronizacao')) ?? null,
     }),
     [banco],
+  );
+
+  // Reconectar pede de novo o que o usuário já ligou, para a autorização valer para tudo.
+  const autorizar = useCallback(
+    (extras: readonly string[] = []) =>
+      conectar([
+        ...new Set([
+          ...(preferencias?.google_agenda ? [ESCOPO_AGENDA] : []),
+          ...(preferencias?.google_leitura.length ? ESCOPOS_LEITURA : []),
+          ...extras,
+        ]),
+      ]),
+    [conectar, preferencias],
   );
 
   useEffect(() => sincronizador.iniciar(), [sincronizador]);
@@ -117,11 +133,11 @@ function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; co
       online,
       autorizado,
       sincronizando: motor.sincronizando,
-      erro: motor.problema && MENSAGENS[motor.problema],
+      erro: motor.problema ? MENSAGENS[motor.problema] : motor.agenda && MENSAGENS_DA_AGENDA[motor.agenda],
       ...fila,
     };
-    return { conta, banco, preferencias, sincronizador, situacao, estado: calcularEstado(situacao), problema: motor.problema, conectar, conectando, sair };
-  }, [preferencias, fila, online, autorizado, motor, conta, banco, sincronizador, conectar, conectando, sair]);
+    return { conta, banco, preferencias, sincronizador, situacao, estado: calcularEstado(situacao), problema: motor.problema, problemaDaAgenda: motor.agenda, conectar: () => void autorizar(), autorizar, conectando, sair };
+  }, [preferencias, fila, online, autorizado, motor, conta, banco, sincronizador, autorizar, conectando, sair]);
 
   if (!planner) return <p className="p-8 text-secundario">Abrindo seu planner…</p>;
   return (

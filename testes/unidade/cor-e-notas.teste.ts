@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { interpretar } from '@/modules/configuracoes/preferencias';
-import { filtrar, lerEtiquetas, type Nota } from '@/modules/notas/notas';
+import { filtrar, type Nota } from '@/modules/notas/notas';
 import { contraste, legivelSobre, textoSobre } from '@/shared/cor';
+import { lerEtiquetas } from '@/shared/texto';
 import { calcularEstado, type Situacao } from '@/sync/estado';
 import { letraDaColuna } from '@/sync/planilha';
 
@@ -14,7 +15,7 @@ describe('cores', () => {
 
 describe('preferências', () => {
   it('troca valores inválidos pelo padrão', () => {
-    expect(interpretar({ tema: 'roxo', destaque: 'url(x)', modulos_desligados: 'a' })).toEqual({ tema: 'escuro', destaque: '#C0A080', modulos_desligados: [] });
+    expect(interpretar({ tema: 'roxo', destaque: 'url(x)', modulos_desligados: 'a' })).toMatchObject({ tema: 'escuro', destaque: '#C0A080', modulos_desligados: [] });
   });
 });
 

@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { NomeEntidade, Revisao } from './esquema';
+import type { NomeEntidade, Revisao, Valor } from './esquema';
 
 /**
  * pendente: criada aqui e ainda não enviada.
@@ -18,10 +18,35 @@ export interface Registro extends Revisao {
   conflito: 0 | 1;
 }
 
+/** O que este aparelho sabe de um evento da agenda do planner no Google. */
+export interface Vinculada {
+  id: string;
+  entidade: NomeEntidade;
+  evento: string;
+  etag: string | null;
+  /** Último conteúdo igual dos dois lados; é a base para saber quem mudou. */
+  enviado: Record<string, Valor> | 'cancelado';
+}
+
+/** Evento de outra agenda do usuário, só para leitura. Fica apenas neste aparelho. */
+export interface Externo {
+  chave: string;
+  agenda: string;
+  titulo: string;
+  local: string;
+  data: string;
+  data_fim: string;
+  hora_inicio: string | null;
+  hora_fim: string | null;
+  fuso: string;
+}
+
 export class BancoLocal extends Dexie {
   revisoes!: Table<RevisaoLocal, string>;
   registros!: Table<Registro, [NomeEntidade, string]>;
   meta!: Table<{ chave: string; valor: unknown }, string>;
+  vinculadas!: Table<Vinculada, string>;
+  externos!: Table<Externo, string>;
 
   constructor(readonly conta: string) {
     super(`planner-${conta}`);
@@ -30,6 +55,7 @@ export class BancoLocal extends Dexie {
       registros: '[entidade+id], entidade, [entidade+data_ref], conflito',
       meta: 'chave',
     });
+    this.version(2).stores({ vinculadas: 'id, evento', externos: 'chave, agenda' });
   }
 
   async lerMeta<T>(chave: string): Promise<T | undefined> {

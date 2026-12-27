@@ -1,3 +1,5 @@
+import { AgendaSimulada } from './agenda-simulada';
+
 /**
  * Imitação em memória das partes do Google Drive e do Google Sheets que o app
  * usa. Serve para testar a lógica; NÃO prova que a integração real funciona.
@@ -30,6 +32,7 @@ export interface RespostaSimulada {
 
 export class GoogleSimulado {
   arquivos: Arquivo[] = [];
+  agenda = new AgendaSimulada();
   planilhas = new Map<string, Aba[]>();
   pedidos: string[] = [];
   tokensValidos = new Set(['token-valido']);
@@ -40,18 +43,18 @@ export class GoogleSimulado {
   /** Troca o fetch global por esta imitação. */
   fetch = async (entrada: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const cabecalhos = new Headers(init.headers);
-    const r = this.responder(init.method ?? 'GET', String(entrada), cabecalhos.get('Authorization') ?? '', init.body as string | undefined);
+    const r = this.responder(init.method ?? 'GET', String(entrada), cabecalhos.get('Authorization') ?? '', init.body as string | undefined, cabecalhos.get('If-Match'));
     if (r === 'rede') throw new TypeError('Failed to fetch');
-    return new Response(JSON.stringify(r.corpo), { status: r.status, headers: r.cabecalhos ?? {} });
+    return new Response(r.status === 204 ? null : JSON.stringify(r.corpo), { status: r.status, headers: r.cabecalhos ?? {} });
   };
 
-  responder(metodo: string, endereco: string, autorizacao: string, corpo?: string): RespostaSimulada | 'rede' {
+  responder(metodo: string, endereco: string, autorizacao: string, corpo?: string, seVersao: string | null = null): RespostaSimulada | 'rede' {
     const url = new URL(endereco);
     this.pedidos.push(`${metodo} ${url.pathname}`);
     if (!this.tokensValidos.has(autorizacao.replace('Bearer ', ''))) return { status: 401, corpo: {} };
     const falha = this.falha?.(metodo, url);
     if (falha?.antes) return falha.antes;
-    const resposta = this.#tratar(metodo, url, corpo ? JSON.parse(corpo) : {});
+    const resposta = this.#tratar(metodo, url, corpo ? JSON.parse(corpo) : {}, seVersao);
     return falha?.depois ?? resposta;
   }
 
@@ -60,7 +63,9 @@ export class GoogleSimulado {
     return this.planilhas.get(base?.id ?? '')?.find((a) => a.title === titulo)?.linhas ?? [];
   }
 
-  #tratar(metodo: string, url: URL, corpo: Record<string, unknown>): RespostaSimulada {
+  #tratar(metodo: string, url: URL, corpo: Record<string, unknown>, seVersao: string | null): RespostaSimulada {
+    const daAgenda = this.agenda.responder(metodo, url, corpo, seVersao);
+    if (daAgenda) return daAgenda;
     const ok = (c: unknown) => ({ status: 200, corpo: c });
     if (url.hostname === 'openidconnect.googleapis.com') return ok({ sub: '100200300', email: 'teste@example.com', name: 'Conta de teste' });
 

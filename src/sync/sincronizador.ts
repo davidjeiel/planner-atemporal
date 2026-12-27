@@ -1,33 +1,43 @@
 import { liveQuery, type Subscription } from 'dexie';
 import type { BancoLocal } from '@/data/banco';
-import { ErroAppDesatualizado, ErroAutorizacao, ErroPermissao, ErroPlanilhaAlterada, ErroPlanilhaAusente, ErroRede } from './erros';
-import { criarCliente, type FonteDeToken, type Pedir } from './http';
+import { ESCOPO_AGENDA, ESCOPOS_LEITURA } from '@/auth/google';
+import { lerPreferencias } from '@/modules/configuracoes/preferencias';
+import { lerExternos, listarAgendas, sincronizarAgenda, type AgendaDoGoogle } from './agenda';
+import { ErroAgendaAusente, ErroAppDesatualizado, ErroAutorizacao, ErroPermissao, ErroPlanilhaAlterada, ErroPlanilhaAusente, ErroRede } from './erros';
+import { criarCliente, type FonteComEscopos, type Pedir } from './http';
 import { sincronizar, type OpcoesSincronizacao, type Sessao } from './motor';
 
 export type Problema = 'planilha-ausente' | 'planilha-alterada' | 'app-desatualizado' | 'permissao' | 'google' | 'local';
 
+export type ProblemaDaAgenda = 'permissao' | 'agenda-ausente' | 'recusado' | 'google';
+
 export interface EstadoMotor {
   sincronizando: boolean;
   problema: Problema | null;
+  /** Falha só do Google Calendar. Os dados continuam indo para a planilha. */
+  agenda: ProblemaDaAgenda | null;
 }
 
 const ESPERA_APOS_EDICAO = 3000;
 const INTERVALO_MINIMO_AO_VOLTAR = 30_000;
+const INTERVALO_COM_A_JANELA_ABERTA = 5 * 60_000;
+const INTERVALO_DAS_OUTRAS_AGENDAS = 5 * 60_000;
 
 /** Decide quando sincronizar. Uma instância por conta aberta. */
 export class Sincronizador {
-  #estado: EstadoMotor = { sincronizando: false, problema: null };
+  #estado: EstadoMotor = { sincronizando: false, problema: null, agenda: null };
   #ouvintes = new Set<() => void>();
   #sessao: Sessao = {};
   #agendado: ReturnType<typeof setTimeout> | undefined;
   #emCurso: Promise<void> | null = null;
   #repetir = false;
   #ultimoInicio = 0;
+  #externos = { quando: 0, quais: '' };
   readonly #pedir: Pedir;
 
   constructor(
     private readonly banco: BancoLocal,
-    private readonly fonte: FonteDeToken,
+    private readonly fonte: FonteComEscopos,
   ) {
     this.#pedir = criarCliente(fonte);
   }
@@ -48,6 +58,9 @@ export class Sincronizador {
     window.addEventListener('online', aoConectar);
     document.addEventListener('visibilitychange', aoVoltar);
     window.addEventListener('focus', aoVoltar);
+    const periodico = setInterval(() => {
+      if (document.visibilityState === 'visible') void this.executar();
+    }, INTERVALO_COM_A_JANELA_ABERTA);
     const fila: Subscription = liveQuery(() => this.banco.revisoes.where({ envio: 'pendente' }).primaryKeys()).subscribe({
       next: (ops) => {
         if (ops.length === 0) return;
@@ -58,6 +71,7 @@ export class Sincronizador {
     });
     return () => {
       clearTimeout(this.#agendado);
+      clearInterval(periodico);
       fila.unsubscribe();
       window.removeEventListener('online', aoConectar);
       document.removeEventListener('visibilitychange', aoVoltar);
@@ -86,17 +100,52 @@ export class Sincronizador {
     this.#ultimoInicio = Date.now();
     this.#mudar({ sincronizando: true, problema: null });
     let problema: Problema | null = null;
+    let agenda = this.#estado.agenda;
     try {
       // Duas abas da mesma conta não sincronizam ao mesmo tempo.
-      await navigator.locks.request(`planner-sync-${this.banco.conta}`, () =>
-        sincronizar(this.banco, this.#pedir, this.#sessao, opcoes),
-      );
+      await navigator.locks.request(`planner-sync-${this.banco.conta}`, async () => {
+        await sincronizar(this.banco, this.#pedir, this.#sessao, opcoes);
+        // Depois da planilha: ela traz os vínculos e a agenda escolhidos em outros aparelhos.
+        agenda = await this.#rodarAgenda();
+      });
     } catch (erro) {
       problema = classificar(erro);
       // Na próxima vez, confere de novo onde estão a pasta e a planilha.
       this.#sessao = {};
     }
-    this.#mudar({ sincronizando: false, problema });
+    this.#mudar({ sincronizando: false, problema, agenda });
+  }
+
+  async #rodarAgenda(): Promise<ProblemaDaAgenda | null> {
+    const preferencias = await lerPreferencias(this.banco);
+    let problema: ProblemaDaAgenda | null = null;
+    if (preferencias.google_agenda) {
+      if (!this.fonte.temEscopo(ESCOPO_AGENDA)) return 'permissao';
+      try {
+        if ((await sincronizarAgenda(this.banco, this.#pedir)).recusados > 0) problema = 'recusado';
+      } catch (erro) {
+        if (erro instanceof ErroRede || erro instanceof ErroAutorizacao) throw erro;
+        if (erro instanceof ErroAgendaAusente) return 'agenda-ausente';
+        return erro instanceof ErroPermissao ? 'permissao' : 'google';
+      }
+    }
+    const quais = JSON.stringify(preferencias.google_leitura.map((a) => a.id));
+    const recentes = this.#externos.quais === quais && Date.now() - this.#externos.quando < INTERVALO_DAS_OUTRAS_AGENDAS;
+    if (recentes) return problema;
+    if (preferencias.google_leitura.length > 0 && !ESCOPOS_LEITURA.every((e) => this.fonte.temEscopo(e))) return 'permissao';
+    try {
+      await lerExternos(this.banco, this.#pedir, preferencias);
+      this.#externos = { quando: Date.now(), quais };
+    } catch (erro) {
+      if (erro instanceof ErroRede || erro instanceof ErroAutorizacao) throw erro;
+      return erro instanceof ErroPermissao ? 'permissao' : 'google';
+    }
+    return problema;
+  }
+
+  /** Agendas do usuário que podem ser mostradas aqui. */
+  async agendasDisponiveis(): Promise<AgendaDoGoogle[]> {
+    return listarAgendas(this.#pedir, (await lerPreferencias(this.banco)).google_agenda_id);
   }
 
   #mudar(parte: Partial<EstadoMotor>) {
@@ -124,4 +173,11 @@ export const MENSAGENS: Record<Problema, string> = {
   permissao: 'O Google recusou o acesso aos arquivos do planner. Saia e entre de novo, mantendo marcada a permissão do Google Drive.',
   google: 'O Google não respondeu como esperado. Suas alterações estão salvas neste aparelho, e você pode tentar de novo.',
   local: 'Não foi possível ler o armazenamento deste navegador. Confira se há espaço livre e se a navegação não é anônima.',
+};
+
+export const MENSAGENS_DA_AGENDA: Record<ProblemaDaAgenda, string> = {
+  permissao: 'Falta a sua autorização para o Google Calendar. Seus dados continuam sendo salvos na planilha.',
+  'agenda-ausente': 'A agenda "Planner Atemporal" não existe mais no Google Calendar. Seus eventos continuam aqui, e você pode criar outra agenda com eles.',
+  recusado: 'O Google Calendar recusou um ou mais eventos. Eles continuam salvos no planner.',
+  google: 'O Google Calendar não respondeu como esperado. O planner tentará de novo na próxima sincronização.',
 };

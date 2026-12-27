@@ -5,7 +5,9 @@ import { baixar, exportar } from '@/data/exportacao';
 import { dataEHora } from '@/shared/datas';
 import { Aviso, Botao, Cartao, Dialogo, Interruptor, Pagina } from '@/shared/ui';
 import { ROTULOS } from '@/sync/estado';
+import { Calendario } from './Calendario';
 import { Conflitos } from './Conflitos';
+import { GoogleCalendar } from './GoogleCalendar';
 import { gravarPreferencia } from './preferencias';
 
 const DESTAQUES = [
@@ -18,10 +20,12 @@ const DESTAQUES = [
 
 export function Configuracoes() {
   return (
-    <Pagina titulo="Configurações" descricao="Conta, sincronização, aparência e dados.">
+    <Pagina titulo="Configurações" descricao="Conta, sincronização, calendário, aparência e dados.">
       <div className="grid gap-4">
         <Conflitos />
         <Sincronizacao />
+        <GoogleCalendar />
+        <Calendario />
         <Aparencia />
         <Modulos />
         <Dados />

@@ -1,4 +1,5 @@
 import type { Registro } from '@/data/banco';
+import { simplificar } from '@/shared/texto';
 
 export interface Nota {
   id: string;
@@ -24,9 +25,6 @@ export function paraNota({ id, campos, atualizado_em, conflito }: Registro): Not
   };
 }
 
-/** Ignora acentos e maiúsculas: "acao" encontra "Ação". */
-export const simplificar = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
 export function filtrar(notas: readonly Nota[], busca: string, etiqueta: string | null): Nota[] {
   const palavras = simplificar(busca).split(/\s+/).filter(Boolean);
   return notas
@@ -37,5 +35,3 @@ export function filtrar(notas: readonly Nota[], busca: string, etiqueta: string 
     })
     .sort((a, b) => Number(b.fixada) - Number(a.fixada) || b.atualizadaEm.localeCompare(a.atualizadaEm));
 }
-
-export const lerEtiquetas = (texto: string) => [...new Set(texto.split(',').map((e) => e.trim()).filter(Boolean))];

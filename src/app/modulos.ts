@@ -1,6 +1,6 @@
 import {
   Calendar, CalendarCheck, CalendarDays, CalendarRange, CheckCheck, Compass, HeartPulse, House, Images,
-  LayoutDashboard, LibraryBig, Lightbulb, MessageCircle, NotebookPen, Settings, SquareKanban, Target, Wallet,
+  LayoutDashboard, LibraryBig, Lightbulb, MessageCircle, NotebookPen, Search, Settings, SquareKanban, Target, Wallet,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -17,14 +17,17 @@ export interface Modulo {
 }
 
 /** Fase entregue por esta versão. Módulos de fases seguintes aparecem como "em breve". */
-export const FASE_ATUAL = 1;
+export const FASE_ATUAL = 2;
 /** Entregues antes da fase prevista. */
 const ANTECIPADOS = new Set(['notas']);
 
 export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
   {
     nome: 'Início',
-    modulos: [{ id: 'painel', rota: '/', nome: 'Painel', descricao: 'O que importa agora, em um só lugar.', icone: LayoutDashboard, fase: 1, fixo: true }],
+    modulos: [
+      { id: 'painel', rota: '/', nome: 'Painel', descricao: 'O que importa agora, em um só lugar.', icone: LayoutDashboard, fase: 1, fixo: true },
+      { id: 'busca', rota: '/busca', nome: 'Busca', descricao: 'Procure em tudo o que você registrou.', icone: Search, fase: 2, fixo: true },
+    ],
   },
   {
     nome: 'Planejar',
@@ -38,7 +41,7 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
   {
     nome: 'Realizar',
     modulos: [
-      { id: 'projetos', rota: '/projetos', nome: 'Tarefas e projetos', descricao: 'Atividades e entregas, em lista ou quadro.', icone: SquareKanban, fase: 2 },
+      { id: 'projetos', rota: '/projetos', nome: 'Tarefas', descricao: 'O que há para fazer, com prazo, prioridade e etiquetas.', icone: SquareKanban, fase: 2 },
       { id: 'metas', rota: '/metas', nome: 'Metas', descricao: 'Objetivos divididos em etapas possíveis.', icone: Target, fase: 3 },
       { id: 'habitos', rota: '/habitos', nome: 'Hábitos', descricao: 'Constância ao longo dos dias e dos meses.', icone: CheckCheck, fase: 3 },
     ],
@@ -76,4 +79,4 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
 export const MODULOS = GRUPOS.flatMap((g) => g.modulos);
 export const disponivel = (m: Modulo) => m.fase <= FASE_ATUAL || ANTECIPADOS.has(m.id);
 /** Ordem de preferência da barra inferior; entram os primeiros disponíveis e ligados. */
-export const BARRA_INFERIOR = ['painel', 'dia', 'mes', 'habitos', 'notas'];
+export const BARRA_INFERIOR = ['painel', 'dia', 'mes', 'projetos', 'notas'];

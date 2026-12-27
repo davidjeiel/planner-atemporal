@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { NavLink, Outlet } from 'react-router';
+import { Menu, PanelLeftClose, PanelLeftOpen, Plus, Search } from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { useEditor } from '@/modules/agenda/contextoEditor';
+import { useHoje } from '@/modules/agenda/useHoje';
+import { diaValido } from '@/shared/datas';
 import { Dialogo, Botao } from '@/shared/ui';
 import { usePlanner } from './contexto';
 import { EstadoSinc } from './EstadoSinc';
@@ -18,6 +21,11 @@ export function Leiaute() {
   const [recolhido, setRecolhido] = useState(() => localStorage.getItem(CHAVE_RECOLHIDO) === '1');
   const [maisAberto, setMaisAberto] = useState(false);
   const visivel = useVisivel();
+  const editor = useEditor();
+  const hoje = useHoje();
+  // Criar a partir de um dia aberto já preenche a data dele.
+  const aberto = /^\/(?:dia|semana)\/([^/]+)$/.exec(useLocation().pathname)?.[1];
+  const criar = () => editor.criar('tarefa', { data: diaValido(aberto) ? aberto : hoje });
   const barra = BARRA_INFERIOR.flatMap((id) => MODULOS.filter((m) => m.id === id && disponivel(m) && visivel(m))).slice(0, 4);
 
   const alternar = () => {
@@ -51,6 +59,11 @@ export function Leiaute() {
             {recolhido ? <PanelLeftOpen size={18} aria-hidden /> : <PanelLeftClose size={18} aria-hidden />}
           </button>
         </div>
+        <div className="px-3 pb-3">
+          <button type="button" onClick={criar} aria-label="Criar" title={recolhido ? 'Criar' : undefined} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-destaque text-sm font-medium text-sobre-destaque hover:brightness-110">
+            <Plus size={18} aria-hidden /> {!recolhido && 'Criar'}
+          </button>
+        </div>
         <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 pb-3">
           <Grupos grupos={GRUPOS.slice(0, -1)} recolhido={recolhido} />
         </nav>
@@ -63,14 +76,20 @@ export function Leiaute() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="border-b border-borda bg-menu px-2 pt-[env(safe-area-inset-top)] md:hidden">
+        <div className="flex border-b border-borda bg-menu px-2 pt-[env(safe-area-inset-top)] md:hidden">
           <EstadoSinc />
+          <Link to="/busca" aria-label="Buscar" className="flex size-11 shrink-0 items-center justify-center rounded-lg text-secundario">
+            <Search size={18} aria-hidden />
+          </Link>
         </div>
-        <main id="conteudo" tabIndex={-1} className="flex-1 pb-20 outline-none md:pb-0">
+        <main id="conteudo" tabIndex={-1} className="flex-1 pb-36 outline-none md:pb-0">
           <Outlet />
         </main>
       </div>
 
+      <button type="button" onClick={criar} aria-label="Criar" className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-destaque text-sobre-destaque shadow-lg md:hidden">
+        <Plus size={24} aria-hidden />
+      </button>
       <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-borda bg-menu pb-[env(safe-area-inset-bottom)] md:hidden">
         {barra.map((m) => (
           <NavLink key={m.id} to={m.rota} end={m.rota === '/'} className={({ isActive }) => `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs ${isActive ? 'text-destaque-texto' : 'text-secundario'}`}>

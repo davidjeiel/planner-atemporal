@@ -4,16 +4,28 @@ import { usePlanner } from '@/app/contexto';
 import type { Registro } from '@/data/banco';
 import { definicao, type Valor } from '@/data/esquema';
 import { descreverConflito, resolverConflito } from '@/data/repositorio';
-import { dataEHora } from '@/shared/datas';
+import { SITUACOES, type SituacaoDaTarefa } from '@/modules/tarefas/tarefas';
+import { nomeDoPeriodo } from '@/modules/busca/busca';
+import { dataCurta, dataEHora, diaValido } from '@/shared/datas';
+import { lerLista } from '@/shared/listas';
 import { Botao, Cartao } from '@/shared/ui';
 
 const NOMES: Record<string, string> = {
   titulo: 'Título', texto: 'Texto', etiquetas: 'Etiquetas', fixada: 'Fixada', excluido: 'Situação', data_ref: 'Data', status: 'Situação',
+  descricao: 'Descrição', hora: 'Horário', duracao: 'Duração em minutos', prioridade: 'Prioridade', checklist: 'Checklist', concluida_em: 'Conclusão', privado: 'Título genérico no Google',
+  local: 'Local', tipo: 'Tipo', hora_inicio: 'Hora de início', data_fim: 'Último dia', hora_fim: 'Hora de término', fuso: 'Fuso horário', repeticao: 'Repetição',
+  prioridades: 'Prioridades', agua_ml: 'Água em ml', sono_minutos: 'Sono em minutos', sono_qualidade: 'Qualidade do sono', humor: 'Humor', energia: 'Energia',
+  notas: 'Notas', diario: 'Diário', gratidao: 'Gratidão', revisao: 'Revisão', foco: 'Foco', intencoes: 'Intenções', objetivos: 'Metas e objetivos', projetos: 'Projetos', favoritos: 'Favoritos',
 };
 
 function mostrar(campo: string, valor: Valor): string {
   if (campo === 'excluido') return valor ? 'Excluída' : 'Mantida';
   if (valor === null) return '(vazio)';
+  if (campo === 'status') return valor === 'cancelado' ? 'Cancelada' : (SITUACOES[valor as SituacaoDaTarefa] ?? String(valor));
+  if (typeof valor === 'string' && diaValido(valor)) return dataCurta(valor);
+  const lista = lerLista(valor);
+  if (lista.length > 0) return lista.map((i) => `${i.feito ? '☑' : '☐'} ${i.texto}`).join('\n');
+  if (campo === 'favoritos' && typeof valor === 'object') return Object.values(valor).join('\n');
   if (typeof valor === 'boolean') return valor ? 'Sim' : 'Não';
   if (Array.isArray(valor)) return valor.join(', ') || '(vazio)';
   return typeof valor === 'object' ? JSON.stringify(valor) : String(valor);
@@ -59,7 +71,7 @@ function Resolver({ registro }: { registro: Registro }) {
       }}
     >
       <p className="mb-2 font-medium">
-        {definicao(registro.entidade).aba}: {typeof titulo === 'string' && titulo ? titulo : 'Sem título'}
+        {definicao(registro.entidade).aba}: {registro.entidade === 'periodos' ? nomeDoPeriodo(registro.id) : registro.entidade === 'registros_diarios' ? dataCurta(registro.id) : typeof titulo === 'string' && titulo ? titulo : 'Sem título'}
       </p>
       {conflito.divergencias.map((d) => (
         <fieldset key={d.campo} className="mb-3">

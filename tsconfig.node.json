@@ -10,5 +10,5 @@
     "types": ["node"],
     "tsBuildInfoFile": "./node_modules/.tmp/node.tsbuildinfo"
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "testes/apoio/google-simulado.ts"]
+  "include": ["vite.config.ts", "playwright.config.ts", "e2e", "testes/apoio/google-simulado.ts", "testes/apoio/agenda-simulada.ts"]
 }

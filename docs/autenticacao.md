@@ -13,8 +13,8 @@ O app usa o modelo de token do Google Identity Services, próprio para aplicaç�
 |---|---|
 | `openid email profile` | Identificar a conta |
 | `drive.file` | Criar e usar só os arquivos do próprio planner, inclusive a planilha |
-
-O Google Calendar será pedido à parte, na Fase 2, quando o usuário ligar a integração.
+| `calendar.app.created` | Criar e usar só a agenda do planner. Pedido ao ligar a integração |
+| `calendar.calendarlist.readonly` e `calendar.events.readonly` | Mostrar outras agendas, só para leitura. Pedidos ao escolhê-las |
 
 ## Sair
 

@@ -3,7 +3,7 @@
 As telas leem e gravam sempre no banco local. Um único motor conversa com o Google, por isso tudo funciona sem internet.
 
 ```
-Telas → regras de dados → IndexedDB ⇄ motor de sincronização ⇄ Drive e Sheets
+Telas → regras de dados → IndexedDB ⇄ motor de sincronização ⇄ Drive, Sheets e Calendar
                                             ↑
                               token do Google, só em memória
 ```
@@ -16,11 +16,19 @@ src/
   auth/       entrada com Google
   data/       esquema, versões, banco local, exportação
   sync/       HTTP, Drive, Sheets, motor, gatilhos, estados
-  modules/    uma pasta por módulo (painel, notas, configuracoes)
+  modules/    uma pasta por módulo (painel, agenda, calendarios, tarefas, busca, notas, configuracoes)
   shared/     componentes visuais, cores, datas, salvamento automático
 testes/       unidade, integração e o Google simulado
 e2e/          testes de interface no navegador
 ```
+
+## Calendários
+
+Os calendários não guardam nada. `modules/agenda/itens.ts` calcula, a cada mudança, o que mostrar em um período a partir de eventos, tarefas e outras agendas. Para um módulo novo aparecer neles, basta acrescentar ali sua fonte.
+
+- Datas são textos `AAAA-MM-DD`, sem fuso. Fusos só entram em eventos com horário.
+- Repetições usam as regras do iCalendar (RRULE), as mesmas do Google.
+- `modules/agenda/ProvedorDoEditor.tsx` é o único lugar em que se criam e editam tarefas e eventos.
 
 ## Como acrescentar um módulo
 

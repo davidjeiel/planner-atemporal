@@ -7,7 +7,7 @@
 3. **Enviar:** acrescenta as alterações da fila ao fim das abas, em um pedido.
 4. **Confirmar:** lê de novo. Só o que foi encontrado na planilha sai da fila.
 
-A rodada acontece ao conectar, 3 segundos após uma edição, ao recuperar a internet, ao voltar à janela e pelo botão Sincronizar agora.
+A rodada acontece ao conectar, 3 segundos após uma edição, ao recuperar a internet, ao voltar à janela, a cada cinco minutos com ela aberta e pelo botão Sincronizar agora.
 
 ## Garantias
 
@@ -23,3 +23,22 @@ A rodada acontece ao conectar, 3 segundos após uma edição, ao recuperar a int
 ## Estados mostrados
 
 Salvo no dispositivo, Sincronizando, Sincronizado, Alterações pendentes, Sem conexão, Conectar ao Google, Conflito identificado e Falha ao sincronizar. A regra está em `src/sync/estado.ts`.
+
+## Google Calendar
+
+É opcional e roda depois da planilha, em `src/sync/agenda.ts`. O planner cria a agenda "Planner Atemporal" e só escreve nela.
+
+1. **Receber:** pede ao Google só o que mudou (`syncToken`). Se o marcador venceu (erro 410), relê tudo.
+2. **Conciliar:** compara os dois lados com o último conteúdo igual, guardado neste aparelho. Quem difere dele foi quem mudou. Se os dois mudaram o mesmo campo, vale o mais recente. Data e horário contam como um campo só.
+3. **Enviar:** cria, altera ou exclui o que difere. O id do evento no Google deriva do id do registro, então repetir o envio não duplica. Alterações usam `If-Match`: se o evento mudou no meio do caminho, a rodada recomeça.
+
+| Situação | Comportamento |
+|---|---|
+| Evento criado na agenda do planner pelo Google | Vira um evento do planner |
+| Evento excluído no Google | É excluído aqui, salvo se foi editado aqui depois |
+| Tarefa excluída no Google | Continua aqui e deixa de ser enviada |
+| Um dia de uma série alterado ou excluído | Só aquele dia muda, dos dois lados |
+| Item privado | Vai com o título "Compromisso", que nunca volta |
+| Agenda excluída no Google | O app avisa e só cria outra com confirmação |
+
+As **outras agendas** são copiadas só para o aparelho, de dois meses atrás a um ano à frente, no máximo a cada cinco minutos. Não vão para a planilha.
