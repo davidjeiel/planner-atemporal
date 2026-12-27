@@ -5,7 +5,7 @@
  * Regra de evolução: colunas e entidades só podem ser ACRESCENTADAS, sempre ao
  * fim da lista. Ao mudar qualquer coisa aqui, aumente VERSAO_ESQUEMA.
  */
-export const VERSAO_ESQUEMA = 2;
+export const VERSAO_ESQUEMA = 3;
 
 export type Valor = string | number | boolean | null | Valor[] | { [chave: string]: Valor };
 export type TipoCampo = 'texto' | 'inteiro' | 'booleano' | 'json';
@@ -36,6 +36,7 @@ export const ENTIDADES = definir({
     campos: {
       titulo: 'texto', descricao: 'texto', hora: 'texto', duracao: 'inteiro', prioridade: 'texto',
       etiquetas: 'json', checklist: 'json', concluida_em: 'texto', privado: 'booleano',
+      projeto_id: 'texto', area: 'texto', meta_id: 'texto',
     },
     conflito: 'manual',
   },
@@ -73,6 +74,77 @@ export const ENTIDADES = definir({
   // O id é o do registro de origem. status: ativo; desligado, se o usuário excluiu o evento
   // no Google; ou retirado, se o planner deixou de enviá-lo.
   vinculos: { aba: 'Vínculos do Calendar', campos: { origem: 'texto', evento: 'texto', calendario: 'texto' }, conflito: 'recente' },
+  // data_ref: prazo. status: ativo, concluido ou arquivado.
+  projetos: { aba: 'Projetos', campos: { titulo: 'texto', descricao: 'texto', area: 'texto', meta_id: 'texto' }, conflito: 'manual' },
+  // data_ref: primeiro dia. status: ativo ou arquivado, com data_fim no dia do arquivamento.
+  habitos: {
+    aba: 'Hábitos',
+    campos: { titulo: 'texto', area: 'texto', frequencia: 'texto', dias: 'json', vezes: 'inteiro', desafio_dias: 'inteiro', data_fim: 'texto', meta_id: 'texto', notas: 'texto' },
+    conflito: 'manual',
+  },
+  // O id vem do hábito mais a data: marcar em dois aparelhos atinge o mesmo registro. status: feito ou nao.
+  registros_habitos: { aba: 'Registros de hábitos', campos: { habito_id: 'texto' }, conflito: 'recente' },
+  // data_ref: prazo. periodo: 2027, 2027-03 ou vazio para longo prazo. status: ativa, concluida ou arquivada.
+  metas: {
+    aba: 'Metas',
+    campos: {
+      titulo: 'texto', descricao: 'texto', area: 'texto', tipo: 'texto', periodo: 'texto', criterio: 'texto', indicador: 'texto', alvo: 'json', atual: 'json',
+      unidade: 'texto', reserva_id: 'texto', revisoes: 'json', concluida_em: 'texto',
+    },
+    conflito: 'manual',
+  },
+  etapas: { aba: 'Etapas das metas', campos: { titulo: 'texto', meta_id: 'texto', concluida_em: 'texto' }, conflito: 'manual' },
+  // status: planejado ou feito.
+  treinos: {
+    aba: 'Treinos',
+    campos: { titulo: 'texto', modalidade: 'texto', hora: 'texto', duracao: 'inteiro', exercicios: 'json', notas: 'texto' },
+    conflito: 'manual',
+  },
+  exercicios: { aba: 'Exercícios', campos: { titulo: 'texto', grupo: 'texto', notas: 'texto' }, conflito: 'manual' },
+  // status: marcada, realizada ou cancelada.
+  consultas: {
+    aba: 'Consultas',
+    campos: { titulo: 'texto', tipo: 'texto', profissional: 'texto', local: 'texto', hora: 'texto', duracao: 'inteiro', notas: 'texto', titulo_aberto: 'booleano' },
+    conflito: 'manual',
+  },
+  /**
+   * tipo: medida, medicamento, autocuidado ou tomada. A tomada marca um horário
+   * de um dia, e seu id vem da origem, da data e do horário.
+   */
+  registros_saude: {
+    aba: 'Registros de saúde',
+    campos: { titulo: 'texto', tipo: 'texto', valor: 'texto', unidade: 'texto', dose: 'texto', horarios: 'json', data_fim: 'texto', origem_id: 'texto', hora: 'texto', notas: 'texto' },
+    conflito: 'recente',
+  },
+  // Dinheiro é sempre inteiro, em centavos, e positivo. tipo: receita, despesa, reserva (guardar) ou resgate.
+  transacoes: {
+    aba: 'Transações financeiras',
+    campos: {
+      titulo: 'texto', tipo: 'texto', valor: 'inteiro', categoria_id: 'texto', natureza: 'texto', conta_id: 'texto', cartao_id: 'texto', fatura: 'texto',
+      reserva_id: 'texto', parcela: 'texto', compra_id: 'texto', notas: 'texto',
+    },
+    conflito: 'manual',
+  },
+  categorias: { aba: 'Categorias financeiras', campos: { titulo: 'texto', tipo: 'texto' }, conflito: 'manual' },
+  // O id vem da categoria e do mês. data_ref: primeiro dia do mês.
+  orcamentos: { aba: 'Orçamentos', campos: { categoria_id: 'texto', valor: 'inteiro' }, conflito: 'manual' },
+  // data_ref: vencimento. status: pendente ou paga. Uma fatura paga também fica aqui, com cartao_id e fatura.
+  contas: {
+    aba: 'Contas a pagar',
+    campos: {
+      titulo: 'texto', valor: 'inteiro', categoria_id: 'texto', recorrente: 'booleano', origem_id: 'texto', paga_em: 'texto', cartao_id: 'texto', fatura: 'texto',
+      notas: 'texto', titulo_aberto: 'booleano',
+    },
+    conflito: 'manual',
+  },
+  cartoes: { aba: 'Cartões', campos: { titulo: 'texto', limite: 'inteiro', fechamento: 'inteiro', vencimento: 'inteiro' }, conflito: 'manual' },
+  reservas: { aba: 'Reservas financeiras', campos: { titulo: 'texto', alvo: 'inteiro', notas: 'texto' }, conflito: 'manual' },
+  // data_ref: dia do último valor informado. historico: valores anteriores por data.
+  investimentos: {
+    aba: 'Investimentos',
+    campos: { titulo: 'texto', tipo: 'texto', aplicado: 'inteiro', atual: 'inteiro', historico: 'json', notas: 'texto' },
+    conflito: 'manual',
+  },
 });
 
 export type NomeEntidade = keyof typeof ENTIDADES;

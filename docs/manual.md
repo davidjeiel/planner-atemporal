@@ -18,7 +18,7 @@ Ao abrir ou recarregar o aplicativo, toque em **Conectar ao Google** para sincro
 
 ## Criar
 
-O botão **Criar** (**+** no celular) abre tarefa, evento ou nota de qualquer tela. Em um evento, o tipo "Aniversário" já repete todo ano, e "Data importante" aparece em destaque na página do ano.
+O botão **Criar** (**+** no celular) abre tarefa, evento, nota, despesa, conta, consulta, hábito ou meta de qualquer tela. Em um evento, o tipo "Aniversário" já repete todo ano, e "Data importante" aparece em destaque na página do ano.
 
 ## Calendários
 
@@ -31,15 +31,48 @@ Para **reagendar**, arraste. No celular, segure o item um instante antes. Se pre
 
 O início da semana, o fuso e as horas da agenda ficam em **Configurações > Calendário**.
 
+Consultas, treinos, contas, faturas e prazos de projetos e metas aparecem sozinhos nos calendários. Para tirá-los, desligue o módulo em Configurações.
+
+Na página do mês, a **checklist** pode trazer os itens do mês anterior.
+
+## Tarefas e projetos
+
+Três visões: **Lista**, **Quadro** (a fazer, fazendo e feito) e **Projetos**. No quadro, arraste o cartão ou use as setas dele.
+
+## Hábitos
+
+Escolha todos os dias, certos dias da semana ou um número de vezes por semana. Marque na página do dia, no painel ou em Hábitos: é a mesma marcação.
+
+- Um quadrado com ✓ é feito, com × é não feito, vazio é a fazer e tracejado é não programado.
+- A **sequência** conta dias programados cumpridos em seguida. Em "vezes por semana", conta semanas. O dia ou a semana em curso não quebra a sequência.
+- Com **desafio**, o hábito termina sozinho depois dos dias escolhidos.
+- Toque no nome do hábito para ver o mapa do ano, o desempenho por mês e arquivar.
+
+## Metas
+
+Uma meta é anual, mensal ou de longo prazo. O progresso vem das etapas e tarefas concluídas, de um número que você atualiza ou de uma reserva financeira. Na página da meta ficam também as revisões, os projetos e os hábitos ligados. Metas de um ano ou mês podem ser repetidas no seguinte.
+
+## Treinos e saúde
+
+Planeje a semana, copie para a próxima e marque o que fez; a carga de cada exercício forma um gráfico. **Registros** serve para medidas e anotações. **Medicamentos e autocuidado** começa desligado. O planner só organiza: não avalia, não recomenda e não envia lembretes com o app fechado.
+
+## Finanças
+
+- **Lançamentos:** receitas, despesas e o que foi guardado ou resgatado. Uma compra pode ser parcelada.
+- **Contas:** marque "Repete todo mês" e, no mês seguinte, toque em **Trazer contas recorrentes**. Tocar de novo não duplica. **Pagar** só registra e lança a despesa.
+- **Cartões:** cada compra entra na fatura pelo dia de fechamento. A despesa conta na data da compra (ou de cada parcela), por isso marcar a fatura como paga não cria outra despesa.
+- **Orçamento:** crie categorias e diga quanto pretende gastar em cada uma por mês.
+- **Reservas e investimentos:** são atualizados por você. O planner não acessa bancos.
+
 ## Google Calendar
 
-Em **Configurações > Google Calendar**, toque em **Ligar ao Google Calendar**. O planner cria uma agenda própria e sincroniza os eventos nos dois sentidos. Tarefas com data só são enviadas se você ligar a opção. Para um assunto reservado, marque **Título genérico no Google** no próprio evento.
+Em **Configurações > Google Calendar**, toque em **Ligar ao Google Calendar**. O planner cria uma agenda própria e sincroniza os eventos nos dois sentidos. Tarefas com data, consultas e contas só são enviadas se você ligar cada opção. Consultas vão como "Compromisso" e contas como "Vencimento", sem nome nem valor, a menos que você libere o nome em cada uma. Para um assunto reservado, marque **Título genérico no Google** no próprio evento.
 
 As mudanças feitas no Google aparecem quando o planner está aberto e conectado.
 
 ## Busca
 
-Procura em tarefas, eventos, notas, dias e períodos, com filtros de data e situação.
+Procura em tudo o que você escreveu, em todos os módulos, com filtros de data e situação.
 
 ## Notas
 

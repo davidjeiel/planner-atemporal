@@ -16,6 +16,11 @@ const NOMES: Record<string, string> = {
   local: 'Local', tipo: 'Tipo', hora_inicio: 'Hora de início', data_fim: 'Último dia', hora_fim: 'Hora de término', fuso: 'Fuso horário', repeticao: 'Repetição',
   prioridades: 'Prioridades', agua_ml: 'Água em ml', sono_minutos: 'Sono em minutos', sono_qualidade: 'Qualidade do sono', humor: 'Humor', energia: 'Energia',
   notas: 'Notas', diario: 'Diário', gratidao: 'Gratidão', revisao: 'Revisão', foco: 'Foco', intencoes: 'Intenções', objetivos: 'Metas e objetivos', projetos: 'Projetos', favoritos: 'Favoritos',
+  area: 'Área da vida', projeto_id: 'Projeto', meta_id: 'Meta', frequencia: 'Frequência', dias: 'Dias da semana', vezes: 'Vezes por semana', desafio_dias: 'Dias do desafio',
+  periodo: 'Período', criterio: 'Critério de conclusão', indicador: 'Progresso medido por', alvo: 'Valor a alcançar', atual: 'Valor atual', unidade: 'Unidade', reserva_id: 'Reserva', revisoes: 'Revisões',
+  modalidade: 'Modalidade', exercicios: 'Exercícios', grupo: 'Grupo', profissional: 'Profissional', titulo_aberto: 'Nome visível no Google', valor: 'Valor', categoria_id: 'Categoria',
+  natureza: 'Fixa ou variável', conta_id: 'Conta', cartao_id: 'Cartão', fatura: 'Fatura', parcela: 'Parcela', recorrente: 'Repete todo mês', paga_em: 'Paga em', limite: 'Limite',
+  fechamento: 'Dia do fechamento', vencimento: 'Dia do vencimento', aplicado: 'Total aplicado', historico: 'Histórico',
 };
 
 function mostrar(campo: string, valor: Valor): string {

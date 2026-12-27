@@ -1,18 +1,41 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { usePlanner } from '@/app/contexto';
+import type { NomeEntidade } from '@/data/esquema';
 import { listar } from '@/data/repositorio';
+import { faturas, paraCartao, paraConta, paraTransacao } from '@/modules/financas/financas';
+import { paraMeta } from '@/modules/metas/metas';
+import { paraProjeto } from '@/modules/projetos/projetos';
+import { paraConsulta, paraTreino } from '@/modules/saude/saude';
 import { paraTarefa } from '@/modules/tarefas/tarefas';
 import type { Dia } from '@/shared/datas';
 import { paraEvento } from './eventos';
-import { itensEntre, type Item } from './itens';
+import { itensEntre, type Fontes, type Item } from './itens';
 
 export function useItens(inicio: Dia, fim: Dia): Item[] | undefined {
   const { banco, preferencias } = usePlanner();
-  const { fuso } = preferencias;
-  const fontes = useLiveQuery(async () => {
-    const [eventos, tarefas, externos] = await Promise.all([listar(banco, 'eventos'), listar(banco, 'tarefas'), banco.externos.toArray()]);
-    return { eventos: eventos.map((r) => paraEvento(r, fuso)).filter((e) => e !== null), tarefas: tarefas.map(paraTarefa), externos };
-  }, [banco, fuso]);
+  const { fuso, modulos_desligados } = preferencias;
+  const desligados = modulos_desligados.join();
+  const fontes = useLiveQuery(async (): Promise<Fontes> => {
+    // Um módulo desligado não aparece em nenhum lugar, nem nos calendários.
+    const fora = new Set(desligados.split(','));
+    const ler = (entidade: NomeEntidade, modulo?: string) => (modulo && fora.has(modulo) ? [] : listar(banco, entidade));
+    const [eventos, tarefas, externos, consultas, treinos, contas, cartoes, transacoes, projetos, metas] = await Promise.all([
+      ler('eventos'), ler('tarefas'), banco.externos.toArray(), ler('consultas', 'saude'), ler('treinos', 'saude'), ler('contas', 'financas'), ler('cartoes', 'financas'),
+      ler('transacoes', 'financas'), ler('projetos', 'projetos'), ler('metas', 'metas'),
+    ]);
+    const aPagar = contas.map(paraConta);
+    return {
+      eventos: eventos.map((r) => paraEvento(r, fuso)).filter((e) => e !== null),
+      tarefas: tarefas.map(paraTarefa),
+      externos,
+      consultas: consultas.map(paraConsulta),
+      treinos: treinos.map(paraTreino),
+      contas: aPagar,
+      faturas: faturas(cartoes.map(paraCartao), transacoes.map(paraTransacao), aPagar),
+      projetos: projetos.map(paraProjeto),
+      metas: metas.map(paraMeta),
+    };
+  }, [banco, fuso, desligados]);
   return useMemo(() => fontes && itensEntre(fontes, inicio, fim, fuso), [fontes, inicio, fim, fuso]);
 }

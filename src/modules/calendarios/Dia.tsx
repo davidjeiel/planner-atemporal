@@ -4,6 +4,8 @@ import { useHoje } from '@/modules/agenda/useHoje';
 import { useItens } from '@/modules/agenda/useItens';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { gravarPreferencia } from '@/modules/configuracoes/preferencias';
+import { HabitosDoDia } from '@/modules/habitos/HabitosDoDia';
+import { CuidadosDoDia } from '@/modules/saude/Saude';
 import { LinhaDeTarefa } from '@/modules/tarefas/LinhaDeTarefa';
 import { useTarefas } from '@/modules/tarefas/useTarefas';
 import { dataLonga, diaValido, maiuscula, somarDias } from '@/shared/datas';
@@ -50,6 +52,16 @@ export function Dia() {
                 Nova tarefa
               </Botao>
             </Cartao>
+            {!preferencias.modulos_desligados.includes('habitos') && (
+              <Cartao titulo="Hábitos">
+                <HabitosDoDia dia={dia} />
+              </Cartao>
+            )}
+            {preferencias.saude_cuidados && !preferencias.modulos_desligados.includes('saude') && (
+              <Cartao titulo="Medicamentos e autocuidado">
+                <CuidadosDoDia dia={dia} />
+              </Cartao>
+            )}
             <RegistroDoDia key={dia} dia={dia} />
           </div>
         </div>

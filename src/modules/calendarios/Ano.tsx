@@ -11,12 +11,14 @@ import { Alternador, Cartao, Pagina } from '@/shared/ui';
 import { AreaDeArrasto } from './Arrasto';
 import { ItemCurto } from './ItemCurto';
 import { Navegador, SaltarPara } from './Navegador';
+import { MetasDoPeriodo } from '@/modules/metas/Metas';
 import { BLOCOS, Planejamento } from './Planejamento';
 
 const anoValido = (a: string) => /^\d{4}$/.test(a) && diaValido(`${a}-01-01`);
 type Recorte = 'ano' | '1' | '2';
 
 export function Ano() {
+  const { modulos_desligados } = usePlanner().preferencias;
   const hoje = useHoje();
   const param = useParams().ano ?? '';
   const ano = anoValido(param) ? param : hoje.slice(0, 4);
@@ -73,6 +75,7 @@ export function Ano() {
             </AreaDeArrasto>
           )}
         </Cartao>
+        {!modulos_desligados.includes('metas') && <MetasDoPeriodo periodo={String(ano)} />}
         <Planejamento key={ano} id={`ano-${ano}`} inicio={`${ano}-01-01`} blocos={BLOCOS.ano} />
       </div>
     </Pagina>

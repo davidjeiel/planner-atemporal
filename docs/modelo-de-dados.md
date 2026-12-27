@@ -25,11 +25,51 @@ Depois delas vêm os campos da entidade. Todo valor é gravado como texto, para 
 |---|---|---|
 | Configurações | `valor` (JSON); o `id` é o nome da preferência | Vale a mais recente |
 | Notas | `titulo`, `texto`, `etiquetas` (JSON), `fixada` | O usuário escolhe |
-| Tarefas | `titulo`, `descricao`, `hora`, `duracao`, `prioridade`, `etiquetas`, `checklist`, `concluida_em`, `privado`; `status` é a_fazer, fazendo ou feito | O usuário escolhe |
+| Tarefas | `titulo`, `descricao`, `hora`, `duracao`, `prioridade`, `etiquetas`, `checklist`, `concluida_em`, `privado`, `projeto_id`, `area`, `meta_id`; `status` é a_fazer, fazendo ou feito | O usuário escolhe |
 | Eventos | `titulo`, `descricao`, `local`, `tipo`, `hora_inicio`, `data_fim`, `hora_fim`, `fuso`, `repeticao`, `serie_id`, `original`, `privado` | O usuário escolhe |
 | Registros diários | `prioridades`, `agua_ml`, `sono_minutos`, `sono_qualidade`, `humor`, `energia`, `notas`, `diario`, `gratidao`, `revisao`; o `id` é a data | O usuário escolhe |
 | Períodos | `foco`, `intencoes`, `prioridades`, `objetivos`, `checklist`, `projetos`, `notas`, `favoritos`, `revisao`; o `id` é `ano-2027`, `mes-2027-03` ou `semana-2027-03-01` (a segunda-feira) | O usuário escolhe |
 | Vínculos do Calendar | `origem`, `evento`, `calendario`; o `id` é o do registro de origem | Vale a mais recente |
+| Projetos | `titulo`, `descricao`, `area`, `meta_id`; `data_ref` é o prazo | O usuário escolhe |
+| Hábitos | `titulo`, `area`, `frequencia` (diaria, dias ou vezes), `dias`, `vezes`, `desafio_dias`, `data_fim`, `meta_id`, `notas`; `data_ref` é o primeiro dia | O usuário escolhe |
+| Registros de hábitos | `habito_id`; `status` é feito ou nao | Vale a mais recente |
+| Metas | `titulo`, `descricao`, `area`, `tipo`, `periodo`, `criterio`, `indicador`, `alvo`, `atual`, `unidade`, `reserva_id`, `revisoes`, `concluida_em` | O usuário escolhe |
+| Etapas das metas | `titulo`, `meta_id`, `concluida_em` | O usuário escolhe |
+| Treinos | `titulo`, `modalidade`, `hora`, `duracao`, `exercicios` (JSON: séries, repetições, carga, minutos), `notas` | O usuário escolhe |
+| Exercícios | `titulo`, `grupo`, `notas` | O usuário escolhe |
+| Consultas | `titulo`, `tipo`, `profissional`, `local`, `hora`, `duracao`, `notas`, `titulo_aberto` | O usuário escolhe |
+| Registros de saúde | `titulo`, `tipo` (medida, medicamento, autocuidado ou tomada), `valor`, `unidade`, `dose`, `horarios`, `data_fim`, `origem_id`, `hora`, `notas` | Vale a mais recente |
+| Transações financeiras | `titulo`, `tipo` (receita, despesa, reserva ou resgate), `valor`, `categoria_id`, `natureza`, `conta_id`, `cartao_id`, `fatura`, `reserva_id`, `parcela`, `compra_id`, `notas` | O usuário escolhe |
+| Categorias financeiras | `titulo`, `tipo` | O usuário escolhe |
+| Orçamentos | `categoria_id`, `valor`; `data_ref` é o primeiro dia do mês | O usuário escolhe |
+| Contas a pagar | `titulo`, `valor`, `categoria_id`, `recorrente`, `origem_id`, `paga_em`, `cartao_id`, `fatura`, `notas`, `titulo_aberto`; `data_ref` é o vencimento | O usuário escolhe |
+| Cartões | `titulo`, `limite`, `fechamento`, `vencimento` | O usuário escolhe |
+| Reservas financeiras | `titulo`, `alvo`, `notas` | O usuário escolhe |
+| Investimentos | `titulo`, `tipo`, `aplicado`, `atual`, `historico`, `notas` | O usuário escolhe |
+
+Valores em dinheiro são inteiros, em **centavos**.
+
+## O que é calculado, e não gravado
+
+Progresso de metas e projetos, sequências e percentuais de hábitos, saldo de reservas, faturas e resumos financeiros são calculados a cada mudança, a partir dos registros de origem. De uma fatura, só o pagamento é gravado.
+
+## Como as duplicidades são evitadas
+
+Alguns registros têm o `id` derivado do que representam (`idDerivado`, em `src/data/leitura.ts`). Repetir a ação, no mesmo aparelho ou em outro, atinge sempre o mesmo registro:
+
+| Registro | O `id` vem de |
+|---|---|
+| Marcação de hábito | hábito e data |
+| Tomada de medicamento | medicamento, data e horário |
+| Conta recorrente copiada | primeira conta da série e mês |
+| Pagamento de uma conta | conta |
+| Pagamento de uma fatura | cartão e mês |
+| Orçamento | categoria e mês |
+| Meta repetida, treino copiado | original e novo período |
+
+Uma cópia excluída continua existindo como excluída, por isso não volta ao copiar de novo.
+
+## Séries de eventos
 
 Um dia alterado de uma série é um registro próprio em Eventos, com `serie_id` e `original`. Com `status` cancelado, só aquele dia sai da série.
 

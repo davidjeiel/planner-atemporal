@@ -63,6 +63,8 @@ export function GoogleCalendar() {
           />
           <Interruptor rotulo="Enviar aniversários" ligado={p.google_aniversarios} aoMudar={(v) => void gravarPreferencia(banco, 'google_aniversarios', v)} />
           <Interruptor rotulo="Enviar tarefas com data" detalhe="Mudar a data no Google remarca a tarefa. Excluir lá não apaga a tarefa daqui." ligado={p.google_tarefas} aoMudar={(v) => void gravarPreferencia(banco, 'google_tarefas', v)} />
+          <Interruptor rotulo="Enviar consultas e exames" detalhe='Vão com o título "Compromisso", sem o nome, o local ou as notas.' ligado={p.google_consultas} aoMudar={(v) => void gravarPreferencia(banco, 'google_consultas', v)} />
+          <Interruptor rotulo="Enviar contas a pagar" detalhe='Vão com o título "Vencimento", sem o nome nem o valor.' ligado={p.google_contas} aoMudar={(v) => void gravarPreferencia(banco, 'google_contas', v)} />
           {problemaDaAgenda === 'agenda-ausente' && (
             <Botao className="mt-2" onClick={() => setRecriando(true)}>
               Criar outra agenda

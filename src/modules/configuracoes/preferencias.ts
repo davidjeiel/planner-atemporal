@@ -17,6 +17,7 @@ const FORMATOS = {
   /** Horas cheias em que a agenda começa e termina. */
   agenda_inicio: z.number().int().min(0).max(23).catch(7),
   agenda_fim: z.number().int().min(1).max(24).catch(22),
+  saude_cuidados: z.boolean().catch(false),
   painel_ordem: z.array(z.string()).catch([]),
   painel_ocultos: z.array(z.string()).catch([]),
   google_agenda: z.boolean().catch(false),
@@ -24,6 +25,8 @@ const FORMATOS = {
   google_agenda_id: z.string().min(1).nullable().catch(null),
   google_tarefas: z.boolean().catch(false),
   google_aniversarios: z.boolean().catch(true),
+  google_consultas: z.boolean().catch(false),
+  google_contas: z.boolean().catch(false),
   google_leitura: z.array(z.object({ id: z.string(), nome: z.string(), cor: z.string().regex(COR_VALIDA).catch('#7FA3C7') })).catch([]),
 };
 

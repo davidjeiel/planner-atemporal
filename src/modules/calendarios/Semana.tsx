@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router';
 import { usePlanner } from '@/app/contexto';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { useItens } from '@/modules/agenda/useItens';
+import { TabelaDeHabitos } from '@/modules/habitos/TabelaDeHabitos';
+import { useHabitos } from '@/modules/habitos/useHabitos';
 import { LinhaDeTarefa } from '@/modules/tarefas/LinhaDeTarefa';
 import { atrasada } from '@/modules/tarefas/tarefas';
 import { useTarefas } from '@/modules/tarefas/useTarefas';
@@ -24,6 +26,7 @@ export function Semana() {
   const navegar = useNavigate();
   const larga = useTelaLarga();
   const [modo, setModo] = useState<'dia' | 'semana'>('dia');
+  const habitos = useHabitos();
   const itens = useItens(primeiro, ultimo);
   const pendencias = useTarefas()?.filter((t) => atrasada(t, hoje < primeiro ? hoje : primeiro));
   const porDia = !larga && modo === 'dia';
@@ -64,6 +67,11 @@ export function Semana() {
                 </li>
               ))}
             </ul>
+          </Cartao>
+        )}
+        {!preferencias.modulos_desligados.includes('habitos') && habitos && habitos.habitos.some((h) => !h.arquivado) && (
+          <Cartao titulo="Hábitos da semana">
+            <TabelaDeHabitos habitos={habitos.habitos.filter((h) => !h.arquivado)} marcacoes={habitos.marcacoes} dias={dias} hoje={hoje} />
           </Cartao>
         )}
         <Planejamento key={segunda} id={`semana-${segunda}`} inicio={segunda} blocos={BLOCOS.semana} />

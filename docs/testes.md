@@ -31,3 +31,6 @@ Requer a [configuração do Google Cloud](google-cloud.md).
 - [ ] Criar um evento no Google Calendar, na agenda do planner, e vê-lo aqui
 - [ ] Mudar e excluir um só dia de um evento semanal, dos dois lados
 - [ ] Excluir e recriar o envio de uma tarefa com data
+- [ ] Depois de atualizar para a Fase 3, conectar e ver as abas novas na planilha, com as notas antigas intactas
+- [ ] Marcar um hábito no celular e vê-lo no computador
+- [ ] Ligar o envio de consultas e contas e conferir que só aparecem os títulos genéricos

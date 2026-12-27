@@ -27,8 +27,14 @@ export function Busca() {
     if (r.tipo === 'tarefas') editor.abrirTarefa(r.id);
     else if (r.tipo === 'eventos') editor.abrirEvento(r.id);
     else if (r.tipo === 'notas') void navegar(`/notas/${r.id}`);
+    else if (r.tipo === 'metas') void navegar(`/metas/${r.id}`);
+    else if (r.tipo === 'etapas') {
+      const meta = registros?.find((x) => x.entidade === 'etapas' && x.id === r.id)?.campos.meta_id;
+      void navegar(`/metas/${String(meta)}`);
+    } else if (r.tipo === 'habitos') void navegar(`/habitos/habito/${r.id}`);
     else if (r.tipo === 'registros_diarios') void navegar(`/dia/${r.id}`);
-    else void navegar(`/${r.id.replace('-', '/')}`);
+    else if (r.tipo === 'periodos') void navegar(`/${r.id.replace('-', '/')}`);
+    else editor.abrirFicha(r.tipo, r.id);
   };
   const vazia = JSON.stringify(filtro) === JSON.stringify(INICIAL);
   return (

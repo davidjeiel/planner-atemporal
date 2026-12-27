@@ -4,7 +4,10 @@ import { dataCurta, formatar, maiuscula, somarDias } from '@/shared/datas';
 import { simplificar } from '@/shared/texto';
 
 /** Entidades que o usuário escreve. Preferências e vínculos ficam de fora. */
-export const TIPOS_BUSCAVEIS = { tarefas: 'Tarefas', eventos: 'Eventos', notas: 'Notas', registros_diarios: 'Dias', periodos: 'Anos, meses e semanas' } as const;
+export const TIPOS_BUSCAVEIS = {
+  tarefas: 'Tarefas', eventos: 'Eventos', notas: 'Notas', projetos: 'Projetos', metas: 'Metas', etapas: 'Etapas de metas', habitos: 'Hábitos', treinos: 'Treinos', exercicios: 'Exercícios', consultas: 'Consultas',
+  registros_saude: 'Saúde', transacoes: 'Lançamentos', contas: 'Contas', cartoes: 'Cartões', reservas: 'Reservas', investimentos: 'Investimentos', registros_diarios: 'Dias', periodos: 'Anos, meses e semanas',
+} as const;
 export type TipoBuscavel = keyof typeof TIPOS_BUSCAVEIS;
 export const buscavel = (e: NomeEntidade): e is TipoBuscavel => e in TIPOS_BUSCAVEIS;
 
@@ -23,7 +26,11 @@ export interface Resultado {
   data: string | null;
 }
 
-const NAO_TEXTO = new Set(['hora', 'tipo', 'hora_inicio', 'hora_fim', 'data_fim', 'fuso', 'repeticao', 'serie_id', 'original', 'prioridade', 'concluida_em']);
+const NAO_TEXTO = new Set([
+  'hora', 'tipo', 'hora_inicio', 'hora_fim', 'data_fim', 'fuso', 'repeticao', 'serie_id', 'original', 'prioridade', 'concluida_em',
+  'frequencia', 'indicador', 'periodo', 'natureza', 'fatura', 'parcela', 'paga_em', 'horarios', 'exercicios',
+  ...['projeto_id', 'meta_id', 'habito_id', 'reserva_id', 'categoria_id', 'conta_id', 'cartao_id', 'compra_id', 'origem_id'],
+]);
 
 /** Junta o que foi escrito em qualquer campo, inclusive listas. */
 function textos(valor: Valor | undefined): string[] {
@@ -53,6 +60,8 @@ export function buscar(registros: readonly Registro[], f: FiltroDaBusca): Result
   const achados: Resultado[] = [];
   const excluidas = new Set<Valor | undefined>(registros.filter((r) => r.entidade === 'eventos' && r.excluido).map((r) => r.id));
   for (const r of registros) {
+    // Marcações e faturas são consequência de outro registro, que já aparece.
+    if (r.campos.tipo === 'tomada' || (r.entidade === 'contas' && r.campos.cartao_id)) continue;
     if (r.excluido || r.status === 'cancelado' || excluidas.has(r.campos.serie_id) || !buscavel(r.entidade) || (f.tipo !== 'todos' && r.entidade !== f.tipo)) continue;
     const data = r.data_ref ?? (r.entidade === 'notas' ? r.atualizado_em.slice(0, 10) : null);
     if ((f.de && (!data || data < f.de)) || (f.ate && (!data || data > f.ate))) continue;

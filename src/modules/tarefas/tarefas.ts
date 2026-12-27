@@ -1,5 +1,5 @@
 import type { BancoLocal, Registro } from '@/data/banco';
-import type { Valor } from '@/data/esquema';
+import { texto } from '@/data/leitura';
 import { salvar } from '@/data/repositorio';
 import { diaValido, horaValida, somarDias, type Dia } from '@/shared/datas';
 import { lerLista, type ItemDeLista } from '@/shared/listas';
@@ -23,11 +23,13 @@ export interface Tarefa {
   checklist: ItemDeLista[];
   concluidaEm: string | null;
   privado: boolean;
+  projeto: string | null;
+  area: string;
+  meta: string | null;
   conflito: boolean;
 }
 
 export const DURACAO_PADRAO = 30;
-const texto = (v: Valor | undefined) => (typeof v === 'string' ? v : '');
 
 export function paraTarefa(r: Registro): Tarefa {
   const c = r.campos;
@@ -45,6 +47,9 @@ export function paraTarefa(r: Registro): Tarefa {
     checklist: lerLista(c.checklist),
     concluidaEm: texto(c.concluida_em) || null,
     privado: c.privado === true,
+    projeto: texto(c.projeto_id) || null,
+    area: texto(c.area),
+    meta: texto(c.meta_id) || null,
     conflito: r.conflito === 1,
   };
 }
@@ -61,6 +66,8 @@ export interface FiltroDeTarefas {
   prioridade: Prioridade | 'todas';
   periodo: Periodo;
   etiqueta: string;
+  /** Vazio para todos; "nenhum" para as que não têm projeto. */
+  projeto: string;
 }
 
 export function filtrarTarefas(tarefas: readonly Tarefa[], f: FiltroDeTarefas, hoje: Dia): Tarefa[] {
@@ -75,6 +82,7 @@ export function filtrarTarefas(tarefas: readonly Tarefa[], f: FiltroDeTarefas, h
     .filter((t) => f.situacao === 'todas' || (f.situacao === 'abertas' ? t.situacao !== 'feito' : t.situacao === f.situacao))
     .filter((t) => f.prioridade === 'todas' || t.prioridade === f.prioridade)
     .filter((t) => !f.etiqueta || t.etiquetas.includes(f.etiqueta))
+    .filter((t) => !f.projeto || (f.projeto === 'nenhum' ? !t.projeto : t.projeto === f.projeto))
     .filter(noPeriodo)
     .filter((t) => {
       const alvo = simplificar([t.titulo, t.descricao, ...t.etiquetas].join(' '));

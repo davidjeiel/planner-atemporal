@@ -6,27 +6,37 @@ import { usePlanner } from '@/app/contexto';
 import { listar } from '@/data/repositorio';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
+import type { Item } from '@/modules/agenda/itens';
 import { useItens } from '@/modules/agenda/useItens';
 import { ItemCurto } from '@/modules/calendarios/ItemCurto';
 import { gravarPreferencia } from '@/modules/configuracoes/preferencias';
+import { formatarDinheiro, mesDe, resumir } from '@/modules/financas/financas';
+import { useFinancas } from '@/modules/financas/useFinancas';
+import { HabitosDoDia } from '@/modules/habitos/HabitosDoDia';
+import { ListaDeMetas } from '@/modules/metas/Metas';
+import { useMetas } from '@/modules/metas/useMetas';
 import { ItemDeNota } from '@/modules/notas/ItemDeNota';
 import { filtrar, paraNota } from '@/modules/notas/notas';
 import { LinhaDeTarefa } from '@/modules/tarefas/LinhaDeTarefa';
 import { atrasada, type Tarefa } from '@/modules/tarefas/tarefas';
 import { useTarefas } from '@/modules/tarefas/useTarefas';
-import { dataLonga, diaCurto, formatar, maiuscula, segundaDe, semana, somarDias } from '@/shared/datas';
+import { dataLonga, diaCurto, diasEntre, fimDoMes, formatar, inicioDoMes, maiuscula, segundaDe, semana, somarDias } from '@/shared/datas';
 import { gravarLista, lerLista } from '@/shared/listas';
 import { Botao, Cartao, Dialogo, Interruptor, Pagina } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { useRegistro } from '@/shared/useRegistro';
 
-/** Cartões do painel, na ordem inicial. Hábitos, metas e finanças entram com seus módulos. */
+/** Cartões do painel, na ordem inicial. */
 const CARTOES: readonly { id: string; nome: string; modulo: string | null; Conteudo: () => ReactNode }[] = [
   { id: 'atalhos', nome: 'Criar rapidamente', modulo: null, Conteudo: Atalhos },
   { id: 'compromissos', nome: 'Próximos compromissos', modulo: null, Conteudo: Compromissos },
   { id: 'hoje', nome: 'Tarefas de hoje', modulo: 'projetos', Conteudo: TarefasDeHoje },
   { id: 'atrasadas', nome: 'Tarefas atrasadas', modulo: 'projetos', Conteudo: TarefasAtrasadas },
   { id: 'semana', nome: 'Prioridades da semana', modulo: 'semana', Conteudo: PrioridadesDaSemana },
+  { id: 'habitos', nome: 'Hábitos de hoje', modulo: 'habitos', Conteudo: Habitos },
+  { id: 'contas', nome: 'Contas próximas do vencimento', modulo: 'financas', Conteudo: ContasProximas },
+  { id: 'metas', nome: 'Metas em andamento', modulo: 'metas', Conteudo: MetasEmAndamento },
+  { id: 'financas', nome: 'Finanças do mês', modulo: 'financas', Conteudo: FinancasDoMes },
   { id: 'notas', nome: 'Notas', modulo: 'notas', Conteudo: Notas },
 ];
 
@@ -103,7 +113,7 @@ function Personalizar({ aoFechar }: { aoFechar: () => void }) {
 
 function Atalhos() {
   const { preferencias } = usePlanner();
-  const { criar } = useEditor();
+  const { criar, abrirFicha } = useEditor();
   const navegar = useNavigate();
   const hoje = useHoje();
   return (
@@ -113,6 +123,7 @@ function Atalhos() {
       </Botao>
       <Botao onClick={() => criar('evento', { data: hoje })}>Novo evento</Botao>
       {!preferencias.modulos_desligados.includes('notas') && <Botao onClick={() => void navegar(`/notas/${crypto.randomUUID()}`)}>Nova nota</Botao>}
+      {!preferencias.modulos_desligados.includes('financas') && <Botao onClick={() => abrirFicha('transacoes', undefined, { tipo: 'despesa' })}>Nova despesa</Botao>}
       {!preferencias.modulos_desligados.includes('dia') && <Botao onClick={() => void navegar('/dia')}>Registrar o dia</Botao>}
     </div>
   );
@@ -120,9 +131,12 @@ function Atalhos() {
 
 const Vazio = ({ children }: { children: ReactNode }) => <p className="text-sm text-secundario">{children}</p>;
 
+/** Contas, prazos e tarefas têm cartões próprios. */
+const COMPROMISSOS = new Set<Item['tipo']>(['evento', 'externo', 'consulta', 'treino']);
+
 function Compromissos() {
   const hoje = useHoje();
-  const itens = useItens(hoje, somarDias(hoje, 13))?.filter((i) => i.tipo !== 'tarefa').slice(0, 6);
+  const itens = useItens(hoje, somarDias(hoje, 13))?.filter((i) => COMPROMISSOS.has(i.tipo) && !i.feita).slice(0, 6);
   if (itens?.length === 0) return <Vazio>Nada marcado nas próximas duas semanas.</Vazio>;
   return (
     <ul className="grid gap-2">
@@ -195,5 +209,82 @@ function Notas() {
         </li>
       ))}
     </ul>
+  );
+}
+
+function Habitos() {
+  return <HabitosDoDia dia={useHoje()} />;
+}
+
+const VerMais = ({ para, children }: { para: string; children: ReactNode }) => (
+  <Link to={para} className="mt-2 inline-flex min-h-11 items-center text-sm text-destaque-texto underline">
+    {children}
+  </Link>
+);
+
+function MetasEmAndamento() {
+  const dados = useMetas();
+  if (!dados) return null;
+  const ativas = dados.metas.filter((m) => m.situacao === 'ativa');
+  if (ativas.length === 0) return <Vazio>Suas metas e o progresso delas aparecerão aqui.</Vazio>;
+  return (
+    <>
+      <ListaDeMetas metas={ativas.slice(0, 5)} progresso={dados.progresso} />
+      {ativas.length > 5 && <VerMais para="/metas">Ver todas as {ativas.length}</VerMais>}
+    </>
+  );
+}
+
+/** Vencidas e as que vencem em até sete dias. */
+function ContasProximas() {
+  const hoje = useHoje();
+  const dados = useFinancas();
+  if (!dados) return null;
+  const limite = somarDias(hoje, 7);
+  const proximas = [
+    ...dados.contas.flatMap((c) => (c.paga || !c.data || c.data > limite ? [] : [{ chave: c.id, nome: c.titulo, data: c.data, valor: c.valor }])),
+    ...dados.faturas.flatMap((f) => (f.paga || f.vencimento > limite ? [] : [{ chave: `${f.cartao.id}-${f.mes}`, nome: `Fatura ${f.cartao.titulo}`, data: f.vencimento, valor: f.valor }])),
+  ].sort((a, b) => a.data.localeCompare(b.data));
+  if (proximas.length === 0) return <Vazio>Nada vence nos próximos sete dias.</Vazio>;
+  const quando = (d: string) => {
+    const n = diasEntre(hoje, d);
+    return n < 0 ? `venceu em ${formatar(d, 'dd/MM')}` : n === 0 ? 'vence hoje' : n === 1 ? 'vence amanhã' : `vence em ${formatar(d, 'dd/MM')}`;
+  };
+  return (
+    <>
+      <ul className="grid gap-2">
+        {proximas.slice(0, 6).map((c) => (
+          <li key={c.chave} className="flex items-center justify-between gap-3">
+            <span className="min-w-0">
+              <span className="block wrap-anywhere">{c.nome}</span>
+              <span className={`block text-xs ${c.data < hoje ? 'text-erro' : 'text-secundario'}`}>{quando(c.data)}</span>
+            </span>
+            <span className="shrink-0 tabular-nums">{formatarDinheiro(c.valor)}</span>
+          </li>
+        ))}
+      </ul>
+      <VerMais para="/financas/contas">{proximas.length > 6 ? `Ver todas as ${proximas.length}` : 'Abrir contas'}</VerMais>
+    </>
+  );
+}
+
+function FinancasDoMes() {
+  const hoje = useHoje();
+  const dados = useFinancas();
+  if (!dados) return null;
+  if (!dados.transacoes.some((t) => t.data && mesDe(t.data) === mesDe(hoje))) return <Vazio>Nenhum lançamento neste mês.</Vazio>;
+  const r = resumir(dados.transacoes, inicioDoMes(hoje), fimDoMes(hoje));
+  return (
+    <>
+      <dl className="grid grid-cols-2 gap-3">
+        {([['Receitas', r.receitas], ['Despesas', r.despesas], ['Saldo', r.saldo], ['Economizado', r.economizado]] as const).map(([nome, valor]) => (
+          <div key={nome}>
+            <dt className="text-sm text-secundario">{nome}</dt>
+            <dd className="font-semibold">{formatarDinheiro(valor)}</dd>
+          </div>
+        ))}
+      </dl>
+      <VerMais para="/financas/resumo">Abrir resumo</VerMais>
+    </>
   );
 }

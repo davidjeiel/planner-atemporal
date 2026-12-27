@@ -17,7 +17,7 @@ export interface Modulo {
 }
 
 /** Fase entregue por esta versão. Módulos de fases seguintes aparecem como "em breve". */
-export const FASE_ATUAL = 2;
+export const FASE_ATUAL = 3;
 /** Entregues antes da fase prevista. */
 const ANTECIPADOS = new Set(['notas']);
 
@@ -41,7 +41,7 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
   {
     nome: 'Realizar',
     modulos: [
-      { id: 'projetos', rota: '/projetos', nome: 'Tarefas', descricao: 'O que há para fazer, com prazo, prioridade e etiquetas.', icone: SquareKanban, fase: 2 },
+      { id: 'projetos', rota: '/projetos', nome: 'Tarefas e projetos', descricao: 'O que há para fazer, em lista ou em quadro.', icone: SquareKanban, fase: 2 },
       { id: 'metas', rota: '/metas', nome: 'Metas', descricao: 'Objetivos divididos em etapas possíveis.', icone: Target, fase: 3 },
       { id: 'habitos', rota: '/habitos', nome: 'Hábitos', descricao: 'Constância ao longo dos dias e dos meses.', icone: CheckCheck, fase: 3 },
     ],
@@ -79,4 +79,4 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
 export const MODULOS = GRUPOS.flatMap((g) => g.modulos);
 export const disponivel = (m: Modulo) => m.fase <= FASE_ATUAL || ANTECIPADOS.has(m.id);
 /** Ordem de preferência da barra inferior; entram os primeiros disponíveis e ligados. */
-export const BARRA_INFERIOR = ['painel', 'dia', 'mes', 'projetos', 'notas'];
+export const BARRA_INFERIOR = ['painel', 'mes', 'habitos', 'dia', 'projetos', 'notas'];

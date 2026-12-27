@@ -171,13 +171,13 @@ for (const tema of ['escuro', 'claro']) {
       await page.getByRole('switch', { name: 'Tema claro' }).click();
       await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
     }
-    for (const rota of ['', 'notas', 'notas/nova-de-teste', 'configuracoes', 'metas', 'busca', 'projetos', 'ano/2028', 'mes/2028-02', 'semana/2028-02-29', 'dia/2028-02-29']) {
+    for (const rota of ['', 'notas', 'notas/nova-de-teste', 'configuracoes', 'reflexoes', 'metas', 'habitos', 'habitos/ano', 'saude', 'saude/cuidados', 'financas', 'financas/orcamento', 'projetos/quadro', 'busca', 'projetos', 'ano/2028', 'mes/2028-02', 'semana/2028-02-29', 'dia/2028-02-29']) {
       await page.goto(`./#/${rota}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(violations.map((v) => `${rota}: ${v.id} ${v.nodes[0]?.html}`)).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/${test.info().project.name}-${tema}-${rota.split('/')[0] || 'painel'}.png` });
+      if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/${test.info().project.name}-${tema}-${rota.replace('/', '-') || 'painel'}.png` });
     }
   });
 }

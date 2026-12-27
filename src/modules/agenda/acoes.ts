@@ -33,13 +33,21 @@ export const salvarOcorrencia = (banco: BancoLocal, serie: string, original: Dia
 export const cancelarOcorrencia = (banco: BancoLocal, serie: string, original: Dia, titulo: string) =>
   salvar(banco, 'eventos', idDaOcorrencia(serie, original), { data_ref: original, status: 'cancelado', campos: { titulo, serie_id: serie, original } });
 
+/** Vencimentos e prazos não têm horário: arrastar só muda o dia. */
+const SO_DIA = { conta: 'contas', projeto: 'projetos', meta: 'metas' } as const;
+/** Uma fatura vence no dia do cartão, e um evento externo pertence a outra agenda. */
+export const arrastavel = (i: Item) => i.tipo !== 'externo' && i.tipo !== 'fatura';
+
 /**
  * Leva um item para outro dia ou horário, mantendo a duração.
  * hora ausente mantém o horário; null tira o horário.
  */
 export async function mover(banco: BancoLocal, item: Item, para: { data: Dia; hora?: string | null }, fuso: string): Promise<void> {
   const hora = para.hora === undefined ? item.inicio : para.hora;
-  if (item.data === para.data && item.inicio === hora) return;
+  const soDia = SO_DIA[item.tipo as keyof typeof SO_DIA];
+  if (item.data === para.data && (soDia || item.inicio === hora)) return;
+  if (soDia) return salvar(banco, soDia, item.id, { data_ref: para.data });
+  if (item.tipo === 'consulta' || item.tipo === 'treino') return salvar(banco, item.tipo === 'consulta' ? 'consultas' : 'treinos', item.id, { data_ref: para.data, campos: { hora } });
   if (item.tipo === 'tarefa') return salvar(banco, 'tarefas', item.id, { data_ref: para.data, campos: { hora } });
   if (item.tipo !== 'evento') return;
   const registro = await banco.registros.get(['eventos', item.id]);

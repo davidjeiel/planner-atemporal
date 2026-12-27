@@ -12,6 +12,7 @@ import { useTelaLarga } from '@/shared/useTelaLarga';
 import { AlvoDeArrasto, AreaDeArrasto } from './Arrasto';
 import { ItemCurto } from './ItemCurto';
 import { Navegador, SaltarPara } from './Navegador';
+import { MetasDoPeriodo } from '@/modules/metas/Metas';
 import { BLOCOS, Planejamento } from './Planejamento';
 
 const mesValido = (m: string) => diaValido(`${m}-01`);
@@ -47,6 +48,7 @@ export function Mes() {
         <Lista mapa={mapa} de={inicio} ate={fimDoMes(inicio)} hoje={hoje} />
       )}
       <div className="mt-4">
+        {!preferencias.modulos_desligados.includes('metas') && <MetasDoPeriodo periodo={mes} />}
         <Planejamento key={mes} id={`mes-${mes}`} inicio={inicio} blocos={BLOCOS.mes} />
       </div>
     </Pagina>

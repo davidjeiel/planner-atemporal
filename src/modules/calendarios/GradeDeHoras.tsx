@@ -3,6 +3,7 @@ import { useDraggable } from '@dnd-kit/core';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { usePlanner } from '@/app/contexto';
+import { arrastavel } from '@/modules/agenda/acoes';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { blocosDoDia, porDia, type Bloco, type Item } from '@/modules/agenda/itens';
 import { dataLonga, diaCurto, formatar, minutos, noFuso, paraHora, type Dia } from '@/shared/datas';
@@ -85,7 +86,7 @@ const emPixels = (m: number) => (m / 60) * ALTURA_DA_HORA;
 function BlocoDeHora({ bloco: { item, de, ate, coluna, colunas }, dia, inicio }: { bloco: Bloco; dia: Dia; inicio: number }) {
   const { abrir } = useEditor();
   const cor = useCorDaAgenda(item);
-  const { setNodeRef, listeners, isDragging } = useDraggable({ id: `bloco-${item.chave}|${dia}`, data: { item }, disabled: item.tipo === 'externo' });
+  const { setNodeRef, listeners, isDragging } = useDraggable({ id: `bloco-${item.chave}|${dia}`, data: { item }, disabled: !arrastavel(item) });
   return (
     <button
       ref={setNodeRef}

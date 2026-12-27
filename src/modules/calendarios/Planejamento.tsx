@@ -1,8 +1,12 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
+import { usePlanner } from '@/app/contexto';
 import type { Valor } from '@/data/esquema';
-import type { Dia } from '@/shared/datas';
-import { gravarLista, lerLista } from '@/shared/listas';
-import { AreaDeTexto, Aviso, Campo, Cartao } from '@/shared/ui';
+import { idDerivado } from '@/data/leitura';
+import { somarMeses, type Dia } from '@/shared/datas';
+import { gravarLista, lerLista, type ItemDeLista } from '@/shared/listas';
+import { simplificar } from '@/shared/texto';
+import { AreaDeTexto, Aviso, Botao, Campo, Cartao } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { useRegistro } from '@/shared/useRegistro';
 
@@ -53,6 +57,7 @@ export function Planejamento({ id, inicio, blocos }: { id: string; inicio: Dia; 
           {'lista' in b && (
             <ListaEditavel rotulo={b.titulo} itens={lerLista(valores[b.lista])} aoMudar={(itens) => alterar({ [b.lista]: gravarLista(itens) })} {...(b.exemplo ? { exemplo: b.exemplo } : {})} />
           )}
+          {'lista' in b && b.lista === 'checklist' && <TrazerChecklist mes={inicio} itens={lerLista(valores.checklist)} aoMudar={(itens) => alterar({ checklist: gravarLista(itens) })} />}
           {'textos' in b && (
             <div className="grid gap-3">
               {b.textos.map(([campo, rotulo]) => (
@@ -81,6 +86,23 @@ export function Planejamento({ id, inicio, blocos }: { id: string; inicio: Dia; 
         </Cartao>
       ))}
     </div>
+  );
+}
+
+/** Repete a checklist do mês anterior, por fazer. O id do item vem do original e do mês: tocar de novo não duplica. */
+function TrazerChecklist({ mes, itens, aoMudar }: { mes: Dia; itens: readonly ItemDeLista[]; aoMudar: (itens: ItemDeLista[]) => void }) {
+  const { banco } = usePlanner();
+  const id = `mes-${somarMeses(mes, -1).slice(0, 7)}`;
+  const anteriores = useLiveQuery(async () => lerLista((await banco.registros.get(['periodos', id]))?.campos.checklist), [banco, id]);
+  const presentes = new Set(itens.flatMap((i) => [i.id, simplificar(i.texto)]));
+  const faltam = (anteriores ?? [])
+    .map((i) => ({ id: idDerivado('checklist', i.id, mes), texto: i.texto, feito: false }))
+    .filter((i) => !presentes.has(i.id) && !presentes.has(simplificar(i.texto)));
+  if (faltam.length === 0) return null;
+  return (
+    <Botao estilo="discreto" onClick={() => aoMudar([...itens, ...faltam])}>
+      Trazer {faltam.length} do mês anterior
+    </Botao>
   );
 }
 

@@ -294,6 +294,53 @@ describe('tarefas com data', () => {
   });
 });
 
+describe('consultas e contas', () => {
+  it('vão com título genérico, e mudar a data no Google só remarca o registro de origem', async () => {
+    const a = aparelho();
+    const [consulta, conta] = [novoId(), novoId()];
+    await salvar(a.banco, 'consultas', consulta, { data_ref: '2027-03-01', status: 'marcada', campos: { titulo: 'Cardiologista', local: 'Clínica Centro', hora: '10:00', notas: 'Levar exames' } });
+    await salvar(a.banco, 'contas', conta, { data_ref: '2027-03-10', status: 'pendente', campos: { titulo: 'Financiamento', valor: 123456 } });
+    await a.sinc();
+    expect(agenda().ativos()).toEqual([]);
+    await gravarPreferencia(a.banco, 'google_consultas', true);
+    await gravarPreferencia(a.banco, 'google_contas', true);
+    await a.sinc();
+    expect(agenda().ativos().map((e) => e.summary).sort()).toEqual(['Compromisso', 'Vencimento']);
+    expect(JSON.stringify(agenda().ativos())).not.toMatch(/Cardio|Clínica|exames|Financiamento|1234/);
+
+    agenda().agora = depois;
+    agenda().gravar(agenda().propria(), noGoogle(consulta), { summary: 'Outro nome', start: { dateTime: '2027-03-02T14:00:00-03:00' }, end: { dateTime: '2027-03-02T14:30:00-03:00' } });
+    agenda().gravar(agenda().propria(), noGoogle(conta), { start: { date: '2027-03-12' }, end: { date: '2027-03-13' } });
+    await a.sinc();
+    expect(await a.banco.registros.get(['consultas', consulta])).toMatchObject({ data_ref: '2027-03-02', status: 'marcada', campos: { titulo: 'Cardiologista', hora: '14:00', duracao: 30, local: 'Clínica Centro' } });
+    expect(await a.banco.registros.get(['contas', conta])).toMatchObject({ data_ref: '2027-03-12', status: 'pendente', campos: { titulo: 'Financiamento', valor: 123456 } });
+  });
+
+  it('excluir no Google mantém a conta; cancelar a consulta aqui a retira de lá; fatura paga não vira vencimento', async () => {
+    const [a, b] = [aparelho(), aparelho()];
+    const [consulta, conta] = [novoId(), novoId()];
+    await salvar(a.banco, 'consultas', consulta, { data_ref: '2027-03-01', status: 'marcada', campos: { titulo: 'Retorno', titulo_aberto: true } });
+    await salvar(a.banco, 'contas', conta, { data_ref: '2027-03-10', campos: { titulo: 'Aluguel', valor: 1 } });
+    await salvar(a.banco, 'contas', novoId(), { data_ref: '2027-03-10', status: 'paga', campos: { titulo: 'Fatura', cartao_id: 'c', fatura: '2027-03' } });
+    await gravarPreferencia(a.banco, 'google_consultas', true);
+    await gravarPreferencia(a.banco, 'google_contas', true);
+    await a.sinc();
+    expect(agenda().ativos().map((e) => e.summary).sort()).toEqual(['Retorno', 'Vencimento']);
+    agenda().agora = depois;
+    agenda().excluir(agenda().propria(), noGoogle(conta));
+    await a.sinc();
+    await b.sinc();
+    await salvar(a.banco, 'consultas', consulta, { status: 'cancelada' });
+    await a.sinc();
+    await b.sinc();
+    expect(agenda().ativos()).toEqual([]);
+    for (const x of [a, b]) {
+      expect(await listar(x.banco, 'contas')).toHaveLength(2);
+      expect((await listar(x.banco, 'consultas')).map((r) => r.status)).toEqual(['cancelada']);
+    }
+  });
+});
+
 it('deixar de enviar aniversários não os exclui de nenhum aparelho', async () => {
   const [a, b] = [aparelho(), aparelho()];
   await salvarEvento(a.banco, novoId(), dados({ tipo: 'aniversario', horaInicio: null, horaFim: null, repeticao: ['RRULE:FREQ=YEARLY'] }));

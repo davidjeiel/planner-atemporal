@@ -1,5 +1,9 @@
 import type { Externo } from '@/data/banco';
 import { diasEntre, instanteDe, minutos, noFuso, somarDias, somarMinutos, type Dia } from '@/shared/datas';
+import type { Conta, Fatura } from '@/modules/financas/financas';
+import type { Meta } from '@/modules/metas/metas';
+import type { Projeto } from '@/modules/projetos/projetos';
+import type { Consulta, Treino } from '@/modules/saude/saude';
 import type { Prioridade, Tarefa } from '@/modules/tarefas/tarefas';
 import type { Evento, TipoDeEvento } from './eventos';
 import { duracaoEmDias, expandir } from './recorrencia';
@@ -7,7 +11,7 @@ import { duracaoEmDias, expandir } from './recorrencia';
 /** Algo a mostrar em um calendário. É calculado na hora, nunca gravado: o registro de origem é um só. */
 export interface Item {
   chave: string;
-  tipo: 'evento' | 'tarefa' | 'externo';
+  tipo: 'evento' | 'tarefa' | 'externo' | 'consulta' | 'treino' | 'conta' | 'fatura' | 'projeto' | 'meta';
   /** Registro de origem. Em uma série, é a própria série ou a ocorrência alterada. */
   id: string;
   titulo: string;
@@ -44,9 +48,15 @@ export interface Fontes {
   eventos: readonly Evento[];
   tarefas: readonly Tarefa[];
   externos: readonly Externo[];
+  consultas?: readonly Consulta[];
+  treinos?: readonly Treino[];
+  contas?: readonly Conta[];
+  faturas?: readonly Fatura[];
+  projetos?: readonly Projeto[];
+  metas?: readonly Meta[];
 }
 
-export function itensEntre({ eventos, tarefas, externos }: Fontes, inicio: Dia, fim: Dia, fuso: string): Item[] {
+export function itensEntre({ eventos, tarefas, externos, consultas = [], treinos = [], contas = [], faturas = [], projetos = [], metas = [] }: Fontes, inicio: Dia, fim: Dia, fuso: string): Item[] {
   const itens: Item[] = [];
   const series = new Set(eventos.filter((e) => !e.serie).map((e) => e.id));
   const alteradas = new Set(eventos.filter((e) => e.serie).map((e) => `${e.serie}|${e.original}`));
@@ -86,13 +96,28 @@ export function itensEntre({ eventos, tarefas, externos }: Fontes, inicio: Dia, 
       prioridade: null, feita: false, conflito: false, local: x.local, agenda: x.agenda,
     });
   }
+  /** Itens de outros módulos, que ocupam um dia ou um horário. */
+  const datado = (tipo: Item['tipo'], r: { id: string; titulo: string; data: Dia | null; conflito?: boolean }, feita: boolean, hora: string | null = null, duracao = 0, local = '') => {
+    if (!r.data) return;
+    const termino = hora ? somarMinutos(r.data, hora, duracao) : null;
+    itens.push({
+      chave: `${tipo}-${r.id}`, tipo, id: r.id, titulo: r.titulo, data: r.data, dataFim: termino?.data ?? r.data, inicio: hora, fim: termino?.hora ?? null,
+      serie: null, original: null, categoria: null, prioridade: null, feita, conflito: r.conflito === true, local, agenda: null,
+    });
+  };
+  for (const c of consultas) if (c.situacao !== 'cancelada') datado('consulta', c, c.situacao === 'realizada', c.hora, c.duracao, c.local);
+  for (const t of treinos) datado('treino', t, t.feito, t.hora, t.duracao ?? 60);
+  for (const c of contas) if (!c.cartao) datado('conta', c, c.paga);
+  for (const f of faturas) datado('fatura', { id: `${f.cartao.id}|${f.mes}`, titulo: `Fatura ${f.cartao.titulo}`, data: f.vencimento }, f.paga);
+  for (const p of projetos) if (p.situacao !== 'arquivado') datado('projeto', p, p.situacao === 'concluido');
+  for (const m of metas) if (m.situacao !== 'arquivada') datado('meta', { ...m, data: m.prazo }, m.situacao === 'concluida');
   return itens.filter((i) => i.data <= fim && ultimoDia(i) >= inicio).sort(comparar);
 }
 
 /** Um evento que termina à meia-noite não ocupa o dia seguinte. */
 export const ultimoDia = (i: Item): Dia => (i.fim === '00:00' && i.dataFim > i.data ? somarDias(i.dataFim, -1) : i.dataFim);
 
-const TIPOS = { evento: 0, externo: 1, tarefa: 2 };
+const TIPOS: Record<Item['tipo'], number> = { evento: 0, consulta: 1, externo: 2, treino: 3, conta: 4, fatura: 5, projeto: 6, meta: 7, tarefa: 8 };
 function comparar(a: Item, b: Item): number {
   return (
     a.data.localeCompare(b.data) || (a.inicio ?? '').localeCompare(b.inicio ?? '') || TIPOS[a.tipo] - TIPOS[b.tipo] ||

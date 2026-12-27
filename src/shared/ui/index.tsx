@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { NavLink, useLocation } from 'react-router';
 
 type Estilo = 'principal' | 'secundario' | 'discreto' | 'perigo';
 const ESTILOS: Record<Estilo, string> = {
@@ -68,7 +69,7 @@ export function Vazio({ children, acao }: { children: ReactNode; acao?: ReactNod
   );
 }
 
-export function Campo({ rotulo, oculto = false, className = '', ...resto }: InputHTMLAttributes<HTMLInputElement> & { rotulo: string; oculto?: boolean; 'data-foco'?: true | undefined }) {
+export function Campo({ rotulo, oculto = false, sugestoes, className = '', ...resto }: InputHTMLAttributes<HTMLInputElement> & { rotulo: string; oculto?: boolean; sugestoes?: readonly string[]; 'data-foco'?: true | undefined }) {
   const id = useId();
   return (
     <div className={className}>
@@ -78,8 +79,16 @@ export function Campo({ rotulo, oculto = false, className = '', ...resto }: Inpu
       <input
         id={id}
         className="min-h-11 w-full rounded-lg border border-borda bg-fundo px-3 text-texto placeholder:text-secundario"
+        {...(sugestoes ? { list: `${id}-sugestoes` } : {})}
         {...resto}
       />
+      {sugestoes && (
+        <datalist id={`${id}-sugestoes`}>
+          {sugestoes.map((s) => (
+            <option key={s} value={s} />
+          ))}
+        </datalist>
+      )}
     </div>
   );
 }
@@ -112,6 +121,50 @@ export function Selecao<T extends string>({
           </option>
         ))}
       </select>
+    </div>
+  );
+}
+
+/** Partes de um módulo. Cada uma tem endereço próprio. */
+export function Abas({ rotulo, abas }: { rotulo: string; abas: readonly (readonly [rota: string, nome: string])[] }) {
+  const ref = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  // No celular nem todas cabem; a aberta precisa estar à vista.
+  useEffect(() => {
+    // Entre chaves: em navegadores novos a rolagem devolve uma Promise, que o React tomaria por função de limpeza.
+    ref.current?.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [pathname]);
+  return (
+    <nav ref={ref} aria-label={rotulo} className="mb-5 overflow-x-auto border-b border-borda">
+      <ul className="flex min-w-max gap-1">
+        {abas.map(([rota, nome]) => (
+          <li key={rota}>
+            <NavLink to={rota} end className="flex min-h-11 items-center border-b-2 border-transparent px-3 text-sm text-secundario hover:text-texto aria-[current=page]:border-destaque-texto aria-[current=page]:text-texto">
+              {nome}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export function BarraDeProgresso({ rotulo, percentual, excedeu = false }: { rotulo: string; percentual: number; excedeu?: boolean }) {
+  const p = Math.min(100, Math.max(0, percentual));
+  return (
+    <div role="progressbar" aria-label={rotulo} aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-borda">
+      <div className={`h-full rounded-full ${excedeu ? 'bg-erro' : 'bg-destaque'}`} style={{ width: `${p}%` }} />
+    </div>
+  );
+}
+
+/** Um número com seu nome. */
+export function Indicador({ nome, valor, detalhe }: { nome: string; valor: ReactNode; detalhe?: ReactNode }) {
+  return (
+    <div className="min-w-0 rounded-xl border border-borda bg-cartao p-4">
+      <dt className="text-sm text-secundario">{nome}</dt>
+      <dd className="mt-1 text-xl font-semibold wrap-anywhere">{valor}</dd>
+      {detalhe && <dd className="mt-1 text-xs text-secundario">{detalhe}</dd>}
     </div>
   );
 }

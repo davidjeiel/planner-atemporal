@@ -5,6 +5,8 @@ import { salvar } from '@/data/repositorio';
 import { iguais } from '@/data/versoes';
 import { idDaOcorrencia, paraEvento, type Evento } from '@/modules/agenda/eventos';
 import { gravarPreferencia, lerPreferencias, type Preferencias } from '@/modules/configuracoes/preferencias';
+import { paraConta } from '@/modules/financas/financas';
+import { DURACAO_DA_CONSULTA, paraConsulta } from '@/modules/saude/saude';
 import { DURACAO_PADRAO, paraTarefa } from '@/modules/tarefas/tarefas';
 import { diasEntre, diaValido, fusoValido, instanteDe, minutos, noFuso, somarDias, somarMinutos } from '@/shared/datas';
 import { ErroAgendaAusente, ErroGoogle } from './erros';
@@ -22,7 +24,8 @@ const NOME = 'Planner Atemporal';
 const ESPACO_IMPORTADO = '3f0c6f0b-7e02-4b34-9d3f-6f4f3a0a7f52';
 const MAXIMO_RODADAS = 3;
 
-type Origem = Extract<NomeEntidade, 'eventos' | 'tarefas'>;
+const ORIGENS = ['eventos', 'tarefas', 'consultas', 'contas'] as const satisfies readonly NomeEntidade[];
+type Origem = (typeof ORIGENS)[number];
 
 interface Momento {
   date?: string;
@@ -62,6 +65,7 @@ const HORARIO: Campo[] = ['data', 'hora_inicio', 'data_fim', 'hora_fim', 'fuso']
 
 /** Mostrado no Google no lugar do título de itens privados. */
 export const TITULO_GENERICO = 'Compromisso';
+export const TITULO_DE_CONTA = 'Vencimento';
 
 const nulo = (t: string | undefined): string | null => t || null;
 
@@ -122,6 +126,8 @@ function doEvento(e: Evento): Conteudo {
 
 /** O que o Google pode alterar de volta. O resto fica como o planner enviou. */
 function camposDeVolta(origem: Origem, registro: Registro | undefined): Campo[] {
+  // De uma consulta ou conta, só o agendamento: o registro de origem não muda por causa do Google.
+  if (origem === 'consultas' || origem === 'contas') return HORARIO;
   const privado = registro?.campos.privado === true;
   const campos: Campo[] = privado ? [...HORARIO] : [...HORARIO, 'titulo', 'descricao'];
   if (origem === 'eventos') campos.push('repeticao', ...(privado ? [] : (['local'] as const)));
@@ -232,8 +238,8 @@ async function localizar(banco: BancoLocal, e: EventoGoogle, preferencias: Prefe
     const local = await banco.vinculadas.where({ evento }).first();
     if (local) return { origem: local.entidade as Origem, id: local.id };
     const compartilhado = vinculos.get(evento);
-    if (compartilhado) return { origem: compartilhado.campos.origem === 'tarefas' ? 'tarefas' : 'eventos', id: compartilhado.id };
-    for (const origem of ['eventos', 'tarefas'] as const) {
+    if (compartilhado) return { origem: ORIGENS.find((o) => o === compartilhado.campos.origem) ?? 'eventos', id: compartilhado.id };
+    for (const origem of ORIGENS) {
       const id = evento.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
       if (await banco.registros.get([origem, id])) return { origem, id };
     }
@@ -273,7 +279,7 @@ async function integrar(banco: BancoLocal, e: EventoGoogle, calendario: string, 
     return;
   }
 
-  const remoto = deGoogle(e, preferencias.fuso, origem === 'tarefas');
+  const remoto = deGoogle(e, preferencias.fuso, origem !== 'eventos');
   if (!remoto) return;
   const guardar = (enviado: Conteudo) => banco.vinculadas.put({ id, entidade: origem, evento: e.id, etag: e.etag ?? null, enviado });
 
@@ -323,19 +329,21 @@ async function gravarLocal(banco: BancoLocal, origem: Origem, registro: Registro
     if (mudou.some((c) => HORARIO.includes(c))) for (const c of HORARIO) if (c !== 'data') campos[c] = novo[c];
     return salvar(banco, 'eventos', registro.id, { data_ref: novo.data, campos });
   }
+  // Uma conta vence no dia todo; um horário dado no Google é desfeito no próximo envio.
+  if (origem === 'contas') return salvar(banco, 'contas', registro.id, { data_ref: novo.data });
   const campos: Record<string, Valor> = {};
   if (mudou.includes('titulo')) campos.titulo = novo.titulo;
   if (mudou.includes('descricao')) campos.descricao = novo.descricao;
   campos.hora = novo.hora_inicio;
   if (novo.hora_inicio && novo.hora_fim) {
     const duracao = diasEntre(novo.data, novo.data_fim) * 1440 + minutos(novo.hora_fim) - minutos(novo.hora_inicio);
-    const anterior = typeof registro.campos.duracao === 'number' ? registro.campos.duracao : DURACAO_PADRAO;
+    const anterior = typeof registro.campos.duracao === 'number' ? registro.campos.duracao : origem === 'consultas' ? DURACAO_DA_CONSULTA : DURACAO_PADRAO;
     if (duracao > 0 && duracao <= 1440 && duracao !== anterior) campos.duracao = duracao;
   }
-  return salvar(banco, 'tarefas', registro.id, { data_ref: novo.data, campos });
+  return salvar(banco, origem, registro.id, { data_ref: novo.data, campos });
 }
 
-/** Excluir no Google apaga o evento daqui; de uma tarefa, retira só o vínculo. */
+/** Excluir no Google apaga o evento daqui; de uma tarefa, consulta ou conta, retira só o vínculo. */
 async function excluidoNoGoogle(banco: BancoLocal, v: Vinculada, e: EventoGoogle | null, preferencias: Preferencias): Promise<void> {
   const origem = v.entidade as Origem;
   const registro = await banco.registros.get([origem, v.id]);
@@ -363,6 +371,21 @@ function conteudoLocal(origem: Origem, r: Registro, { fuso }: Preferencias): Con
     const evento = paraEvento(r, fuso);
     return evento && !evento.cancelado ? doEvento(evento) : null;
   }
+  if (origem === 'contas') {
+    const c = paraConta(r);
+    // O pagamento de uma fatura também fica em contas, e não é um vencimento a mais.
+    if (!c.data || c.cartao) return null;
+    return { titulo: c.tituloAberto ? nulo(c.titulo) : TITULO_DE_CONTA, descricao: null, local: null, data: c.data, hora_inicio: null, data_fim: c.data, hora_fim: null, fuso: null, repeticao: null };
+  }
+  if (origem === 'consultas') {
+    const c = paraConsulta(r);
+    if (!c.data || c.situacao === 'cancelada') return null;
+    const fim = c.hora ? somarMinutos(c.data, c.hora, c.duracao) : { data: c.data, hora: null };
+    return {
+      titulo: c.tituloAberto ? nulo(c.titulo) : TITULO_GENERICO, descricao: null, local: c.tituloAberto ? nulo(c.local) : null,
+      data: c.data, hora_inicio: c.hora, data_fim: fim.data, hora_fim: fim.hora, fuso: c.hora ? fuso : null, repeticao: null,
+    };
+  }
   const t = paraTarefa(r);
   if (!t.data) return null;
   const fim = t.hora ? somarMinutos(t.data, t.hora, t.duracao) : { data: t.data, hora: null };
@@ -382,9 +405,8 @@ interface Desejado {
 }
 
 async function listarDesejados(banco: BancoLocal, p: Preferencias): Promise<Desejado[]> {
-  const [eventos, tarefas, vinculos] = await Promise.all(
-    (['eventos', 'tarefas', 'vinculos'] as const).map((entidade) => banco.registros.where({ entidade }).toArray()),
-  ) as [Registro[], Registro[], Registro[]];
+  const ler = (entidade: NomeEntidade) => banco.registros.where({ entidade }).toArray();
+  const [eventos, vinculos] = await Promise.all([ler('eventos'), ler('vinculos')]);
   const desligados = new Set(vinculos.filter((v) => v.status === 'desligado').map((v) => v.id));
   const lidos = new Map(eventos.map((r) => [r.id, { r, evento: paraEvento(r, p.fuso) }]));
   const enviavel = (e: Evento | null | undefined) => e && (e.tipo !== 'aniversario' || p.google_aniversarios);
@@ -404,8 +426,10 @@ async function listarDesejados(banco: BancoLocal, p: Preferencias): Promise<Dese
     const conteudo = evento.cancelado || r.excluido ? 'cancelado' : conteudoLocal('eventos', r, p);
     lista.push({ origem: 'eventos', id: r.id, conteudo, serie: pai.evento, original: evento.original });
   }
-  for (const r of tarefas) {
-    lista.push({ origem: 'tarefas', id: r.id, conteudo: p.google_tarefas && !desligados.has(r.id) ? conteudoLocal('tarefas', r, p) : null, serie: null, original: null });
+  for (const [origem, ligada] of [['tarefas', p.google_tarefas], ['consultas', p.google_consultas], ['contas', p.google_contas]] as const) {
+    for (const r of await ler(origem)) {
+      lista.push({ origem, id: r.id, conteudo: ligada && !desligados.has(r.id) ? conteudoLocal(origem, r, p) : null, serie: null, original: null });
+    }
   }
   // Séries antes das ocorrências alteradas.
   return lista.sort((a, b) => Number(a.serie !== null) - Number(b.serie !== null));

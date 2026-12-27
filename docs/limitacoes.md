@@ -12,4 +12,9 @@
 - Em um evento que se repete, dá para mudar um dia ou a série toda, mas não "este e os próximos". Para isso, encerre a série em uma data e crie outra.
 - Como no Google, um evento mensal no dia 31 não aparece nos meses mais curtos. Aniversários de 29 de fevereiro aparecem no dia 28 nos outros anos.
 - Tarefas não se repetem.
+- Tarefas ainda não aceitam anexos; eles chegam na Fase 4, com as fotos das memórias.
+- Contas recorrentes são trazidas por um toque, mês a mês, e não criadas sozinhas.
+- Faturas de cartão aparecem nos calendários do planner, mas não são enviadas ao Google Calendar.
+- A fatura de uma compra segue o dia de fechamento cadastrado. Se o banco fechar em outro dia em algum mês, a compra pode cair na fatura vizinha.
+- Mudar a data de uma parcela não muda a fatura dela.
 - Se o horário de uma série muda no Google, os dias alterados individualmente podem ser refeitos por ele.

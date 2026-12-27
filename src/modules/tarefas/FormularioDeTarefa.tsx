@@ -3,6 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { usePlanner } from '@/app/contexto';
 import { excluir, salvar } from '@/data/repositorio';
+import { useRegistros } from '@/data/useRegistros';
+import { useAreas } from '@/modules/formularios/areas';
+import { paraMeta } from '@/modules/metas/metas';
+import { paraProjeto } from '@/modules/projetos/projetos';
 import type { Padroes } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { diaValido, horaValida, inicioDaSemana, somarDias } from '@/shared/datas';
@@ -15,7 +19,7 @@ import { DURACAO_PADRAO, paraTarefa, PRIORIDADES, SITUACOES, type Prioridade, ty
 
 const VAZIA: Omit<Tarefa, 'id'> = {
   titulo: '', descricao: '', data: null, hora: null, duracao: DURACAO_PADRAO, prioridade: null, situacao: 'a_fazer', etiquetas: [], checklist: [],
-  concluidaEm: null, privado: false, conflito: false,
+  concluidaEm: null, privado: false, projeto: null, area: '', meta: null, conflito: false,
 };
 const DURACOES = [15, 30, 45, 60, 90, 120, 180, 240];
 const nomeDaDuracao = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`);
@@ -25,7 +29,7 @@ export function FormularioDeTarefa({ id, padroes, aoFechar }: { id: string; padr
   const registro = useLiveQuery(async () => (await banco.registros.get(['tarefas', id])) ?? null, [banco, id]);
   if (registro === undefined) return null;
   if (registro === null && !padroes) return <Ausente aoFechar={aoFechar} />;
-  const inicial = registro ? paraTarefa(registro) : { ...VAZIA, id, data: padroes?.data ?? null, hora: padroes?.hora ?? null };
+  const inicial = registro ? paraTarefa(registro) : { ...VAZIA, id, data: padroes?.data ?? null, hora: padroes?.hora ?? null, projeto: padroes?.projeto ?? null, meta: padroes?.meta ?? null };
   return <Formulario key={id} inicial={inicial} nova={!registro} aoFechar={aoFechar} />;
 }
 
@@ -43,6 +47,9 @@ function Formulario({ inicial, nova, aoFechar }: { inicial: Tarefa; nova: boolea
   const hoje = useHoje();
   const [t, setT] = useState({ ...inicial, data: inicial.data ?? '', hora: inicial.hora ?? '', etiquetas: inicial.etiquetas.join(', ') });
   const [erro, setErro] = useState<string | null>(null);
+  const areas = useAreas();
+  const projetos = useRegistros('projetos', paraProjeto) ?? [];
+  const metas = useRegistros('metas', paraMeta) ?? [];
   const mudar = (parte: Partial<typeof t>) => setT((atual) => ({ ...atual, ...parte }));
 
   const gravar = async () => {
@@ -66,6 +73,9 @@ function Formulario({ inicial, nova, aoFechar }: { inicial: Tarefa; nova: boolea
           ...(mudou('etiquetas') ? { etiquetas: lerEtiquetas(t.etiquetas).length > 0 ? lerEtiquetas(t.etiquetas) : null } : {}),
           ...(mudou('checklist') ? { checklist: gravarLista(t.checklist) } : {}),
           ...(mudou('situacao') ? { concluida_em: concluida } : {}),
+          ...(mudou('projeto') ? { projeto_id: t.projeto } : {}),
+          ...(mudou('area') ? { area: t.area.trim() } : {}),
+          ...(mudou('meta') ? { meta_id: t.meta } : {}),
           ...(mudou('privado') ? { privado: t.privado || null } : {}),
         },
       });
@@ -118,6 +128,11 @@ function Formulario({ inicial, nova, aoFechar }: { inicial: Tarefa; nova: boolea
           opcoes={[['', 'Nenhuma'], ...(Object.entries(PRIORIDADES) as [Prioridade, string][])]}
         />
         <Selecao<SituacaoDaTarefa> rotulo="Situação" valor={t.situacao} aoMudar={(situacao) => mudar({ situacao })} opcoes={Object.entries(SITUACOES) as [SituacaoDaTarefa, string][]} />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Selecao rotulo="Projeto" valor={t.projeto ?? ''} aoMudar={(p) => mudar({ projeto: p || null })} opcoes={[['', 'Nenhum'], ...projetos.filter((p) => p.situacao === 'ativo' || p.id === t.projeto).map((p) => [p.id, p.titulo] as const)]} />
+        <Selecao rotulo="Meta" valor={t.meta ?? ''} aoMudar={(m) => mudar({ meta: m || null })} opcoes={[['', 'Nenhuma'], ...metas.filter((m) => m.situacao === 'ativa' || m.id === t.meta).map((m) => [m.id, m.titulo] as const)]} />
+        <Campo rotulo="Área da vida" value={t.area} onChange={(e) => mudar({ area: e.target.value })} sugestoes={areas} />
       </div>
       <AreaDeTexto rotulo="Descrição" value={t.descricao} onChange={(e) => mudar({ descricao: e.target.value })} />
       <div>

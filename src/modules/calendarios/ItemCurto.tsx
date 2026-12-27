@@ -1,15 +1,21 @@
-import { Cake, Check, Repeat, Star, TriangleAlert } from 'lucide-react';
+import { Cake, Check, CreditCard, Dumbbell, FolderKanban, Repeat, Star, Stethoscope, Target, TriangleAlert, Wallet, type LucideIcon } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import { usePlanner } from '@/app/contexto';
 import { useEditor } from '@/modules/agenda/contextoEditor';
+import { arrastavel } from '@/modules/agenda/acoes';
 import type { Item } from '@/modules/agenda/itens';
 import { mudarSituacao } from '@/modules/tarefas/tarefas';
 import { dataCurta } from '@/shared/datas';
 
 const ICONES = { compromisso: null, aniversario: Cake, 'data-importante': Star };
+const ICONES_DO_TIPO: Partial<Record<Item['tipo'], LucideIcon>> = { consulta: Stethoscope, treino: Dumbbell, conta: Wallet, fatura: CreditCard, projeto: FolderKanban, meta: Target };
+const NOMES: Record<Item['tipo'], readonly [aberta: string, feita: string]> = {
+  evento: ['Evento', 'Evento'], tarefa: ['Tarefa', 'Tarefa concluída'], externo: ['Evento de outra agenda', 'Evento de outra agenda'], consulta: ['Consulta', 'Consulta realizada'],
+  treino: ['Treino', 'Treino feito'], conta: ['Vencimento', 'Conta paga'], fatura: ['Vencimento', 'Fatura paga'], projeto: ['Prazo de projeto', 'Projeto concluído'], meta: ['Prazo de meta', 'Meta concluída'],
+};
 
 export function descreverItem(i: Item): string {
-  const tipo = { evento: 'Evento', tarefa: i.feita ? 'Tarefa concluída' : 'Tarefa', externo: 'Evento de outra agenda' }[i.tipo];
+  const tipo = NOMES[i.tipo][i.feita ? 1 : 0];
   return [`${tipo}: ${i.titulo || 'Sem título'}`, dataCurta(i.data), i.inicio && `${i.inicio} às ${i.fim}`, i.serie && 'repete', i.conflito && 'com conflito'].filter(Boolean).join(', ');
 }
 
@@ -18,17 +24,17 @@ export function useCorDaAgenda(i: Item): string | undefined {
   return i.agenda ? agendas.find((a) => a.id === i.agenda)?.cor : undefined;
 }
 
-/** Aparência comum dos itens. A cor nunca é a única pista: tarefas têm caixa e externos têm borda tracejada. */
+/** Aparência comum dos itens. A cor nunca é a única pista: tarefas têm caixa, externos têm borda tracejada e os demais têm ícone. */
 export const estiloDoItem = (i: Item) =>
-  i.tipo === 'evento' ? 'border-l-4 border-l-destaque bg-destaque/15' : i.tipo === 'externo' ? 'border border-l-4 border-dashed border-borda' : 'border border-borda bg-fundo';
+  i.tipo === 'evento' || i.tipo === 'consulta' ? 'border-l-4 border-l-destaque bg-destaque/15' : i.tipo === 'externo' ? 'border border-l-4 border-dashed border-borda' : 'border border-borda bg-fundo';
 
 /** Uma linha: marca, horário e título. Arrastável; tocar abre o editor. */
 export function ItemCurto({ item, dia, comHora = true }: { item: Item; dia: string; comHora?: boolean }) {
   const { banco } = usePlanner();
   const { abrir } = useEditor();
   const cor = useCorDaAgenda(item);
-  const { setNodeRef, listeners, isDragging } = useDraggable({ id: `${item.chave}|${dia}`, data: { item }, disabled: item.tipo === 'externo' });
-  const Icone = item.categoria && ICONES[item.categoria];
+  const { setNodeRef, listeners, isDragging } = useDraggable({ id: `${item.chave}|${dia}`, data: { item }, disabled: !arrastavel(item) });
+  const Icone = item.categoria ? ICONES[item.categoria] : ICONES_DO_TIPO[item.tipo];
   return (
     <div
       ref={setNodeRef}
