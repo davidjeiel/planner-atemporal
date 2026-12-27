@@ -48,7 +48,7 @@ A chave secreta do cliente **não é usada**. Não a copie para lugar nenhum.
 
 Enquanto o app está em teste, o Google limita o acesso aos usuários de teste e [a autorização vence em sete dias](https://support.google.com/cloud/answer/15549945). Depois de conferir que tudo funciona, use **Público-alvo > Publicar app**.
 
-As permissões da Fase 1 são [classificadas como não sensíveis](https://developers.google.com/workspace/sheets/api/scopes), então não exigem a verificação reservada às sensíveis. Confira a classificação mostrada em **Acesso a dados**. Ler outras agendas, recurso opcional, pode exigir.
+As permissões `drive.file` e as de identificação são [classificadas como não sensíveis](https://developers.google.com/workspace/sheets/api/scopes), então não exigem a verificação reservada às sensíveis. Confira a classificação mostrada em **Acesso a dados**. Ler outras agendas, recurso opcional, pode exigir.
 
 ## Erros comuns
 

@@ -5,7 +5,7 @@
  * Regra de evolução: colunas e entidades só podem ser ACRESCENTADAS, sempre ao
  * fim da lista. Ao mudar qualquer coisa aqui, aumente VERSAO_ESQUEMA.
  */
-export const VERSAO_ESQUEMA = 4;
+export const VERSAO_ESQUEMA = 5;
 
 export type Valor = string | number | boolean | null | Valor[] | { [chave: string]: Valor };
 export type TipoCampo = 'texto' | 'inteiro' | 'booleano' | 'json';
@@ -27,7 +27,7 @@ export const ENTIDADES = definir({
   configuracoes: { aba: 'Configurações', campos: { valor: 'json' }, conflito: 'recente' },
   notas: {
     aba: 'Notas',
-    campos: { titulo: 'texto', texto: 'texto', etiquetas: 'json', fixada: 'booleano' },
+    campos: { titulo: 'texto', texto: 'texto', etiquetas: 'json', fixada: 'booleano', categoria: 'texto' },
     conflito: 'manual',
   },
   // status: a_fazer, fazendo ou feito. data_ref: dia planejado ou prazo.

@@ -16,7 +16,7 @@ src/
   auth/       entrada com Google
   data/       esquema, versões, banco local, exportação
   sync/       HTTP, Drive, Sheets, motor, gatilhos, estados
-  modules/    uma pasta por módulo (painel, agenda, calendarios, tarefas, projetos, habitos, metas, saude, financas, reflexoes, perguntas, roda, autoconhecimento, memorias, visao, anexos, biblioteca, casa, formularios, busca, notas, configuracoes)
+  modules/    uma pasta por módulo (painel, agenda, calendarios, tarefas, projetos, habitos, metas, saude, financas, reflexoes, perguntas, roda, autoconhecimento, memorias, visao, anexos, biblioteca, casa, formularios, busca, notas, copias, configuracoes)
   shared/     componentes visuais, cores, datas, salvamento automático
 testes/       unidade, integração e o Google simulado
 e2e/          testes de interface no navegador
@@ -36,10 +36,18 @@ Os calendários não guardam nada. `modules/agenda/itens.ts` calcula, a cada mud
 
 `modules/anexos` prepara o arquivo e o guarda no aparelho; `sync/anexos.ts` o envia ao Drive. Uma ficha ganha anexos com `useFichaComAnexos`. Só JPEG, PNG, WebP e GIF são mostrados na tela; os demais tipos, inclusive SVG, só podem ser baixados.
 
+## Desempenho
+
+Medido com dez anos de registros (cerca de 38 mil), em um navegador de celular com o processador limitado a um quarto: o painel abre em 2 a 3 segundos e as demais telas em até 1,5 segundo. Três cuidados mantêm isso:
+
+- `listar` lê pelo intervalo da chave primária. Pelo índice, o Dexie anotaria cada registro lido.
+- Contagens que ficam na tela usam `where({ campo }).count()`. `notEqual` percorre registro por registro.
+- Para gravar muitos registros, use `salvarVarios`, e não `salvar` em um laço.
+
 ## Como acrescentar um módulo
 
 1. Declare a entidade e seus campos em `src/data/esquema.ts` e aumente `VERSAO_ESQUEMA`. A aba da planilha é criada sozinha.
 2. Crie a pasta em `src/modules/`. Leia com `useLiveQuery` e grave com `salvar`.
-3. Registre a rota em `src/app/Rotas.tsx` e atualize a fase em `src/app/modulos.ts`.
+3. Registre a rota em `src/app/Rotas.tsx` e o módulo em `src/app/modulos.ts`.
 
 O módulo não precisa saber nada sobre o Google.

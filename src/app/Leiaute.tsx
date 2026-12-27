@@ -7,7 +7,7 @@ import { diaValido } from '@/shared/datas';
 import { Dialogo, Botao } from '@/shared/ui';
 import { usePlanner } from './contexto';
 import { EstadoSinc } from './EstadoSinc';
-import { BARRA_INFERIOR, disponivel, GRUPOS, MODULOS, type Modulo } from './modulos';
+import { BARRA_INFERIOR, emOrdem, GRUPOS, MODULOS, type Modulo } from './modulos';
 import { NovaVersao } from './NovaVersao';
 
 const CHAVE_RECOLHIDO = 'planner.menu-recolhido';
@@ -26,7 +26,7 @@ export function Leiaute() {
   // Criar a partir de um dia aberto já preenche a data dele.
   const aberto = /^\/(?:dia|semana)\/([^/]+)$/.exec(useLocation().pathname)?.[1];
   const criar = () => editor.criar('tarefa', { data: diaValido(aberto) ? aberto : hoje });
-  const barra = BARRA_INFERIOR.flatMap((id) => MODULOS.filter((m) => m.id === id && disponivel(m) && visivel(m))).slice(0, 4);
+  const barra = BARRA_INFERIOR.flatMap((id) => MODULOS.filter((m) => m.id === id && visivel(m))).slice(0, 4);
 
   const alternar = () => {
     localStorage.setItem(CHAVE_RECOLHIDO, recolhido ? '0' : '1');
@@ -127,8 +127,9 @@ interface PropsGrupos {
 
 function Grupos({ grupos, recolhido = false, semTitulo = false, aoEscolher }: PropsGrupos) {
   const visivel = useVisivel();
+  const { menu_ordem } = usePlanner().preferencias;
   return grupos.map((grupo) => {
-    const modulos = grupo.modulos.filter(visivel);
+    const modulos = emOrdem(grupo.modulos, menu_ordem).filter(visivel);
     if (modulos.length === 0) return null;
     return (
       <div key={grupo.nome} className="mt-3 first:mt-0">
@@ -142,12 +143,11 @@ function Grupos({ grupos, recolhido = false, semTitulo = false, aoEscolher }: Pr
                 onClick={aoEscolher}
                 title={recolhido ? m.nome : undefined}
                 className={({ isActive }) =>
-                  `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm ${isActive ? 'bg-cartao text-destaque-texto' : disponivel(m) ? 'text-texto hover:bg-cartao' : 'text-secundario hover:bg-cartao'}`
+                  `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm ${isActive ? 'bg-cartao text-destaque-texto' : 'text-texto hover:bg-cartao'}`
                 }
               >
                 <m.icone size={18} aria-hidden className="shrink-0" />
                 <span className={recolhido ? 'sr-only' : 'flex-1'}>{m.nome}</span>
-                {!recolhido && !disponivel(m) && <span className="text-xs">em breve</span>}
               </NavLink>
             </li>
           ))}

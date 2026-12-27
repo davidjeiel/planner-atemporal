@@ -8,6 +8,7 @@ import { excluir, salvar } from '@/data/repositorio';
 import { Aviso, Botao, Campo, Dialogo, Pagina, Vazio } from '@/shared/ui';
 import { useRascunho } from '@/shared/useRascunho';
 import { lerEtiquetas } from '@/shared/texto';
+import { useRegistros } from '@/data/useRegistros';
 import { paraNota } from './notas';
 
 export function EditorDeNota() {
@@ -20,6 +21,7 @@ interface Campos {
   titulo: string;
   texto: string;
   etiquetas: string;
+  categoria: string;
   fixada: boolean;
 }
 
@@ -36,6 +38,7 @@ function Editor({ id }: { id: string }) {
     },
     [banco, id],
   );
+  const categorias = [...new Set((useRegistros('notas', paraNota) ?? []).map((n) => n.categoria).filter(Boolean))];
   const { rascunho, alterar, salvarJa, erro } = useRascunho<Campos>(gravar);
 
   if (registro === undefined) return null;
@@ -51,6 +54,7 @@ function Editor({ id }: { id: string }) {
     titulo: nota?.titulo ?? '',
     texto: nota?.texto ?? '',
     etiquetas: nota?.etiquetas.join(', ') ?? '',
+    categoria: nota?.categoria ?? '',
     fixada: nota?.fixada ?? false,
     ...rascunho,
   };
@@ -98,6 +102,7 @@ function Editor({ id }: { id: string }) {
             className="w-full rounded-lg border border-borda bg-fundo p-3 leading-relaxed"
           />
         </div>
+        <Campo rotulo="Categoria" sugestoes={categorias} value={campos.categoria} onChange={(e) => alterar({ categoria: e.target.value })} onBlur={() => void salvarJa()} autoComplete="off" />
         <Campo rotulo="Etiquetas, separadas por vírgula" value={campos.etiquetas} onChange={(e) => alterar({ etiquetas: e.target.value })} onBlur={() => void salvarJa()} />
       </div>
       {excluindo && (

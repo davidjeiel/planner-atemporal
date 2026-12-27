@@ -4,6 +4,8 @@ import { excluir, listar, salvar } from '@/data/repositorio';
 import { cancelarOcorrencia, mover, salvarEvento, salvarOcorrencia, type DadosDoEvento } from '@/modules/agenda/acoes';
 import { idDaOcorrencia, paraEvento } from '@/modules/agenda/eventos';
 import { itensEntre } from '@/modules/agenda/itens';
+import { exportar } from '@/data/exportacao';
+import { lerCopia, planejar, restaurar } from '@/modules/copias/copia';
 import { gravarPreferencia, lerPreferencias } from '@/modules/configuracoes/preferencias';
 import { lerExternos, listarAgendas, sincronizarAgenda } from '@/sync/agenda';
 import { ErroAgendaAusente, ErroRede } from '@/sync/erros';
@@ -378,4 +380,21 @@ describe('outras agendas', () => {
     await lerExternos(a.banco, a.pedir, await lerPreferencias(a.banco));
     expect(await a.banco.externos.count()).toBe(0);
   });
+});
+
+it('um evento excluído e trazido de volta por uma cópia reaparece uma vez no Google', async () => {
+  const a = aparelho();
+  const id = novoId();
+  await salvarEvento(a.banco, id, dados({}));
+  await a.sinc();
+  const bytes = new TextEncoder().encode(JSON.stringify(await exportar(a.banco)));
+  await excluir(a.banco, 'eventos', id);
+  await a.sinc();
+  expect(agenda().ativos()).toHaveLength(0);
+  const copia = await lerCopia(bytes);
+  await restaurar(a.banco, copia, await planejar(a.banco, copia, 'mesclar'));
+  await a.sinc();
+  await a.sinc();
+  expect(agenda().ativos()).toMatchObject([{ summary: 'Reunião' }]);
+  expect(await a.evento(id)).not.toBeNull();
 });

@@ -61,6 +61,12 @@ export default defineConfig(({ mode }) => {
           display: 'standalone',
           background_color: '#121316',
           theme_color: '#121316',
+          categories: ['productivity', 'lifestyle'],
+          shortcuts: [
+            { name: 'Hoje', url: './#/dia', icons: [{ src: 'icone-192.png', sizes: '192x192', type: 'image/png' }] },
+            { name: 'Semana', url: './#/semana', icons: [{ src: 'icone-192.png', sizes: '192x192', type: 'image/png' }] },
+            { name: 'Lista de compras', url: './#/casa', icons: [{ src: 'icone-192.png', sizes: '192x192', type: 'image/png' }] },
+          ],
           icons: [
             { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
             { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },
@@ -71,6 +77,7 @@ export default defineConfig(({ mode }) => {
         workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], runtimeCaching: [] },
       }),
     ],
+    define: { __VERSAO__: JSON.stringify(process.env.npm_package_version ?? '') },
     test: {
       environment: 'jsdom',
       setupFiles: ['./testes/apoio/preparar.ts'],

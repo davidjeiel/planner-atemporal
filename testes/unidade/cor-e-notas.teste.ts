@@ -20,7 +20,7 @@ describe('preferências', () => {
 });
 
 describe('notas', () => {
-  const nota = (n: Partial<Nota>): Nota => ({ id: '1', titulo: '', texto: '', etiquetas: [], fixada: false, atualizadaEm: '2027-01-01', conflito: false, ...n });
+  const nota = (n: Partial<Nota>): Nota => ({ id: '1', titulo: '', texto: '', etiquetas: [], fixada: false, categoria: '', atualizadaEm: '2027-01-01', conflito: false, ...n });
   it('busca sem depender de acento e põe as fixadas antes', () => {
     const notas = [nota({ id: 'a', titulo: 'Reunião de ação', atualizadaEm: '2027-02-01' }), nota({ id: 'b', texto: 'acao', fixada: true }), nota({ id: 'c', titulo: 'outra' })];
     expect(filtrar(notas, 'ACAO', null).map((n) => n.id)).toEqual(['b', 'a']);

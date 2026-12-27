@@ -9,6 +9,32 @@ const ENVIO = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multi
 
 const PASTAS: Record<string, Recurso> = { visao: 'anexos-vision', memorias: 'anexos-memorias' };
 
+export async function reservarId(pedir: Pedir): Promise<string> {
+  const [id] = (await pedir<{ ids: string[] }>(`${API}/generateIds?count=1&space=drive&type=files`)).ids;
+  if (!id) throw new ErroGoogle(500);
+  return id;
+}
+
+/** Cria um arquivo em uma pasta do planner. Com o id já reservado, repetir não cria outro. */
+export async function subirArquivo(banco: BancoLocal, pedir: Pedir, papel: Recurso, { id, nome, tipo, dados, marcas }: { id: string; nome: string; tipo: string; dados: ArrayBuffer; marcas: Record<string, string> }): Promise<void> {
+  const subir = (pasta: string) =>
+    pedir(ENVIO, { metodo: 'POST', conteudo: montarEnvio({ id, name: nome, mimeType: tipo, parents: [pasta], appProperties: marcas }, tipo, dados) });
+  try {
+    const estrutura = await banco.lerMeta<Estrutura>('estrutura');
+    if (!estrutura) throw new ErroGoogle(404);
+    await subir(estrutura[papel]);
+  } catch (erro) {
+    if (!(erro instanceof ErroGoogle)) throw erro;
+    if (erro.codigo === 404) {
+      // A pasta foi apagada no Drive: refaz só o que falta e tenta mais uma vez.
+      const conhecida = await banco.lerMeta<Estrutura>('estrutura');
+      const nova = await garantirEstrutura(pedir, { ...(conhecida ? { base: conhecida.base } : {}), ...(await localizar(pedir)) });
+      await banco.gravarMeta('estrutura', nova);
+      await subir(nova[papel]);
+    } else if (erro.codigo !== 409) throw erro; // 409: um envio anterior já tinha chegado
+  }
+}
+
 /** Metadados e arquivo em um só pedido (multipart/related). */
 export function montarEnvio(metadados: unknown, tipo: string, dados: ArrayBuffer): { tipo: string; bytes: Uint8Array<ArrayBuffer> } {
   const separador = `planner-${crypto.randomUUID()}`;
@@ -42,6 +68,7 @@ export async function sincronizarAnexos(banco: BancoLocal, pedir: Pedir): Promis
       falhas++;
     }
   };
+  for (const { id } of await banco.arquivos.where({ estado: 'recuperar' }).toArray()) await tentar(() => recuperar(banco, pedir, id));
   for (const { id } of await banco.arquivos.where({ estado: 'enviar' }).toArray()) await tentar(() => enviar(banco, pedir, id));
   for (const { id, drive_id } of await banco.arquivos.where({ estado: 'descartar' }).toArray()) {
     await tentar(async () => {
@@ -63,34 +90,12 @@ async function enviar(banco: BancoLocal, pedir: Pedir, id: string): Promise<void
   }
   let destino = arquivo.drive_id;
   if (!destino) {
-    destino = (await pedir<{ ids: string[] }>(`${API}/generateIds?count=1&space=drive&type=files`)).ids[0] ?? null;
-    if (!destino) throw new ErroGoogle(500);
+    destino = await reservarId(pedir);
     await banco.arquivos.update(id, { drive_id: destino });
   }
-  const papel = PASTAS[String(registro.campos.dono)] ?? 'anexos-outros';
-  const subir = (pasta: string) =>
-    pedir(ENVIO, {
-      metodo: 'POST',
-      conteudo: montarEnvio(
-        { id: destino, name: String(registro.campos.nome || 'arquivo'), mimeType: arquivo.tipo, parents: [pasta], appProperties: { plannerAtemporal: 'anexo', anexo: id } },
-        arquivo.tipo,
-        arquivo.dados as ArrayBuffer,
-      ),
-    });
-  try {
-    const estrutura = await banco.lerMeta<Estrutura>('estrutura');
-    if (!estrutura) throw new ErroGoogle(404);
-    await subir(estrutura[papel]);
-  } catch (erro) {
-    if (!(erro instanceof ErroGoogle)) throw erro;
-    if (erro.codigo === 404) {
-      // A pasta foi apagada no Drive: refaz só o que falta e tenta mais uma vez.
-      const conhecida = await banco.lerMeta<Estrutura>('estrutura');
-      const nova = await garantirEstrutura(pedir, { ...(conhecida ? { base: conhecida.base } : {}), ...(await localizar(pedir)) });
-      await banco.gravarMeta('estrutura', nova);
-      await subir(nova[papel]);
-    } else if (erro.codigo !== 409) throw erro; // 409: um envio anterior já tinha chegado
-  }
+  await subirArquivo(banco, pedir, PASTAS[String(registro.campos.dono)] ?? 'anexos-outros', {
+    id: destino, nome: String(registro.campos.nome || 'arquivo'), tipo: arquivo.tipo, dados: arquivo.dados, marcas: { plannerAtemporal: 'anexo', anexo: id },
+  });
   await banco.transaction('rw', banco.arquivos, banco.revisoes, banco.registros, banco.meta, async () => {
     // Se o anexo foi excluído durante o envio, ele segue para a lixeira.
     if ((await banco.arquivos.get(id))?.estado !== 'enviar') return;
@@ -99,7 +104,28 @@ async function enviar(banco: BancoLocal, pedir: Pedir, id: string): Promise<void
   });
 }
 
-async function descartar(pedir: Pedir, driveId: string): Promise<void> {
+/** Uma cópia restaurada trouxe de volta um anexo cujo arquivo podia estar na lixeira do Drive. */
+async function recuperar(banco: BancoLocal, pedir: Pedir, id: string): Promise<void> {
+  const arquivo = await banco.arquivos.get(id);
+  if (arquivo?.estado !== 'recuperar') return;
+  let existe = arquivo.drive_id !== null;
+  if (arquivo.drive_id) {
+    try {
+      await pedir(`${API}/${encodeURIComponent(arquivo.drive_id)}?fields=id`, { metodo: 'PATCH', corpo: { trashed: false } });
+    } catch (erro) {
+      if (!(erro instanceof ErroGoogle && erro.codigo === 404)) throw erro;
+      existe = false;
+    }
+  }
+  await banco.transaction('rw', banco.arquivos, async () => {
+    if ((await banco.arquivos.get(id))?.estado !== 'recuperar') return;
+    // Sem os bytes, a foto é baixada quando aparecer na tela. Se não existe mais no Drive mas veio na cópia, sobe de novo.
+    if (!arquivo.dados) await banco.arquivos.delete(id);
+    else await banco.arquivos.update(id, existe ? { estado: 'pronto' } : { estado: 'enviar', drive_id: null });
+  });
+}
+
+export async function descartar(pedir: Pedir, driveId: string): Promise<void> {
   try {
     await pedir(`${API}/${encodeURIComponent(driveId)}?fields=id`, { metodo: 'PATCH', corpo: { trashed: true } });
   } catch (erro) {

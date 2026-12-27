@@ -48,8 +48,8 @@ export interface Externo {
 export interface ArquivoLocal {
   /** O mesmo id do registro em anexos. */
   id: string;
-  /** enviar: falta subir ao Drive. descartar: falta mandar para a lixeira do Drive. */
-  estado: 'enviar' | 'pronto' | 'descartar';
+  /** enviar: falta subir ao Drive. descartar: falta mandar para a lixeira do Drive. recuperar: falta tirar de lá. */
+  estado: 'enviar' | 'pronto' | 'descartar' | 'recuperar';
   tipo: string;
   dados: ArrayBuffer | null;
   /** Versão pequena, só de imagens. */

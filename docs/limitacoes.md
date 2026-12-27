@@ -6,8 +6,11 @@
 - Outros sites publicados no mesmo endereço `usuario.github.io` compartilham o armazenamento do navegador. Não publique ali código em que você não confia.
 - O GitHub Pages não permite cabeçalhos de segurança. A política da página cobre scripts e conexões, mas não impede que o site seja exibido dentro de outro.
 - Cada campo de texto aceita até 50 mil caracteres.
-- O histórico de versões cresce sem compactação automática, prevista para uma fase posterior.
-- A exportação em JSON existe; a importação chega na Fase 5. Ela leva os vínculos das fotos e dos arquivos, e não o conteúdo deles, que fica na pasta Anexos do Drive.
+- O histórico de versões cresce sem compactação automática. O [limite do Google](https://support.google.com/drive/answer/37603) é de 10 milhões de células por planilha; dez anos de uso intenso, simulados, ocupam perto de 1 milhão, sem contar as versões de cada edição.
+- A cópia guardada no Drive e o JSON levam só os vínculos das fotos e dos arquivos. Para levar o conteúdo, use **Exportar tudo com fotos**.
+- As cópias guardam o estado atual dos registros, e não as versões antigas, que continuam na planilha. O CSV não pode ser restaurado.
+- As cópias não são automáticas nem criptografadas. As guardadas no Drive só foram testadas com um Google simulado.
+- A cópia no Drive tem limite de 5 MB compactados, o bastante para muitos anos de registros.
 - Cada anexo pode ter até 5 MB. As fotos são reduzidas para 2560 pixels no lado maior e gravadas em JPEG, sem a localização; o original continua só onde você o tirou.
 - Fotos HEIC só abrem em navegadores que entendem o formato, como o Safari. Nos outros, converta para JPG.
 - Em outro aparelho, uma foto só aparece sem internet depois de ter sido vista ali uma vez.

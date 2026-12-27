@@ -89,7 +89,11 @@ function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; co
   const autorizado = useSyncExternalStore(observarAutorizacao, () => autorizacao.token() !== null);
   const fila = useLiveQuery(
     async () => ({
-      pendentes: (await banco.revisoes.where('envio').notEqual('enviada').count()) + (await banco.arquivos.where('estado').notEqual('pronto').count()),
+      // Contagens exatas usam só o índice. Com notEqual, o Dexie percorreria registro por registro.
+      pendentes: (await Promise.all([
+        ...(['pendente', 'enviando'] as const).map((envio) => banco.revisoes.where({ envio }).count()),
+        ...(['enviar', 'recuperar', 'descartar'] as const).map((estado) => banco.arquivos.where({ estado }).count()),
+      ])).reduce((soma, n) => soma + n, 0),
       conflitos: await banco.registros.where({ conflito: 1 }).count(),
       ultima: (await banco.lerMeta<string>('ultima_sincronizacao')) ?? null,
     }),

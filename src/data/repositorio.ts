@@ -1,3 +1,4 @@
+import Dexie from 'dexie';
 import type { BancoLocal, Registro, RevisaoLocal } from './banco';
 import { definicao, type NomeEntidade, type Revisao, type Valor } from './esquema';
 import { paraLinha } from './linhas';
@@ -8,32 +9,46 @@ export interface Alteracao {
   data_ref?: string | null;
   status?: string | null;
   excluido?: boolean;
+  /** Só vale para um registro novo, ao restaurar uma cópia. */
+  criado_em?: string;
 }
 
 /** Texto vazio e ausência são a mesma coisa na planilha, então também são aqui. */
 const normalizar = (valor: Valor): Valor => (valor === '' ? null : valor);
 
-/** Recalcula a versão vigente a partir das versões guardadas. Une o que for possível. */
-export async function materializar(banco: BancoLocal, entidade: NomeEntidade, id: string): Promise<void> {
-  const revisoes: Revisao[] = await banco.revisoes.where({ entidade, id }).toArray();
-  if (revisoes.length === 0) {
-    await banco.registros.delete([entidade, id]);
-    return;
-  }
-  let atuais = pontas(revisoes);
-  let conflito: 0 | 1 = 0;
-  while (atuais.length > 1) {
-    const uniao = unirPrimeiroPar(atuais, revisoes);
-    if (!uniao) {
-      conflito = 1;
-      break;
+/** Acima disto, ler a entidade inteira é mais rápido que procurar registro por registro. */
+const MUITOS = 50;
+
+/** Recalcula a versão vigente de cada registro a partir das versões guardadas. Une o que for possível. */
+export async function materializar(banco: BancoLocal, entidade: NomeEntidade, ids: readonly string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const guardadas: Revisao[] = await (ids.length > MUITOS
+    ? banco.revisoes.where({ entidade })
+    : banco.revisoes.where('[entidade+id]').anyOf(ids.map((id) => [entidade, id]))
+  ).toArray();
+  const porId = Map.groupBy(guardadas, (r) => r.id);
+  const registros: Registro[] = [];
+  const unioes: RevisaoLocal[] = [];
+  for (const id of ids) {
+    const revisoes = porId.get(id);
+    if (!revisoes) continue;
+    let atuais = pontas(revisoes);
+    let conflito: 0 | 1 = 0;
+    while (atuais.length > 1) {
+      const uniao = unirPrimeiroPar(atuais, revisoes);
+      if (!uniao) {
+        conflito = 1;
+        break;
+      }
+      revisoes.push(uniao);
+      unioes.push({ ...uniao, envio: 'pendente' });
+      atuais = pontas(revisoes);
     }
-    revisoes.push(uniao);
-    await banco.revisoes.put({ ...uniao, envio: 'pendente' });
-    atuais = pontas(revisoes);
+    if (atuais[0]) registros.push({ ...semEnvio(atuais[0]), conflito });
   }
-  const vigente = atuais[0];
-  if (vigente) await banco.registros.put({ ...semEnvio(vigente), conflito });
+  await banco.registros.bulkDelete(ids.filter((id) => !porId.has(id)).map((id) => [entidade, id]));
+  await banco.revisoes.bulkPut(unioes);
+  await banco.registros.bulkPut(registros);
 }
 
 function unirPrimeiroPar(atuais: readonly Revisao[], todas: readonly Revisao[]): Revisao | null {
@@ -52,58 +67,72 @@ function semEnvio(r: Revisao): Revisao {
 }
 
 /** Cria ou altera um registro. Grava no aparelho e deixa a alteração na fila. */
-export async function salvar(
-  banco: BancoLocal,
-  entidade: NomeEntidade,
-  id: string,
-  alteracao: Alteracao,
-): Promise<void> {
+export function salvar(banco: BancoLocal, entidade: NomeEntidade, id: string, alteracao: Alteracao): Promise<void> {
+  return salvarVarios(banco, [{ entidade, id, alteracao }]);
+}
+
+/** Grava tudo ou nada. Cada registro só pode aparecer uma vez. */
+export async function salvarVarios(banco: BancoLocal, itens: readonly { entidade: NomeEntidade; id: string; alteracao: Alteracao }[]): Promise<void> {
   const dispositivo = await banco.dispositivo();
   await banco.transaction('rw', banco.revisoes, banco.registros, async () => {
-    const atual = await banco.registros.get([entidade, id]);
-    const agora = new Date().toISOString();
-    const vazios = Object.fromEntries(Object.keys(definicao(entidade).campos).map((c) => [c, null]));
-    const base: Revisao = atual
-      ? semEnvio(atual)
-      : {
-          entidade,
-          id,
-          op_id: '',
-          op_base: null,
-          op_mescla: null,
-          versao: 0,
-          dispositivo,
-          data_ref: null,
-          status: null,
-          excluido: false,
-          criado_em: agora,
-          atualizado_em: agora,
-          campos: vazios,
-        };
-    const { campos = {}, ...comuns } = alteracao;
-    const valores = { ...conteudo(base), ...campos, ...comuns } as Record<string, Valor>;
-    for (const [campo, valor] of Object.entries(valores)) valores[campo] = normalizar(valor);
-    if (atual && iguais(conteudo(atual), valores)) return;
-
-    // Enquanto não sai daqui, uma edição contínua é uma versão só, e não uma por tecla.
-    const anterior = atual ? await banco.revisoes.get(atual.op_id) : undefined;
-    const continua = anterior?.envio === 'pendente' && anterior.op_mescla === null;
-    const nova: RevisaoLocal = {
-      ...comConteudo(base, valores),
-      op_id: crypto.randomUUID(),
-      op_base: continua ? anterior.op_base : base.op_id || null,
-      op_mescla: null,
-      versao: continua ? anterior.versao : base.versao + 1,
-      dispositivo,
-      // O relógio do aparelho pode estar atrasado em relação à versão anterior.
-      atualizado_em: agora > base.atualizado_em ? agora : base.atualizado_em,
-      envio: 'pendente',
-    };
-    paraLinha(nova); // recusa agora o que a planilha recusaria depois
-    if (continua) await banco.revisoes.delete(anterior.op_id);
-    await banco.revisoes.put(nova);
-    await materializar(banco, entidade, id);
+    const atuais = await banco.registros.bulkGet(itens.map(({ entidade, id }) => [entidade, id]));
+    // Sem versão atual, procura por um op_id que não existe.
+    const anteriores = await banco.revisoes.bulkGet(atuais.map((r) => r?.op_id ?? ''));
+    const novas: RevisaoLocal[] = [];
+    const trocadas: string[] = [];
+    for (const [i, { entidade, id, alteracao }] of itens.entries()) {
+      const anterior = anteriores[i];
+      // Enquanto não sai daqui, uma edição contínua é uma versão só, e não uma por tecla.
+      const continua = anterior?.envio === 'pendente' && anterior.op_mescla === null ? anterior : null;
+      const nova = proxima(entidade, id, alteracao, atuais[i], continua, dispositivo);
+      if (!nova) continue;
+      novas.push(nova);
+      if (continua) trocadas.push(continua.op_id);
+    }
+    await banco.revisoes.bulkDelete(trocadas);
+    await banco.revisoes.bulkPut(novas);
+    for (const [entidade, lista] of Map.groupBy(novas, (r) => r.entidade)) await materializar(banco, entidade, lista.map((r) => r.id));
   });
+}
+
+/** A versão que resulta da alteração, ou null se nada muda. */
+function proxima(entidade: NomeEntidade, id: string, alteracao: Alteracao, atual: Registro | undefined, continua: RevisaoLocal | null, dispositivo: string): RevisaoLocal | null {
+  const agora = new Date().toISOString();
+  const vazios = Object.fromEntries(Object.keys(definicao(entidade).campos).map((c) => [c, null]));
+  const base: Revisao = atual
+    ? semEnvio(atual)
+    : {
+        entidade,
+        id,
+        op_id: '',
+        op_base: null,
+        op_mescla: null,
+        versao: 0,
+        dispositivo,
+        data_ref: null,
+        status: null,
+        excluido: false,
+        criado_em: alteracao.criado_em ?? agora,
+        atualizado_em: agora,
+        campos: vazios,
+      };
+  const { campos = {}, criado_em: _, ...comuns } = alteracao;
+  const valores = { ...conteudo(base), ...campos, ...comuns } as Record<string, Valor>;
+  for (const [campo, valor] of Object.entries(valores)) valores[campo] = normalizar(valor);
+  if (atual && iguais(conteudo(atual), valores)) return null;
+  const nova: RevisaoLocal = {
+    ...comConteudo(base, valores),
+    op_id: crypto.randomUUID(),
+    op_base: continua ? continua.op_base : base.op_id || null,
+    op_mescla: null,
+    versao: continua ? continua.versao : base.versao + 1,
+    dispositivo,
+    // O relógio do aparelho pode estar atrasado em relação à versão anterior.
+    atualizado_em: agora > base.atualizado_em ? agora : base.atualizado_em,
+    envio: 'pendente',
+  };
+  paraLinha(nova); // recusa agora o que a planilha recusaria depois
+  return nova;
 }
 
 export function excluir(banco: BancoLocal, entidade: NomeEntidade, id: string): Promise<void> {
@@ -111,7 +140,9 @@ export function excluir(banco: BancoLocal, entidade: NomeEntidade, id: string): 
 }
 
 export async function listar(banco: BancoLocal, entidade: NomeEntidade): Promise<Registro[]> {
-  return (await banco.registros.where({ entidade }).toArray()).filter((r) => !r.excluido);
+  // Pelo intervalo da chave, e não pelo índice: assim o Dexie observa um intervalo só, em vez de anotar cada registro lido.
+  const daEntidade = banco.registros.where('[entidade+id]').between([entidade, Dexie.minKey], [entidade, Dexie.maxKey]);
+  return (await daEntidade.toArray()).filter((r) => !r.excluido);
 }
 
 export interface Conflito {
@@ -150,6 +181,6 @@ export async function resolverConflito(
     const presentes = await banco.revisoes.bulkGet([conflito.a.op_id, conflito.b.op_id]);
     if (presentes.some((r) => !r)) throw new Error('O registro mudou enquanto você escolhia. Revise as versões de novo.');
     await banco.revisoes.put({ ...nova, dispositivo, atualizado_em: new Date().toISOString(), envio: 'pendente' });
-    await materializar(banco, nova.entidade, nova.id);
+    await materializar(banco, nova.entidade, [nova.id]);
   });
 }

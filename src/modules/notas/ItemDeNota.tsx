@@ -12,7 +12,7 @@ export function ItemDeNota({ nota }: { nota: Nota }) {
         <span className="truncate">{nota.titulo || 'Sem título'}</span>
       </span>
       {nota.texto && <span className="mt-1 line-clamp-2 text-sm text-secundario">{nota.texto}</span>}
-      <span className="mt-2 block text-xs text-secundario">{[dataEHora(nota.atualizadaEm), ...nota.etiquetas].join(' · ')}</span>
+      <span className="mt-2 block text-xs text-secundario">{[dataEHora(nota.atualizadaEm), nota.categoria, ...nota.etiquetas].filter(Boolean).join(' · ')}</span>
     </Link>
   );
 }

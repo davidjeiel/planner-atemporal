@@ -18,6 +18,7 @@ import { FavoritosDoAno, LinhaDoTempo, PaginaDaMemoria } from '@/modules/memoria
 import { TIPOS_DE_PERIODO, type TipoDePeriodo } from '@/modules/perguntas/perguntas';
 import { HistoricoDeReflexoes, PerguntasDeReflexao, Revisao } from '@/modules/reflexoes/Reflexoes';
 import { Roda } from '@/modules/roda/Roda';
+import { Copias } from '@/modules/copias/Copias';
 import { ListaDeNotas } from '@/modules/notas/ListaDeNotas';
 import { EditorDeNota } from '@/modules/notas/EditorDeNota';
 import { Painel } from '@/modules/painel/Painel';
@@ -25,9 +26,8 @@ import { Projetos } from '@/modules/projetos/Projetos';
 import { Consultas, Cuidados, Registros, Treinos } from '@/modules/saude/Saude';
 import { ListaDeTarefas } from '@/modules/tarefas/ListaDeTarefas';
 import { Quadro } from '@/modules/tarefas/Quadro';
-import { Pagina, Vazio } from '@/shared/ui';
+import { Pagina } from '@/shared/ui';
 import { Leiaute } from './Leiaute';
-import { disponivel, MODULOS, type Modulo } from './modulos';
 
 export function Rotas() {
   return (
@@ -86,24 +86,14 @@ export function Rotas() {
           <Route path="casa/rotinas" element={<Rotinas />} />
           <Route path="casa/viagens" element={<Viagens />} />
           <Route path="casa/checklists" element={<Checklists />} />
+          <Route path="configuracoes/copias" element={<Copias />} />
           <Route path="notas" element={<ListaDeNotas />} />
           <Route path="notas/:id" element={<EditorDeNota />} />
           <Route path="configuracoes" element={<Configuracoes />} />
-          {MODULOS.filter((m) => !disponivel(m)).map((m) => (
-            <Route key={m.id} path={`${m.rota.slice(1)}/*`} element={<EmBreve modulo={m} />} />
-          ))}
           <Route path="*" element={<NaoEncontrada />} />
         </Route>
       </Routes>
     </HashRouter>
-  );
-}
-
-function EmBreve({ modulo }: { modulo: Modulo }) {
-  return (
-    <Pagina titulo={modulo.nome} descricao={modulo.descricao}>
-      <Vazio>Este módulo ainda não foi construído. Ele está previsto para a Fase {modulo.fase}.</Vazio>
-    </Pagina>
   );
 }
 

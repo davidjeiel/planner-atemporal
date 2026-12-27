@@ -30,7 +30,7 @@ it('uma planilha da Fase 1 ganha as abas novas e mantém o que tinha, no aparelh
   await sincronizar(antigo, pedir, {});
   expect(google.aba('Notas')).toHaveLength(linhas);
   expect(google.aba('Tarefas')).toHaveLength(2);
-  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '4']);
+  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '5']);
 
   const novo = new BancoLocal('atualizacao-2');
   await sincronizar(novo, pedir, {});
@@ -84,4 +84,19 @@ it('uma planilha da Fase 3 ganha as abas da Fase 4 e mantém hábitos e metas', 
   await sincronizar(novo, pedir, {});
   expect((await listar(novo, 'habitos')).map((r) => r.campos.titulo)).toEqual(['Ler']);
   expect(await listar(novo, 'checklists')).toHaveLength(1);
+});
+
+it('uma planilha da Fase 4 ganha a coluna de categoria no fim das notas', async () => {
+  const pedir = criarCliente({ token: () => 'token-valido', invalidar: () => undefined });
+  const antigo = new BancoLocal('atualizacao-7');
+  await salvar(antigo, 'notas', 'n1', { campos: { titulo: 'Nota antiga', fixada: true } });
+  await sincronizar(antigo, pedir, {});
+  for (const linha of google.aba('Notas')) linha.splice(linha.length - 1);
+  google.aba('Controle de sincronização').find((l) => l[0] === 'versao_esquema')![1] = '4';
+  await salvar(antigo, 'notas', 'n1', { campos: { categoria: 'Estudos' } });
+  await sincronizar(antigo, pedir, {});
+  expect(google.aba('Notas')[0]!.at(-1)).toBe('categoria');
+  const novo = new BancoLocal('atualizacao-8');
+  await sincronizar(novo, pedir, {});
+  expect((await listar(novo, 'notas'))[0]?.campos).toMatchObject({ titulo: 'Nota antiga', fixada: true, categoria: 'Estudos' });
 });

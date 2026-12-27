@@ -13,7 +13,7 @@ Ao abrir ou recarregar o aplicativo, toque em **Conectar ao Google** para sincro
 ## Instalar
 
 - **iPhone e iPad:** no Safari, Compartilhar > Adicionar à Tela de Início. Depois, entre de novo no app instalado.
-- **Android:** no Chrome, menu > Instalar aplicativo.
+- **Android:** no Chrome, menu > Instalar aplicativo, ou **Configurações > Aplicativo**, no próprio planner.
 - **Computador:** no Chrome ou Edge, ícone de instalação na barra de endereço.
 
 ## Criar
@@ -106,12 +106,30 @@ Procura em tudo o que você escreveu, em todos os módulos, com filtros de data 
 
 ## Notas
 
-O texto é salvo enquanto você escreve. Use etiquetas para agrupar e fixe as mais importantes. A busca ignora acentos.
+O texto é salvo enquanto você escreve. Use categorias e etiquetas para agrupar e fixe as mais importantes. A busca ignora acentos.
 
 ## Conflitos
 
 Se a mesma nota for editada em dois aparelhos antes de sincronizar, o app une o que puder. Quando não puder, abra **Configurações** e escolha a versão de cada campo.
 
-## Cópia de segurança e saída
+## Cópias de segurança
 
-Em **Configurações > Seus dados**, você exporta tudo em JSON ou sai da conta. As fotos e os arquivos não vão na exportação, só os vínculos. Ao sair, pode apagar os dados do aparelho; os do Google Drive permanecem.
+Em **Configurações > Cópias de segurança**:
+
+- **Guardar cópia no Drive:** vai para a pasta Backups, sem as fotos.
+- **Exportar em JSON:** todos os registros, sem as fotos.
+- **Exportar tudo com fotos:** um ZIP com os registros, as fotos e os arquivos.
+- **Exportar em CSV:** um tipo de registro por vez, para abrir em uma planilha.
+
+Para **restaurar**, escolha um arquivo ou uma cópia do Drive. Antes de gravar, você vê quantos registros entram, mudam ou saem:
+
+- **Mesclar** traz o que falta, inclusive o que você excluiu depois da cópia. Se um registro existe nos dois lados, fica o mais recente.
+- **Substituir** deixa tudo como estava na cópia. Exporte antes o que tem hoje, para poder voltar atrás.
+
+## Organizar o menu
+
+Em **Configurações > Módulos e menu**, desligue o que não usa e mude a ordem com as setas.
+
+## Dados neste aparelho
+
+Em **Configurações > Seus dados**, veja quanto espaço o planner usa e retire as fotos que já estão no Drive; elas são baixadas de novo quando você as abrir. Ao sair da conta, você pode apagar os dados do aparelho; os do Google Drive permanecem.

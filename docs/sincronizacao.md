@@ -4,7 +4,7 @@
 
 1. **Receber:** lê, em um pedido, só as linhas acrescentadas em cada aba desde a última vez.
 2. **Unir:** se dois aparelhos partiram da mesma versão, une campos diferentes. No mesmo campo, registra um conflito.
-3. **Enviar:** acrescenta as alterações da fila ao fim das abas, em um pedido.
+3. **Enviar:** acrescenta as alterações da fila ao fim das abas, em pedidos de até mil linhas ou cerca de 1 MB.
 4. **Confirmar:** lê de novo. Só o que foi encontrado na planilha sai da fila.
 
 A rodada acontece ao conectar, 3 segundos após uma edição, ao recuperar a internet, ao voltar à janela, a cada cinco minutos com ela aberta e pelo botão Sincronizar agora.

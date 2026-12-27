@@ -11,6 +11,7 @@ const FORMATOS = {
   tema: z.enum(['escuro', 'claro']).catch('escuro'),
   destaque: z.string().regex(COR_VALIDA).catch('#C0A080'),
   modulos_desligados: z.array(z.string()).catch([]),
+  menu_ordem: z.array(z.string()).catch([]),
   inicio_semana: z.union([z.literal(0), z.literal(1)]).catch(1),
   fuso: z.string().refine(fusoValido).catch('America/Sao_Paulo'),
   agenda_horarios: z.boolean().catch(true),

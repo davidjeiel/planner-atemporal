@@ -92,7 +92,10 @@ export function filtrarTarefas(tarefas: readonly Tarefa[], f: FiltroDeTarefas, h
 }
 
 const PESO: Record<Prioridade, number> = { alta: 0, media: 1, baixa: 2 };
+/** Criado uma vez: localeCompare com idioma o refaria a cada comparação. */
+const ALFABETO = new Intl.Collator('pt-BR');
 export function ordenarTarefas(a: Tarefa, b: Tarefa): number {
   const chave = (t: Tarefa) => `${t.data ?? '9999'} ${t.hora ?? '99'} ${t.prioridade ? PESO[t.prioridade] : 3}`;
-  return chave(a).localeCompare(chave(b)) || a.titulo.localeCompare(b.titulo, 'pt-BR');
+  const [x, y] = [chave(a), chave(b)];
+  return x < y ? -1 : x > y ? 1 : ALFABETO.compare(a.titulo, b.titulo);
 }

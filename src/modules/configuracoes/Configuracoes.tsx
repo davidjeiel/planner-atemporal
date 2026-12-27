@@ -1,10 +1,14 @@
 import { useState } from 'react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import { useNavigate } from 'react-router';
 import { usePlanner } from '@/app/contexto';
-import { disponivel, MODULOS } from '@/app/modulos';
-import { baixar, exportar } from '@/data/exportacao';
+import { emOrdem, GRUPOS, type Modulo } from '@/app/modulos';
+import { baixar, emJson, exportar } from '@/data/exportacao';
 import { dataEHora } from '@/shared/datas';
 import { Aviso, Botao, Cartao, Dialogo, Interruptor, Pagina } from '@/shared/ui';
 import { ROTULOS } from '@/sync/estado';
+import { Aplicativo } from './Aplicativo';
+import { Armazenamento } from './Armazenamento';
 import { Calendario } from './Calendario';
 import { Conflitos } from './Conflitos';
 import { GoogleCalendar } from './GoogleCalendar';
@@ -28,6 +32,7 @@ export function Configuracoes() {
         <Calendario />
         <Aparencia />
         <Modulos />
+        <Aplicativo />
         <Dados />
       </div>
     </Pagina>
@@ -126,22 +131,45 @@ function Aparencia() {
 
 function Modulos() {
   const { banco, preferencias } = usePlanner();
-  const desligados = preferencias.modulos_desligados;
+  const { modulos_desligados: desligados, menu_ordem } = preferencias;
+  const trocar = (modulos: readonly Modulo[], i: number, n: -1 | 1) => {
+    const ids = modulos.map((m) => m.id);
+    const [a, b] = [ids[i], ids[i + n]];
+    if (!a || !b) return;
+    [ids[i], ids[i + n]] = [b, a];
+    void gravarPreferencia(banco, 'menu_ordem', [...menu_ordem.filter((id) => !ids.includes(id)), ...ids]);
+  };
   return (
-    <Cartao titulo="Módulos">
-      <p className="mb-2 text-sm text-secundario">Desligar um módulo só o esconde do menu. Seus dados são mantidos.</p>
-      <div className="grid gap-x-8 sm:grid-cols-2">
-        {MODULOS.filter((m) => !m.fixo).map((m) => (
-          <Interruptor
-            key={m.id}
-            rotulo={m.nome}
-            {...(disponivel(m) ? {} : { detalhe: `Previsto para a Fase ${m.fase}` })}
-            ligado={!desligados.includes(m.id)}
-            aoMudar={(ligado) =>
-              void gravarPreferencia(banco, 'modulos_desligados', ligado ? desligados.filter((id) => id !== m.id) : [...desligados, m.id].sort())
-            }
-          />
-        ))}
+    <Cartao titulo="Módulos e menu">
+      <p className="mb-2 text-sm text-secundario">Desligar um módulo só o esconde do menu; seus dados são mantidos. As setas mudam a ordem dentro de cada grupo.</p>
+      <div className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+        {GRUPOS.slice(1, -1).map((g) => {
+          const modulos = emOrdem(g.modulos, menu_ordem);
+          return (
+            <section key={g.nome} aria-label={g.nome}>
+              <h3 className="text-sm text-secundario">{g.nome}</h3>
+              <ul>
+                {modulos.map((m, i) => (
+                  <li key={m.id} className="flex items-center">
+                    <button type="button" aria-label={`Subir ${m.nome}`} disabled={i === 0} onClick={() => trocar(modulos, i, -1)} className="flex h-11 w-9 items-center justify-center rounded-lg text-secundario hover:text-texto disabled:opacity-30">
+                      <ArrowUp size={16} aria-hidden />
+                    </button>
+                    <button type="button" aria-label={`Descer ${m.nome}`} disabled={i === modulos.length - 1} onClick={() => trocar(modulos, i, 1)} className="flex h-11 w-9 items-center justify-center rounded-lg text-secundario hover:text-texto disabled:opacity-30">
+                      <ArrowDown size={16} aria-hidden />
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <Interruptor
+                        rotulo={m.nome}
+                        ligado={!desligados.includes(m.id)}
+                        aoMudar={(ligado) => void gravarPreferencia(banco, 'modulos_desligados', ligado ? desligados.filter((id) => id !== m.id) : [...desligados, m.id].sort())}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </Cartao>
   );
@@ -149,19 +177,21 @@ function Modulos() {
 
 function Dados() {
   const { banco, situacao, sair } = usePlanner();
+  const navegar = useNavigate();
   const [saindo, setSaindo] = useState(false);
   const [apagar, setApagar] = useState(false);
   const emRisco = apagar && situacao.pendentes > 0;
-  const baixarCopia = async () => baixar(`planner-atemporal-${new Date().toISOString().slice(0, 10)}.json`, await exportar(banco));
+  const baixarCopia = async () => baixar(`planner-atemporal-${new Date().toISOString().slice(0, 10)}.json`, emJson(await exportar(banco)));
   return (
     <Cartao titulo="Seus dados">
       <p className="mb-4 text-sm text-secundario">
-        A cópia em JSON contém tudo o que está neste aparelho e não é criptografada. As fotos e os outros anexos não vão nela, só os vínculos: os arquivos ficam na pasta Anexos do seu Google Drive. Restaurar uma cópia pelo aplicativo ainda não é possível: chega na Fase 5.
+        Exporte seus dados, guarde cópias no Google Drive e restaure uma delas quando precisar.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Botao onClick={() => void baixarCopia()}>Exportar em JSON</Botao>
+        <Botao onClick={() => void navegar('/configuracoes/copias')}>Cópias de segurança</Botao>
         <Botao onClick={() => setSaindo(true)}>Sair desta conta</Botao>
       </div>
+      <Armazenamento />
       {saindo && (
         <Dialogo titulo="Sair desta conta?" aoFechar={() => setSaindo(false)}>
           <p className="mb-3 text-secundario">Seus dados continuam no Google Drive. Neste aparelho, você decide.</p>

@@ -20,11 +20,13 @@ export async function exportar(banco: BancoLocal) {
   };
 }
 
-export function baixar(nome: string, conteudo: unknown): void {
-  const endereco = URL.createObjectURL(new Blob([JSON.stringify(conteudo, null, 2)], { type: 'application/json' }));
+export function baixar(nome: string, arquivo: Blob): void {
+  const endereco = URL.createObjectURL(arquivo);
   const link = document.createElement('a');
   link.href = endereco;
   link.download = nome;
   link.click();
-  setTimeout(() => URL.revokeObjectURL(endereco), 10_000);
+  setTimeout(() => URL.revokeObjectURL(endereco), 60_000);
 }
+
+export const emJson = (conteudo: unknown) => new Blob([JSON.stringify(conteudo)], { type: 'application/json' });

@@ -24,7 +24,7 @@ Depois delas vêm os campos da entidade. Todo valor é gravado como texto, para 
 | Aba | Campos | Edição simultânea do mesmo campo |
 |---|---|---|
 | Configurações | `valor` (JSON); o `id` é o nome da preferência | Vale a mais recente |
-| Notas | `titulo`, `texto`, `etiquetas` (JSON), `fixada` | O usuário escolhe |
+| Notas | `titulo`, `texto`, `etiquetas` (JSON), `fixada`, `categoria` | O usuário escolhe |
 | Tarefas | `titulo`, `descricao`, `hora`, `duracao`, `prioridade`, `etiquetas`, `checklist`, `concluida_em`, `privado`, `projeto_id`, `area`, `meta_id`; `status` é a_fazer, fazendo ou feito | O usuário escolhe |
 | Eventos | `titulo`, `descricao`, `local`, `tipo`, `hora_inicio`, `data_fim`, `hora_fim`, `fuso`, `repeticao`, `serie_id`, `original`, `privado` | O usuário escolhe |
 | Registros diários | `prioridades`, `agua_ml`, `sono_minutos`, `sono_qualidade`, `humor`, `energia`, `notas`, `diario`, `gratidao`, `revisao`; o `id` é a data | O usuário escolhe |
@@ -75,6 +75,10 @@ As que vêm com o app ficam no código (`src/modules/perguntas/originais.ts` e `
 ## Anexos
 
 O arquivo fica na pasta Anexos do Drive e a aba Anexos guarda seu `drive_id`, o registro dono e as medidas. No aparelho, a tabela `arquivos` guarda uma cópia, que nunca vai para a planilha.
+
+## Cópia de segurança
+
+Um JSON com `formato`, `versao` (do arquivo), `esquema` (dos dados), `exportado_em` e `entidades`, em que cada aba é uma lista de registros. No ZIP, esse arquivo se chama `dados.json` e os anexos ficam em `anexos/<id>/<nome>`.
 
 ## Como as duplicidades são evitadas
 

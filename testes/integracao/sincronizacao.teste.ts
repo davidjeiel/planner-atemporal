@@ -68,7 +68,7 @@ describe('troca entre aparelhos', () => {
     google.falha = null;
     await a.sinc();
     await b.sinc();
-    expect(await b.ler('n1')).toEqual({ titulo: 'Compras', texto: 'pão', etiquetas: ['casa'], fixada: true });
+    expect(await b.ler('n1')).toEqual({ titulo: 'Compras', texto: 'pão', etiquetas: ['casa'], fixada: true, categoria: null });
     expect(await a.pendentes()).toBe(0);
   });
 
@@ -269,7 +269,7 @@ describe('falhas', () => {
     await a.sinc();
     google.aba('Notas')[0]?.pop(); // planilha de um esquema anterior, sem a última coluna
     await b.sinc();
-    expect(google.aba('Notas')[0]?.at(-1)).toBe('fixada');
+    expect(google.aba('Notas')[0]?.at(-1)).toBe('categoria');
     expect((await b.ler('n1'))?.titulo).toBe('x');
   });
 });

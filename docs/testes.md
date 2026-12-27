@@ -38,3 +38,23 @@ Requer a [configuração do Google Cloud](google-cloud.md).
 - [ ] Criar uma memória com foto, sincronizar e ver o arquivo na pasta Anexos > Memórias, sem compartilhamento
 - [ ] Ver essa foto em outro aparelho e, depois, sem internet
 - [ ] Excluir a foto e encontrá-la na lixeira do Drive
+- [ ] Guardar uma cópia no Drive e vê-la na pasta Backups, sem compartilhamento
+- [ ] Excluir uma nota, restaurar a cópia mesclando e ver a nota de volta nos dois aparelhos
+- [ ] Exportar tudo com fotos e abrir o ZIP no computador
+
+## Critérios de aceitação
+
+| Critério | Teste automático (Google simulado) | Conta real |
+|---|---|---|
+| Entrar com uma conta Google | Sim | Conferido |
+| Criar e reutilizar a planilha | Sim | Criar conferido; falta conferir o reuso |
+| Recuperar os dados em outro aparelho | Sim | Falta |
+| Registrar sem internet e sincronizar depois | Sim | Falta |
+| Navegar entre anos sem perder o histórico | Sim | Não depende do Google |
+| Ver um evento no ano, mês, semana e dia | Sim | Não depende do Google |
+| Ver o evento no Google Calendar e trazer a mudança de volta | Sim | Falta |
+| Registrar hábitos e ver o progresso | Sim | Não depende do Google |
+| Registrar despesas e gerar o resumo | Sim | Não depende do Google |
+| Exportar e restaurar cópias | Sim | Falta a cópia guardada no Drive |
+| Usar no celular | Sim, em tela simulada, com verificação de acessibilidade | Falta instalar e arrastar em um aparelho |
+| Publicar e abrir pelo GitHub Pages | Sim | Conferido |

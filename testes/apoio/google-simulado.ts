@@ -33,6 +33,7 @@ export interface RespostaSimulada {
 }
 
 export class GoogleSimulado {
+  conta = { sub: '100200300', email: 'teste@example.com', name: 'Conta de teste' };
   arquivos: Arquivo[] = [];
   agenda = new AgendaSimulada();
   planilhas = new Map<string, Aba[]>();
@@ -85,7 +86,7 @@ export class GoogleSimulado {
     const daAgenda = this.agenda.responder(metodo, url, corpo, seVersao);
     if (daAgenda) return daAgenda;
     const ok = (c: unknown) => ({ status: 200, corpo: c });
-    if (url.hostname === 'openidconnect.googleapis.com') return ok({ sub: '100200300', email: 'teste@example.com', name: 'Conta de teste' });
+    if (url.hostname === 'openidconnect.googleapis.com') return ok(this.conta);
 
     if (url.pathname === '/drive/v3/files/generateIds') {
       const id = `reservado-${++this.#serie}`;
@@ -107,7 +108,8 @@ export class GoogleSimulado {
         if (metodo === 'PATCH') Object.assign(achado, corpo);
         return url.searchParams.get('alt') === 'media' ? ok(achado.conteudo) : ok({ ...achado, conteudo: undefined });
       }
-      return ok({ files: this.arquivos.filter((a) => !a.trashed && a.appProperties.plannerAtemporal) });
+      const papeis = [...(url.searchParams.get('q') ?? '').matchAll(/value='([^']+)'/g)].map((m) => m[1]);
+      return ok({ files: this.arquivos.filter((a) => !a.trashed && papeis.includes(a.appProperties.plannerAtemporal)) });
     }
 
     const sheets = /^\/v4\/spreadsheets\/([^/:]+)(\/values:batchGet|:batchUpdate)?$/.exec(url.pathname);

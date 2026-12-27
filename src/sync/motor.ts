@@ -1,4 +1,4 @@
-import type { BancoLocal } from '@/data/banco';
+import type { BancoLocal, RevisaoLocal } from '@/data/banco';
 import { NOMES_ENTIDADES, type NomeEntidade } from '@/data/esquema';
 import { deLinha } from '@/data/linhas';
 import { materializar } from '@/data/repositorio';
@@ -10,7 +10,9 @@ import { acrescentar, INICIO, lerNovas, prepararPlanilha, type Abas, type Cursor
 type Cursores = Record<NomeEntidade, Cursor>;
 const cursoresIniciais = () => Object.fromEntries(NOMES_ENTIDADES.map((e) => [e, INICIO])) as Cursores;
 
-const TAMANHO_LOTE = 500;
+/** Um lote termina no que vier primeiro. O Google recomenda pedidos de até 2 MB. */
+const REVISOES_POR_LOTE = 1000;
+const CARACTERES_POR_LOTE = 1_000_000;
 const MAXIMO_LOTES = 200;
 
 /** Guarda o que já foi conferido nesta sessão, para não repetir a cada sincronização. */
@@ -39,7 +41,7 @@ export async function sincronizar(
     sessao.abas = await prepararPlanilha(pedir, planilha);
     sessao.planilha = planilha;
   }
-  await receber(banco, pedir, sessao.planilha);
+  await receber(banco, pedir, sessao.planilha, true);
   // Limite de segurança: se algo nunca se confirmar, a falha aparece em vez de repetir sem fim.
   for (let lotes = 0; await enviar(banco, pedir, sessao.planilha, sessao.abas); lotes++) {
     if (lotes >= MAXIMO_LOTES) throw new ErroPlanilhaAlterada('A planilha não confirmou as alterações enviadas.');
@@ -63,15 +65,17 @@ async function abrirPlanilha(banco: BancoLocal, pedir: Pedir, recriar: boolean):
   return estrutura.base;
 }
 
-async function receber(banco: BancoLocal, pedir: Pedir, planilha: string): Promise<void> {
+async function receber(banco: BancoLocal, pedir: Pedir, planilha: string, inicioDaRodada = false): Promise<void> {
   const cursores: Cursores = { ...cursoresIniciais(), ...(await banco.lerMeta<Partial<Cursores>>('cursores')) };
   let leituras = await lerNovas(pedir, planilha, cursores);
-  const reler = new Set(NOMES_ENTIDADES.filter((e) => leituras[e].linhas === null || cursores[e].linha === INICIO.linha));
+  const reler = new Set(NOMES_ENTIDADES.filter((e) => leituras[e].linhas === null || (inicioDaRodada && cursores[e].linha === INICIO.linha)));
   if (NOMES_ENTIDADES.some((e) => leituras[e].linhas === null)) {
     for (const e of NOMES_ENTIDADES) if (leituras[e].linhas === null) cursores[e] = INICIO;
     leituras = await lerNovas(pedir, planilha, cursores);
   }
+  const semConfirmacao = new Set((await banco.revisoes.where({ envio: 'enviando' }).toArray()).map((r) => r.entidade));
   for (const entidade of NOMES_ENTIDADES) {
+    if (!leituras[entidade].linhas?.length && !reler.has(entidade) && !semConfirmacao.has(entidade)) continue;
     await integrar(banco, entidade, leituras[entidade], reler.has(entidade));
   }
 }
@@ -80,8 +84,9 @@ async function integrar(banco: BancoLocal, entidade: NomeEntidade, leitura: Leit
   const recebidas = (leitura.linhas ?? []).map((l) => deLinha(entidade, l)).filter((r) => r !== null);
   await banco.transaction('rw', banco.revisoes, banco.registros, banco.meta, async () => {
     const noServidor = new Set(recebidas.map((r) => r.op_id));
-    const locais = await banco.revisoes.bulkGet([...noServidor]);
-    const jaEnviadas = new Set(locais.filter((r) => r?.envio === 'enviada').map((r) => r?.op_id));
+    const locais = (await banco.revisoes.bulkGet([...noServidor])).filter((r) => r !== undefined);
+    const conhecidas = new Set(locais.map((r) => r.op_id));
+    const jaEnviadas = new Set(locais.filter((r) => r.envio === 'enviada').map((r) => r.op_id));
     const novas = recebidas.filter((r) => !jaEnviadas.has(r.op_id));
     await banco.revisoes.bulkPut(novas.map((r) => ({ ...r, envio: 'enviada' as const })));
 
@@ -92,15 +97,14 @@ async function integrar(banco: BancoLocal, entidade: NomeEntidade, leitura: Leit
       .toArray();
     await banco.revisoes.bulkPut(semConfirmacao.map((r) => ({ ...r, envio: 'pendente' as const })));
 
-    const afetados = new Set(novas.map((r) => r.id));
-    for (const id of afetados) await materializar(banco, entidade, id);
+    // As versões deste aparelho já valiam aqui; confirmá-las não muda o registro.
+    await materializar(banco, entidade, [...new Set(novas.filter((r) => !conhecidas.has(r.op_id)).map((r) => r.id))]);
 
     // Planilha recriada ou restaurada: devolve a ela os registros que perdeu.
     if (completa) {
-      for (const registro of await banco.registros.where({ entidade }).toArray()) {
-        if (noServidor.has(registro.op_id)) continue;
-        await banco.revisoes.update(registro.op_id, { envio: 'pendente' });
-      }
+      const perdidos = (await banco.registros.where({ entidade }).toArray()).filter((r) => !noServidor.has(r.op_id));
+      const versoes = (await banco.revisoes.bulkGet(perdidos.map((r) => r.op_id))).filter((r) => r !== undefined && r.envio !== 'pendente') as RevisaoLocal[];
+      await banco.revisoes.bulkPut(versoes.map((r) => ({ ...r, envio: 'pendente' as const })));
     }
 
     if (leitura.linhas) {
@@ -113,7 +117,11 @@ async function integrar(banco: BancoLocal, entidade: NomeEntidade, leitura: Leit
 /** Envia um lote. Só a leitura seguinte, ao encontrá-lo na planilha, confirma o envio. */
 async function enviar(banco: BancoLocal, pedir: Pedir, planilha: string, abas: Abas): Promise<boolean> {
   const lote = await banco.transaction('rw', banco.revisoes, async () => {
-    const pendentes = await banco.revisoes.where({ envio: 'pendente' }).limit(TAMANHO_LOTE).toArray();
+    let tamanho = 0;
+    const pendentes = (await banco.revisoes.where({ envio: 'pendente' }).limit(REVISOES_POR_LOTE).toArray()).filter((r, i) => {
+      tamanho += JSON.stringify(r).length;
+      return i === 0 || tamanho <= CARACTERES_POR_LOTE;
+    });
     await banco.revisoes.bulkPut(pendentes.map((r) => ({ ...r, envio: 'enviando' as const })));
     return pendentes;
   });

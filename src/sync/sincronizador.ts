@@ -3,7 +3,8 @@ import type { BancoLocal } from '@/data/banco';
 import { ESCOPO_AGENDA, ESCOPOS_LEITURA } from '@/auth/google';
 import { lerPreferencias } from '@/modules/configuracoes/preferencias';
 import { lerExternos, listarAgendas, sincronizarAgenda, type AgendaDoGoogle } from './agenda';
-import { baixarArquivo, sincronizarAnexos } from './anexos';
+import { baixarArquivo, descartar, sincronizarAnexos } from './anexos';
+import { guardarCopia, listarCopias, type CopiaNoDrive } from './copias';
 import { ErroAgendaAusente, ErroAppDesatualizado, ErroAutorizacao, ErroPermissao, ErroPlanilhaAlterada, ErroPlanilhaAusente, ErroRede } from './erros';
 import { criarCliente, type FonteComEscopos, type Pedir } from './http';
 import { sincronizar, type OpcoesSincronizacao, type Sessao } from './motor';
@@ -65,9 +66,9 @@ export class Sincronizador {
     const periodico = setInterval(() => {
       if (document.visibilityState === 'visible') void this.executar();
     }, INTERVALO_COM_A_JANELA_ABERTA);
-    const fila: Subscription = liveQuery(() => this.banco.revisoes.where({ envio: 'pendente' }).primaryKeys()).subscribe({
-      next: (ops) => {
-        if (ops.length === 0) return;
+    const fila: Subscription = liveQuery(() => this.banco.revisoes.where({ envio: 'pendente' }).count()).subscribe({
+      next: (pendentes) => {
+        if (pendentes === 0) return;
         clearTimeout(this.#agendado);
         this.#agendado = setTimeout(() => void this.executar(), ESPERA_APOS_EDICAO);
       },
@@ -161,6 +162,17 @@ export class Sincronizador {
     const pedido = baixarArquivo(this.#pedir, driveId).finally(() => this.#baixando.delete(driveId));
     this.#baixando.set(driveId, pedido);
     return pedido;
+  }
+
+  guardarCopia(nome: string, dados: ArrayBuffer): Promise<void> {
+    return guardarCopia(this.banco, this.#pedir, nome, dados);
+  }
+  listarCopias(): Promise<CopiaNoDrive[]> {
+    return listarCopias(this.#pedir);
+  }
+  /** Vai para a lixeira do Drive. */
+  apagarCopia(id: string): Promise<void> {
+    return descartar(this.#pedir, id);
   }
 
   #mudar(parte: Partial<EstadoMotor>) {

@@ -1,5 +1,5 @@
 import {
-  addDays, addMonths, addYears, differenceInCalendarDays, endOfMonth, format, isValid, parseISO, startOfMonth, startOfWeek,
+  addDays, addMonths, addYears, differenceInCalendarDays, endOfMonth, format, parseISO, startOfMonth, startOfWeek,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale/pt-BR';
 
@@ -16,9 +16,10 @@ const local = (dia: Dia) => parseISO(dia);
 const paraDia = (d: Date): Dia => format(d, 'yyyy-MM-dd');
 
 export function diaValido(texto: unknown): texto is Dia {
-  if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto) || !isValid(parseISO(texto))) return false;
-  const ano = Number(texto.slice(0, 4));
-  return ano >= PRIMEIRO_ANO && ano <= ULTIMO_ANO;
+  if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
+  const [ano, mes, dia] = [Number(texto.slice(0, 4)), Number(texto.slice(5, 7)), Number(texto.slice(8))];
+  // É chamada para cada registro lido. O dia 0 do mês seguinte é o último deste.
+  return ano >= PRIMEIRO_ANO && ano <= ULTIMO_ANO && mes >= 1 && mes <= 12 && dia >= 1 && dia <= new Date(Date.UTC(ano, mes, 0)).getUTCDate();
 }
 export const horaValida = (texto: unknown): texto is string => typeof texto === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(texto);
 
