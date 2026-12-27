@@ -1,4 +1,4 @@
-import { Cake, Check, CreditCard, Dumbbell, FolderKanban, Repeat, Star, Stethoscope, Target, TriangleAlert, Wallet, type LucideIcon } from 'lucide-react';
+import { Brush, Cake, Check, CreditCard, Dumbbell, FolderKanban, Repeat, Star, Stethoscope, Plane, Target, TriangleAlert, Wallet, type LucideIcon } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import { usePlanner } from '@/app/contexto';
 import { useEditor } from '@/modules/agenda/contextoEditor';
@@ -8,10 +8,11 @@ import { mudarSituacao } from '@/modules/tarefas/tarefas';
 import { dataCurta } from '@/shared/datas';
 
 const ICONES = { compromisso: null, aniversario: Cake, 'data-importante': Star };
-const ICONES_DO_TIPO: Partial<Record<Item['tipo'], LucideIcon>> = { consulta: Stethoscope, treino: Dumbbell, conta: Wallet, fatura: CreditCard, projeto: FolderKanban, meta: Target };
+const ICONES_DO_TIPO: Partial<Record<Item['tipo'], LucideIcon>> = { consulta: Stethoscope, treino: Dumbbell, conta: Wallet, fatura: CreditCard, projeto: FolderKanban, meta: Target, viagem: Plane, rotina: Brush };
 const NOMES: Record<Item['tipo'], readonly [aberta: string, feita: string]> = {
   evento: ['Evento', 'Evento'], tarefa: ['Tarefa', 'Tarefa concluída'], externo: ['Evento de outra agenda', 'Evento de outra agenda'], consulta: ['Consulta', 'Consulta realizada'],
   treino: ['Treino', 'Treino feito'], conta: ['Vencimento', 'Conta paga'], fatura: ['Vencimento', 'Fatura paga'], projeto: ['Prazo de projeto', 'Projeto concluído'], meta: ['Prazo de meta', 'Meta concluída'],
+  viagem: ['Viagem', 'Viagem'], rotina: ['Rotina da casa', 'Rotina da casa'],
 };
 
 export function descreverItem(i: Item): string {

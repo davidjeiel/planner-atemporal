@@ -35,8 +35,8 @@ export const cancelarOcorrencia = (banco: BancoLocal, serie: string, original: D
 
 /** Vencimentos e prazos não têm horário: arrastar só muda o dia. */
 const SO_DIA = { conta: 'contas', projeto: 'projetos', meta: 'metas' } as const;
-/** Uma fatura vence no dia do cartão, e um evento externo pertence a outra agenda. */
-export const arrastavel = (i: Item) => i.tipo !== 'externo' && i.tipo !== 'fatura';
+/** Uma fatura vence no dia do cartão, uma rotina segue a última vez em que foi feita e um evento externo pertence a outra agenda. */
+export const arrastavel = (i: Item) => i.tipo !== 'externo' && i.tipo !== 'fatura' && i.tipo !== 'rotina';
 
 /**
  * Leva um item para outro dia ou horário, mantendo a duração.
@@ -47,6 +47,11 @@ export async function mover(banco: BancoLocal, item: Item, para: { data: Dia; ho
   const soDia = SO_DIA[item.tipo as keyof typeof SO_DIA];
   if (item.data === para.data && (soDia || item.inicio === hora)) return;
   if (soDia) return salvar(banco, soDia, item.id, { data_ref: para.data });
+  if (item.tipo === 'viagem') {
+    if (item.data === para.data) return;
+    const volta = item.dataFim > item.data ? somarDias(para.data, diasEntre(item.data, item.dataFim)) : null;
+    return salvar(banco, 'viagens', item.id, { data_ref: para.data, campos: volta ? { data_fim: volta } : {} });
+  }
   if (item.tipo === 'consulta' || item.tipo === 'treino') return salvar(banco, item.tipo === 'consulta' ? 'consultas' : 'treinos', item.id, { data_ref: para.data, campos: { hora } });
   if (item.tipo === 'tarefa') return salvar(banco, 'tarefas', item.id, { data_ref: para.data, campos: { hora } });
   if (item.tipo !== 'evento') return;

@@ -156,7 +156,7 @@ function Dados() {
   return (
     <Cartao titulo="Seus dados">
       <p className="mb-4 text-sm text-secundario">
-        A cópia em JSON contém tudo o que está neste aparelho e não é criptografada. Restaurar uma cópia pelo aplicativo ainda não é possível: chega na Fase 5.
+        A cópia em JSON contém tudo o que está neste aparelho e não é criptografada. As fotos e os outros anexos não vão nela, só os vínculos: os arquivos ficam na pasta Anexos do seu Google Drive. Restaurar uma cópia pelo aplicativo ainda não é possível: chega na Fase 5.
       </p>
       <div className="flex flex-wrap gap-2">
         <Botao onClick={() => void baixarCopia()}>Exportar em JSON</Botao>

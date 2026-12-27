@@ -11,6 +11,13 @@ import { Habitos } from '@/modules/habitos/Habitos';
 import { PaginaDoHabito } from '@/modules/habitos/PaginaDoHabito';
 import { Metas } from '@/modules/metas/Metas';
 import { PaginaDaMeta } from '@/modules/metas/PaginaDaMeta';
+import { EscritaLivre, HistoricoDeRespostas, PaginaDaEscrita, PaginaDaPergunta, PerguntasDeAutoconhecimento, SobreMim } from '@/modules/autoconhecimento/Autoconhecimento';
+import { Catalogo, NumerosDaBiblioteca } from '@/modules/biblioteca/Biblioteca';
+import { Checklists, Compras, Refeicoes, Rotinas, Viagens } from '@/modules/casa/Casa';
+import { FavoritosDoAno, LinhaDoTempo, PaginaDaMemoria } from '@/modules/memorias/Memorias';
+import { TIPOS_DE_PERIODO, type TipoDePeriodo } from '@/modules/perguntas/perguntas';
+import { HistoricoDeReflexoes, PerguntasDeReflexao, Revisao } from '@/modules/reflexoes/Reflexoes';
+import { Roda } from '@/modules/roda/Roda';
 import { ListaDeNotas } from '@/modules/notas/ListaDeNotas';
 import { EditorDeNota } from '@/modules/notas/EditorDeNota';
 import { Painel } from '@/modules/painel/Painel';
@@ -56,6 +63,29 @@ export function Rotas() {
           <Route path="financas/cartoes" element={<Cartoes />} />
           <Route path="financas/reservas" element={<Reservas />} />
           <Route path="financas/investimentos" element={<Investimentos />} />
+          <Route path="reflexoes" element={<Revisao tipo="semana" />} />
+          {(Object.keys(TIPOS_DE_PERIODO) as TipoDePeriodo[]).map((t) => (
+            <Route key={t} path={`reflexoes/${t}/:data?`} element={<Revisao tipo={t} />} />
+          ))}
+          <Route path="reflexoes/historico" element={<HistoricoDeReflexoes />} />
+          <Route path="reflexoes/perguntas" element={<PerguntasDeReflexao />} />
+          <Route path="roda/:semestre?" element={<Roda />} />
+          <Route path="autoconhecimento" element={<PaginaDaPergunta />} />
+          <Route path="autoconhecimento/perguntas" element={<PerguntasDeAutoconhecimento />} />
+          <Route path="autoconhecimento/respostas" element={<HistoricoDeRespostas />} />
+          <Route path="autoconhecimento/eu" element={<SobreMim />} />
+          <Route path="autoconhecimento/escrita" element={<EscritaLivre />} />
+          <Route path="autoconhecimento/escrita/:id" element={<PaginaDaEscrita />} />
+          <Route path="memorias" element={<LinhaDoTempo />} />
+          <Route path="memorias/favoritos/:ano?" element={<FavoritosDoAno />} />
+          <Route path="memorias/:id" element={<PaginaDaMemoria />} />
+          <Route path="biblioteca" element={<Catalogo />} />
+          <Route path="biblioteca/numeros/:ano?" element={<NumerosDaBiblioteca />} />
+          <Route path="casa" element={<Compras />} />
+          <Route path="casa/refeicoes/:data?" element={<Refeicoes />} />
+          <Route path="casa/rotinas" element={<Rotinas />} />
+          <Route path="casa/viagens" element={<Viagens />} />
+          <Route path="casa/checklists" element={<Checklists />} />
           <Route path="notas" element={<ListaDeNotas />} />
           <Route path="notas/:id" element={<EditorDeNota />} />
           <Route path="configuracoes" element={<Configuracoes />} />

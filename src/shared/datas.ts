@@ -101,6 +101,9 @@ export function instanteDe(data: Dia, hora: string, fuso: string): number {
   return alvo - desvio(alvo - desvio(alvo));
 }
 
+/** O dia de um registro com data e hora em UTC. À noite, no Brasil, o dia em UTC já é o seguinte. */
+export const diaDoInstante = (iso: string, fuso: string): Dia | null => (Number.isNaN(Date.parse(iso)) ? null : noFuso(Date.parse(iso), fuso).data);
+
 export const hojeEm = (fuso: string): Dia => noFuso(Date.now(), fuso).data;
 
 const curta = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });

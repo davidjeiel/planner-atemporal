@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { BancoLocal } from '@/data/banco';
+import { ENTIDADES } from '@/data/esquema';
 import { listar, salvar } from '@/data/repositorio';
 import { criarCliente } from '@/sync/http';
 import { sincronizar } from '@/sync/motor';
@@ -29,7 +30,7 @@ it('uma planilha da Fase 1 ganha as abas novas e mantém o que tinha, no aparelh
   await sincronizar(antigo, pedir, {});
   expect(google.aba('Notas')).toHaveLength(linhas);
   expect(google.aba('Tarefas')).toHaveLength(2);
-  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '3']);
+  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '4']);
 
   const novo = new BancoLocal('atualizacao-2');
   await sincronizar(novo, pedir, {});
@@ -59,4 +60,28 @@ it('uma planilha da Fase 2 ganha as colunas novas no fim, sem mexer nas linhas q
   const novo = new BancoLocal('atualizacao-4');
   await sincronizar(novo, pedir, {});
   expect((await listar(novo, 'tarefas'))[0]?.campos).toMatchObject({ titulo: 'Tarefa antiga', projeto_id: 'p1' });
+});
+
+it('uma planilha da Fase 3 ganha as abas da Fase 4 e mantém hábitos e metas', async () => {
+  const pedir = criarCliente({ token: () => 'token-valido', invalidar: () => undefined });
+  const antigo = new BancoLocal('atualizacao-5');
+  await salvar(antigo, 'habitos', 'h1', { campos: { titulo: 'Ler' } });
+  await salvar(antigo, 'metas', 'm1', { campos: { titulo: 'Meta' } });
+  await sincronizar(antigo, pedir, {});
+  const novas = ['reflexoes', 'perguntas', 'areas', 'roda', 'autoconhecimento', 'memorias', 'visao', 'anexos', 'biblioteca', 'compras', 'refeicoes', 'rotinas', 'execucoes', 'viagens', 'checklists'] as const;
+  const abasNovas = novas.map((e) => ENTIDADES[e].aba);
+  const abas = [...google.planilhas.values()][0]!;
+  abas.splice(0, abas.length, ...abas.filter((a) => !(abasNovas as string[]).includes(a.title)));
+  google.aba('Controle de sincronização').find((l) => l[0] === 'versao_esquema')![1] = '3';
+  const cursores = (await antigo.lerMeta<Record<string, unknown>>('cursores'))!;
+  await antigo.gravarMeta('cursores', Object.fromEntries(Object.entries(cursores).filter(([e]) => !(novas as readonly string[]).includes(e))));
+
+  for (const e of novas) await salvar(antigo, e, 'x1', { campos: {} , status: 'x' });
+  await sincronizar(antigo, pedir, {});
+  for (const aba of abasNovas) expect(google.aba(aba), aba).toHaveLength(2);
+  expect(google.aba('Hábitos')).toHaveLength(2);
+  const novo = new BancoLocal('atualizacao-6');
+  await sincronizar(novo, pedir, {});
+  expect((await listar(novo, 'habitos')).map((r) => r.campos.titulo)).toEqual(['Ler']);
+  expect(await listar(novo, 'checklists')).toHaveLength(1);
 });

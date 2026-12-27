@@ -20,6 +20,10 @@ A rodada acontece ao conectar, 3 segundos após uma edição, ao recuperar a int
 | Planilha excluída | O app avisa e só cria outra com confirmação |
 | Limite de pedidos do Google | Espera crescente, até cinco tentativas |
 
+## Fotos e arquivos
+
+Sobem depois da planilha, um por vez. O id do arquivo no Drive é reservado antes do envio, por isso repetir um envio cuja resposta se perdeu não cria outro (o Google responde 409). Se a pasta foi apagada, é refeita. Um arquivo recusado não impede os demais. Outro aparelho baixa cada foto quando ela aparece na tela e guarda uma cópia. Ao excluir, o arquivo vai para a lixeira do Drive.
+
 ## Estados mostrados
 
 Salvo no dispositivo, Sincronizando, Sincronizado, Alterações pendentes, Sem conexão, Conectar ao Google, Conflito identificado e Falha ao sincronizar. A regra está em `src/sync/estado.ts`.

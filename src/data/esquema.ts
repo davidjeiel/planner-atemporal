@@ -5,7 +5,7 @@
  * Regra de evolução: colunas e entidades só podem ser ACRESCENTADAS, sempre ao
  * fim da lista. Ao mudar qualquer coisa aqui, aumente VERSAO_ESQUEMA.
  */
-export const VERSAO_ESQUEMA = 3;
+export const VERSAO_ESQUEMA = 4;
 
 export type Valor = string | number | boolean | null | Valor[] | { [chave: string]: Valor };
 export type TipoCampo = 'texto' | 'inteiro' | 'booleano' | 'json';
@@ -145,6 +145,56 @@ export const ENTIDADES = definir({
     campos: { titulo: 'texto', tipo: 'texto', aplicado: 'inteiro', atual: 'inteiro', historico: 'json', notas: 'texto' },
     conflito: 'manual',
   },
+  // Uma resposta por registro. O id vem da pergunta e do período; pergunta guarda o enunciado respondido.
+  reflexoes: { aba: 'Reflexões', campos: { periodo: 'texto', pergunta_id: 'texto', pergunta: 'texto', texto: 'texto' }, conflito: 'manual' },
+  // Só o que o usuário criou ou mudou; as perguntas originais vêm do app. uso: reflexao ou autoconhecimento. status: oculta.
+  perguntas: { aba: 'Perguntas', campos: { texto: 'texto', uso: 'texto', tema: 'texto', periodos: 'json' }, conflito: 'manual' },
+  // Como em perguntas, só o que difere das áreas originais.
+  areas: { aba: 'Áreas da vida', campos: { titulo: 'texto' }, conflito: 'manual' },
+  // Uma nota por área e semestre (2027-1). O id vem dos dois. data_ref: início do semestre.
+  roda: { aba: 'Roda da vida', campos: { area_id: 'texto', area: 'texto', semestre: 'texto', nota: 'inteiro', reflexao: 'texto', prioridade: 'booleano' }, conflito: 'manual' },
+  // tipo: resposta, valor, forca, aprendizado, escrita ou proposito (um só registro, de id "proposito").
+  autoconhecimento: { aba: 'Autoconhecimento', campos: { tipo: 'texto', titulo: 'texto', texto: 'texto', pergunta_id: 'texto', tema: 'texto' }, conflito: 'manual' },
+  memorias: {
+    aba: 'Memórias',
+    campos: { titulo: 'texto', descricao: 'texto', categoria: 'texto', local: 'texto', pessoas: 'texto', data_fim: 'texto', favorita: 'booleano' },
+    conflito: 'manual',
+  },
+  // periodo: ano-2027 ou mes-2027-03.
+  visao: { aba: 'Vision board', campos: { titulo: 'texto', periodo: 'texto', ordem: 'json' }, conflito: 'manual' },
+  // O arquivo fica no Drive; aqui, só o vínculo. drive_id vazio: ainda não enviado. dono: entidade do registro dono_id.
+  anexos: {
+    aba: 'Anexos',
+    campos: { nome: 'texto', tipo: 'texto', tamanho: 'inteiro', largura: 'inteiro', altura: 'inteiro', drive_id: 'texto', dono: 'texto', dono_id: 'texto' },
+    conflito: 'recente',
+  },
+  // data_ref: conclusão. status: quero, andamento, concluido ou abandonado.
+  biblioteca: {
+    aba: 'Livros, filmes e séries',
+    campos: {
+      titulo: 'texto', tipo: 'texto', autor: 'texto', categoria: 'texto', inicio: 'texto', nota: 'inteiro', resenha: 'texto', notas: 'texto', trechos: 'json',
+      progresso: 'inteiro', total: 'inteiro',
+    },
+    conflito: 'manual',
+  },
+  // status: a_comprar ou comprado. origem_id: refeição que pediu o item.
+  compras: { aba: 'Compras', campos: { titulo: 'texto', quantidade: 'texto', setor: 'texto', origem_id: 'texto' }, conflito: 'recente' },
+  // O id vem do dia e do tipo de refeição.
+  refeicoes: { aba: 'Refeições', campos: { tipo: 'texto', titulo: 'texto', ingredientes: 'json', notas: 'texto' }, conflito: 'manual' },
+  // data_ref: primeira vez. A próxima é calculada pelas execuções. tipo: limpeza, manutencao ou familia. status: ativa ou arquivada.
+  rotinas: {
+    aba: 'Rotinas',
+    campos: { titulo: 'texto', tipo: 'texto', local: 'texto', responsavel: 'texto', intervalo: 'inteiro', unidade: 'texto', passos: 'json', notas: 'texto' },
+    conflito: 'manual',
+  },
+  // O id vem da rotina e do dia.
+  execucoes: { aba: 'Registros de rotinas', campos: { rotina_id: 'texto' }, conflito: 'recente' },
+  viagens: {
+    aba: 'Viagens',
+    campos: { titulo: 'texto', destino: 'texto', data_fim: 'texto', roteiro: 'texto', bagagem: 'json', notas: 'texto' },
+    conflito: 'manual',
+  },
+  checklists: { aba: 'Checklists', campos: { titulo: 'texto', itens: 'json' }, conflito: 'manual' },
 });
 
 export type NomeEntidade = keyof typeof ENTIDADES;

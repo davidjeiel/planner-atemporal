@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
+import { usePlanner } from '@/app/contexto';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
-import { dataCurta, formatar, maiuscula } from '@/shared/datas';
+import { dataCurta, diaDoInstante, formatar, maiuscula } from '@/shared/datas';
 import { Alternador, BarraDeProgresso, Botao, Cartao, Pagina, Vazio } from '@/shared/ui';
 import { SITUACOES_DA_META, type Meta, type Progresso, type TipoDeMeta } from './metas';
 import { useMetas } from './useMetas';
@@ -50,6 +51,7 @@ export function Metas() {
 
 export function ListaDeMetas({ metas, progresso }: { metas: readonly Meta[]; progresso: (m: Meta) => Progresso }) {
   const hoje = useHoje();
+  const { fuso } = usePlanner().preferencias;
   return (
     <ul className="grid gap-4">
       {metas.map((m) => {
@@ -57,7 +59,7 @@ export function ListaDeMetas({ metas, progresso }: { metas: readonly Meta[]; pro
         const vencida = m.situacao === 'ativa' && m.prazo !== null && m.prazo < hoje;
         const detalhes = [
           m.tipo === 'longo' ? null : nomeDoPeriodoDaMeta(m.periodo), m.area, m.prazo && `prazo ${dataCurta(m.prazo)}`,
-          m.situacao === 'concluida' && m.concluidaEm ? `${SITUACOES_DA_META.concluida.toLowerCase()} em ${dataCurta(m.concluidaEm.slice(0, 10))}` : null,
+          m.situacao === 'concluida' && m.concluidaEm ? `${SITUACOES_DA_META.concluida.toLowerCase()} em ${dataCurta(diaDoInstante(m.concluidaEm, fuso) ?? hoje)}` : null,
         ].filter(Boolean);
         return (
           <li key={m.id}>

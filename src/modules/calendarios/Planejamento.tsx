@@ -14,7 +14,7 @@ type Lista = 'prioridades' | 'objetivos' | 'checklist' | 'projetos';
 type Texto = 'foco' | 'intencoes' | 'notas' | 'revisao';
 type Bloco = { titulo: string } & ({ lista: Lista; exemplo?: string } | { textos: readonly (readonly [Texto, string])[] } | { favoritos: true });
 
-const FAVORITOS = [
+export const FAVORITOS = [
   ['musica', 'Música'], ['livro', 'Livro'], ['filme', 'Filme ou série'], ['lugar', 'Lugar'], ['comida', 'Comida'], ['compra', 'Compra'], ['momento', 'Momento'], ['frase', 'Frase'],
 ] as const;
 
@@ -43,11 +43,14 @@ export const BLOCOS: Record<'ano' | 'mes' | 'semana', readonly Bloco[]> = {
 
 const objeto = (v: Valor | undefined): Record<string, Valor> => (v !== null && typeof v === 'object' && !Array.isArray(v) ? v : {});
 
+/** Favoritos preenchidos, por categoria. */
+export const lerFavoritos = (v: Valor | undefined): Record<string, string> => Object.fromEntries(Object.entries(objeto(v)).filter((x): x is [string, string] => typeof x[1] === 'string' && x[1] !== ''));
+
 /** O que o usuário escreve sobre um ano, mês ou semana. Use key={id}. */
 export function Planejamento({ id, inicio, blocos }: { id: string; inicio: Dia; blocos: readonly Bloco[] }) {
   const { pronto, valores, alterar, ligar, erro, conflito } = useRegistro('periodos', id, inicio);
   if (!pronto) return null;
-  const favoritos = objeto(valores.favoritos);
+  const favoritos = lerFavoritos(valores.favoritos);
   return (
     <div className="grid items-start gap-4 md:grid-cols-2">
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
@@ -68,12 +71,11 @@ export function Planejamento({ id, inicio, blocos }: { id: string; inicio: Dia; 
           {'favoritos' in b && (
             <div className="grid gap-3 sm:grid-cols-2">
               {FAVORITOS.map(([campo, rotulo]) => {
-                const v = favoritos[campo];
                 return (
                   <Campo
                     key={campo}
                     rotulo={rotulo}
-                    value={typeof v === 'string' ? v : ''}
+                    value={favoritos[campo] ?? ''}
                     onChange={(e) => {
                       const novos = Object.fromEntries(Object.entries({ ...favoritos, [campo]: e.target.value }).filter(([, x]) => x !== ''));
                       alterar({ favoritos: Object.keys(novos).length > 0 ? novos : null });

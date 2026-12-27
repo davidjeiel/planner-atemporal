@@ -46,12 +46,35 @@ Depois delas vêm os campos da entidade. Todo valor é gravado como texto, para 
 | Cartões | `titulo`, `limite`, `fechamento`, `vencimento` | O usuário escolhe |
 | Reservas financeiras | `titulo`, `alvo`, `notas` | O usuário escolhe |
 | Investimentos | `titulo`, `tipo`, `aplicado`, `atual`, `historico`, `notas` | O usuário escolhe |
+| Reflexões | `periodo`, `pergunta_id`, `pergunta`, `texto` | O usuário escolhe |
+| Perguntas | `texto`, `uso`, `tema`, `periodos` | O usuário escolhe |
+| Áreas da vida | `titulo` | O usuário escolhe |
+| Roda da vida | `area_id`, `area`, `semestre`, `nota`, `reflexao`, `prioridade` | O usuário escolhe |
+| Autoconhecimento | `tipo`, `titulo`, `texto`, `pergunta_id`, `tema` | O usuário escolhe |
+| Memórias | `titulo`, `descricao`, `categoria`, `local`, `pessoas`, `data_fim`, `favorita` | O usuário escolhe |
+| Vision board | `titulo`, `periodo`, `ordem` | O usuário escolhe |
+| Anexos | `nome`, `tipo`, `tamanho`, `largura`, `altura`, `drive_id`, `dono`, `dono_id` | Vale a mais recente |
+| Livros, filmes e séries | `titulo`, `tipo`, `autor`, `categoria`, `inicio`, `nota`, `resenha`, `notas`, `trechos`, `progresso`, `total` | O usuário escolhe |
+| Compras | `titulo`, `quantidade`, `setor`, `origem_id` | Vale a mais recente |
+| Refeições | `tipo`, `titulo`, `ingredientes`, `notas` | O usuário escolhe |
+| Rotinas | `titulo`, `tipo`, `local`, `responsavel`, `intervalo`, `unidade`, `passos`, `notas` | O usuário escolhe |
+| Registros de rotinas | `rotina_id` | Vale a mais recente |
+| Viagens | `titulo`, `destino`, `data_fim`, `roteiro`, `bagagem`, `notas` | O usuário escolhe |
+| Checklists | `titulo`, `itens` | O usuário escolhe |
 
 Valores em dinheiro são inteiros, em **centavos**.
 
 ## O que é calculado, e não gravado
 
-Progresso de metas e projetos, sequências e percentuais de hábitos, saldo de reservas, faturas e resumos financeiros são calculados a cada mudança, a partir dos registros de origem. De uma fatura, só o pagamento é gravado.
+Progresso de metas e projetos, sequências e percentuais de hábitos, saldo de reservas, faturas e resumos financeiros são calculados a cada mudança, a partir dos registros de origem. De uma fatura, só o pagamento é gravado. Também são calculados a média e a evolução da roda da vida, os números da biblioteca e a próxima vez de cada rotina.
+
+## Perguntas e áreas originais
+
+As que vêm com o app ficam no código (`src/modules/perguntas/originais.ts` e `src/modules/roda/areas.ts`). A planilha guarda só o que o usuário mudou nelas, com o mesmo `id`, e as que ele criou.
+
+## Anexos
+
+O arquivo fica na pasta Anexos do Drive e a aba Anexos guarda seu `drive_id`, o registro dono e as medidas. No aparelho, a tabela `arquivos` guarda uma cópia, que nunca vai para a planilha.
 
 ## Como as duplicidades são evitadas
 
@@ -65,6 +88,12 @@ Alguns registros têm o `id` derivado do que representam (`idDerivado`, em `src/
 | Pagamento de uma conta | conta |
 | Pagamento de uma fatura | cartão e mês |
 | Orçamento | categoria e mês |
+| Reflexão | pergunta e período |
+| Nota da roda da vida | área e semestre |
+| Resposta de autoconhecimento | pergunta e data |
+| Refeição | data e tipo |
+| Ingrediente levado às compras | refeição e ingrediente |
+| Rotina feita | rotina e data |
 | Meta repetida, treino copiado | original e novo período |
 
 Uma cópia excluída continua existindo como excluída, por isso não volta ao copiar de novo.

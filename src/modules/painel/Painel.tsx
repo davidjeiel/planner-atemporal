@@ -12,6 +12,10 @@ import { ItemCurto } from '@/modules/calendarios/ItemCurto';
 import { gravarPreferencia } from '@/modules/configuracoes/preferencias';
 import { formatarDinheiro, mesDe, resumir } from '@/modules/financas/financas';
 import { useFinancas } from '@/modules/financas/useFinancas';
+import { PerguntaDeHoje } from '@/modules/autoconhecimento/Autoconhecimento';
+import { EmAndamento } from '@/modules/biblioteca/Biblioteca';
+import { CasaHoje } from '@/modules/casa/Casa';
+import { MemoriasDeHoje } from '@/modules/memorias/Memorias';
 import { HabitosDoDia } from '@/modules/habitos/HabitosDoDia';
 import { ListaDeMetas } from '@/modules/metas/Metas';
 import { useMetas } from '@/modules/metas/useMetas';
@@ -37,6 +41,10 @@ const CARTOES: readonly { id: string; nome: string; modulo: string | null; Conte
   { id: 'contas', nome: 'Contas próximas do vencimento', modulo: 'financas', Conteudo: ContasProximas },
   { id: 'metas', nome: 'Metas em andamento', modulo: 'metas', Conteudo: MetasEmAndamento },
   { id: 'financas', nome: 'Finanças do mês', modulo: 'financas', Conteudo: FinancasDoMes },
+  { id: 'casa', nome: 'Casa hoje', modulo: 'casa', Conteudo: CasaHoje },
+  { id: 'pergunta', nome: 'Pergunta do dia', modulo: 'autoconhecimento', Conteudo: PerguntaDoPainel },
+  { id: 'biblioteca', nome: 'Lendo e vendo', modulo: 'biblioteca', Conteudo: EmAndamento },
+  { id: 'memorias', nome: 'Neste dia', modulo: 'memorias', Conteudo: MemoriasDeHoje },
   { id: 'notas', nome: 'Notas', modulo: 'notas', Conteudo: Notas },
 ];
 
@@ -132,7 +140,7 @@ function Atalhos() {
 const Vazio = ({ children }: { children: ReactNode }) => <p className="text-sm text-secundario">{children}</p>;
 
 /** Contas, prazos e tarefas têm cartões próprios. */
-const COMPROMISSOS = new Set<Item['tipo']>(['evento', 'externo', 'consulta', 'treino']);
+const COMPROMISSOS = new Set<Item['tipo']>(['evento', 'externo', 'consulta', 'treino', 'viagem']);
 
 function Compromissos() {
   const hoje = useHoje();
@@ -210,6 +218,10 @@ function Notas() {
       ))}
     </ul>
   );
+}
+
+function PerguntaDoPainel() {
+  return <PerguntaDeHoje linhas={3} />;
 }
 
 function Habitos() {

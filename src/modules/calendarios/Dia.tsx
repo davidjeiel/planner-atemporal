@@ -21,7 +21,7 @@ export function Dia() {
   const param = useParams().data;
   const dia = diaValido(param) ? param : hoje;
   const navegar = useNavigate();
-  const { criar } = useEditor();
+  const { criar, abrirFicha } = useEditor();
   const itens = useItens(dia, dia);
   const tarefas = useTarefas()?.filter((t) => t.data === dia);
   return (
@@ -63,6 +63,11 @@ export function Dia() {
               </Cartao>
             )}
             <RegistroDoDia key={dia} dia={dia} />
+            {!preferencias.modulos_desligados.includes('memorias') && (
+              <Botao className="justify-self-start" onClick={() => abrirFicha('memorias', undefined, { data_ref: dia })}>
+                Guardar uma memória deste dia
+              </Botao>
+            )}
           </div>
         </div>
       </AreaDeArrasto>

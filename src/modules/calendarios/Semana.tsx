@@ -13,6 +13,7 @@ import { Alternador, Cartao, Pagina } from '@/shared/ui';
 import { useTelaLarga } from '@/shared/useTelaLarga';
 import { AreaDeArrasto } from './Arrasto';
 import { GradeDeHoras } from './GradeDeHoras';
+import { LinkDaReflexao } from './LinkDaReflexao';
 import { Navegador, SaltarPara } from './Navegador';
 import { BLOCOS, Planejamento } from './Planejamento';
 
@@ -75,6 +76,7 @@ export function Semana() {
           </Cartao>
         )}
         <Planejamento key={segunda} id={`semana-${segunda}`} inicio={segunda} blocos={BLOCOS.semana} />
+        <LinkDaReflexao tipo="semana" dia={referencia} />
       </div>
     </Pagina>
   );

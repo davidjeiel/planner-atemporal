@@ -11,7 +11,7 @@ Na primeira vez, `npx playwright install chromium`. Para usar um Chromium já in
 
 ## O que é simulado
 
-**Todos os testes automáticos usam um Google simulado** (`testes/apoio/google-simulado.ts`). Eles provam a lógica do app: fila, conflitos, falhas, uso offline e acessibilidade. Não provam que o Google real responde da mesma forma.
+**Todos os testes automáticos usam um Google simulado** (`testes/apoio/google-simulado.ts`). Eles provam a lógica do app: fila, conflitos, falhas, envio de arquivos, uso offline e acessibilidade. Não provam que o Google real responde da mesma forma.
 
 ## Conferência com uma conta real
 
@@ -34,3 +34,7 @@ Requer a [configuração do Google Cloud](google-cloud.md).
 - [ ] Depois de atualizar para a Fase 3, conectar e ver as abas novas na planilha, com as notas antigas intactas
 - [ ] Marcar um hábito no celular e vê-lo no computador
 - [ ] Ligar o envio de consultas e contas e conferir que só aparecem os títulos genéricos
+- [ ] Depois de atualizar para a Fase 4, conectar e ver as abas novas na planilha
+- [ ] Criar uma memória com foto, sincronizar e ver o arquivo na pasta Anexos > Memórias, sem compartilhamento
+- [ ] Ver essa foto em outro aparelho e, depois, sem internet
+- [ ] Excluir a foto e encontrá-la na lixeira do Drive

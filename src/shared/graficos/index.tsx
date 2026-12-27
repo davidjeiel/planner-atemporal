@@ -8,7 +8,7 @@ const Desenho = lazy(() => import('./Desenho'));
 /** Cores conferidas para daltonismo e contraste em cada tema. Com uma série só, usa a cor de destaque. */
 const CORES = { escuro: ['#4f97d6', '#cf7f3a'], claro: ['#2f78bd', '#c26a1d'] } as const;
 
-export function Grafico({ titulo, ...props }: Omit<PropsDoGrafico, 'cores'> & { titulo: string }) {
+export function Grafico({ titulo, coluna = 'Período', ...props }: Omit<PropsDoGrafico, 'cores'> & { titulo: string; coluna?: string }) {
   const { tema } = usePlanner().preferencias;
   const { dados, series, formatar } = props;
   const cores = series.length === 1 ? ['var(--destaque-texto)'] : CORES[tema];
@@ -23,7 +23,7 @@ export function Grafico({ titulo, ...props }: Omit<PropsDoGrafico, 'cores'> & { 
           ))}
         </ul>
       )}
-      <div aria-hidden className="h-56">
+      <div aria-hidden className={props.forma === 'radar' ? 'h-88' : 'h-56'}>
         <Suspense fallback={null}>
           <Desenho {...props} cores={cores} />
         </Suspense>
@@ -36,7 +36,7 @@ export function Grafico({ titulo, ...props }: Omit<PropsDoGrafico, 'cores'> & { 
             <thead className="text-left text-secundario">
               <tr>
                 <th scope="col" className="py-1 font-normal">
-                  Período
+                  {coluna}
                 </th>
                 {series.map((s) => (
                   <th key={s.chave} scope="col" className="py-1 pl-3 text-right font-normal">

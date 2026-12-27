@@ -5,7 +5,7 @@ import { Autorizacao, carregarGoogle, ErroEntrada, ESCOPO_AGENDA, ESCOPOS_LEITUR
 import { BancoLocal } from '@/data/banco';
 import { usePreferencias } from '@/modules/configuracoes/preferencias';
 import { calcularEstado } from '@/sync/estado';
-import { MENSAGENS, MENSAGENS_DA_AGENDA, Sincronizador } from '@/sync/sincronizador';
+import { MENSAGEM_DOS_ANEXOS, MENSAGENS, MENSAGENS_DA_AGENDA, Sincronizador } from '@/sync/sincronizador';
 import { AvisoFlutuante } from './AvisoFlutuante';
 import { ContextoPlanner } from './contexto';
 import { Entrada } from './Entrada';
@@ -89,7 +89,7 @@ function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; co
   const autorizado = useSyncExternalStore(observarAutorizacao, () => autorizacao.token() !== null);
   const fila = useLiveQuery(
     async () => ({
-      pendentes: await banco.revisoes.where('envio').notEqual('enviada').count(),
+      pendentes: (await banco.revisoes.where('envio').notEqual('enviada').count()) + (await banco.arquivos.where('estado').notEqual('pronto').count()),
       conflitos: await banco.registros.where({ conflito: 1 }).count(),
       ultima: (await banco.lerMeta<string>('ultima_sincronizacao')) ?? null,
     }),
@@ -133,7 +133,7 @@ function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; co
       online,
       autorizado,
       sincronizando: motor.sincronizando,
-      erro: motor.problema ? MENSAGENS[motor.problema] : motor.agenda && MENSAGENS_DA_AGENDA[motor.agenda],
+      erro: motor.problema ? MENSAGENS[motor.problema] : motor.agenda ? MENSAGENS_DA_AGENDA[motor.agenda] : motor.anexos ? MENSAGEM_DOS_ANEXOS : null,
       ...fila,
     };
     return { conta, banco, preferencias, sincronizador, situacao, estado: calcularEstado(situacao), problema: motor.problema, problemaDaAgenda: motor.agenda, conectar: () => void autorizar(), autorizar, conectando, sair };

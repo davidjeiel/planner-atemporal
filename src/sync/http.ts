@@ -15,6 +15,10 @@ export interface FonteComEscopos extends FonteDeToken {
 export interface OpcoesPedido {
   metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   corpo?: unknown;
+  /** Corpo que não é JSON. */
+  conteudo?: { tipo: string; bytes: Uint8Array<ArrayBuffer> };
+  /** Devolve os bytes da resposta em vez de interpretar JSON. */
+  binario?: boolean;
   /** false para criações que o Google não reconhece como repetidas. */
   repetivel?: boolean;
   /** Só altera se o recurso ainda for esta versão; senão, o Google responde 412. */
@@ -33,7 +37,7 @@ export function criarCliente(
   fonte: FonteDeToken,
   { tentativas = 5, esperaBase = 1000, esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)) } = {},
 ): Pedir {
-  return async <T>(url: string, { metodo = 'GET', corpo, repetivel = true, seVersao }: OpcoesPedido = {}): Promise<T> => {
+  return async <T>(url: string, { metodo = 'GET', corpo, conteudo, binario = false, repetivel = true, seVersao }: OpcoesPedido = {}): Promise<T> => {
     for (let tentativa = 0; ; tentativa++) {
       const token = fonte.token();
       if (!token) throw new ErroAutorizacao('Reconexão com o Google necessária.');
@@ -44,16 +48,22 @@ export function criarCliente(
           method: metodo,
           headers: {
             Authorization: `Bearer ${token}`,
-            ...(corpo === undefined ? {} : { 'Content-Type': 'application/json' }),
+            ...(conteudo ? { 'Content-Type': conteudo.tipo } : corpo === undefined ? {} : { 'Content-Type': 'application/json' }),
             ...(seVersao ? { 'If-Match': seVersao } : {}),
           },
-          ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
+          ...(conteudo ? { body: conteudo.bytes } : corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
         });
       } catch {
         throw new ErroRede('Sem conexão com o Google.');
       }
       if (resposta.status === 204) return undefined as T;
-      if (resposta.ok) return (await resposta.json()) as T;
+      if (resposta.ok) {
+        try {
+          return (binario ? await resposta.arrayBuffer() : await resposta.json()) as T;
+        } catch {
+          throw new ErroRede('A resposta do Google foi interrompida.');
+        }
+      }
 
       if (resposta.status === 401) {
         fonte.invalidar();

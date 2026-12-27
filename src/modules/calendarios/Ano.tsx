@@ -10,8 +10,10 @@ import { dataLonga, diaValido, formatar, gradeDoMes, nomeDoMes, type Dia } from 
 import { Alternador, Cartao, Pagina } from '@/shared/ui';
 import { AreaDeArrasto } from './Arrasto';
 import { ItemCurto } from './ItemCurto';
+import { LinkDaReflexao } from './LinkDaReflexao';
 import { Navegador, SaltarPara } from './Navegador';
 import { MetasDoPeriodo } from '@/modules/metas/Metas';
+import { VisionBoard } from '@/modules/visao/VisionBoard';
 import { BLOCOS, Planejamento } from './Planejamento';
 
 const anoValido = (a: string) => /^\d{4}$/.test(a) && diaValido(`${a}-01-01`);
@@ -77,6 +79,8 @@ export function Ano() {
         </Cartao>
         {!modulos_desligados.includes('metas') && <MetasDoPeriodo periodo={String(ano)} />}
         <Planejamento key={ano} id={`ano-${ano}`} inicio={`${ano}-01-01`} blocos={BLOCOS.ano} />
+        <VisionBoard periodo={`ano-${ano}`} inicio={`${ano}-01-01`} />
+        {recorte === 'ano' ? <LinkDaReflexao tipo="ano" dia={`${ano}-01-01`} /> : <LinkDaReflexao tipo="semestre" dia={`${ano}-${recorte === '1' ? '01' : '07'}-01`} />}
       </div>
     </Pagina>
   );

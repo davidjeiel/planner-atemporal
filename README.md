@@ -2,9 +2,9 @@
 
 Planner pessoal que funciona no navegador, sem servidor próprio. Os dados ficam no aparelho e na conta Google de quem usa: uma planilha e uma pasta privada no Google Drive.
 
-**Situação:** Fase 3 (gestão pessoal). Já funcionam o painel, os calendários do ano, mês, semana e dia, as tarefas e projetos (lista e quadro), os eventos com repetição, o registro diário, os hábitos, as metas, os treinos e a saúde, as finanças, a busca, as notas, o uso sem internet, a sincronização com o Google Sheets e com o Google Calendar e a exportação em JSON. Os demais módulos aparecem no menu como "em breve".
+**Situação:** Fase 4 (desenvolvimento pessoal). Já funcionam o painel, os calendários do ano, mês, semana e dia, as tarefas e projetos (lista e quadro), os eventos com repetição, o registro diário, os hábitos, as metas, os treinos e a saúde, as finanças, as reflexões, a roda da vida, o autoconhecimento, as memórias com fotos, o vision board, os livros, filmes e séries, a organização da casa, a busca, as notas, o uso sem internet, a sincronização com o Google Sheets e com o Google Calendar e a exportação em JSON. Faltam a restauração de cópias de segurança e a revisão final, previstas para a Fase 5.
 
-> A entrada e a gravação na planilha foram conferidas com uma conta real. O Google Calendar, até aqui, só foi testado com um Google simulado. O que falta conferir está em [docs/testes.md](docs/testes.md#conferência-com-uma-conta-real).
+> A entrada e a gravação na planilha foram conferidas com uma conta real. O Google Calendar e o envio de fotos ao Drive, até aqui, só foram testados com um Google simulado. O que falta conferir está em [docs/testes.md](docs/testes.md#conferência-com-uma-conta-real).
 
 ## Começar
 

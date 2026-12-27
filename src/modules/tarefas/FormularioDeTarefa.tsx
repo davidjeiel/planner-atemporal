@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { usePlanner } from '@/app/contexto';
-import { excluir, salvar } from '@/data/repositorio';
+import { salvar } from '@/data/repositorio';
 import { useRegistros } from '@/data/useRegistros';
+import { anexar, excluirComAnexos, type Preparado } from '@/modules/anexos/anexos';
+import { EditorDeAnexos } from '@/modules/anexos/EditorDeAnexos';
 import { useAreas } from '@/modules/formularios/areas';
 import { paraMeta } from '@/modules/metas/metas';
 import { paraProjeto } from '@/modules/projetos/projetos';
@@ -47,6 +49,7 @@ function Formulario({ inicial, nova, aoFechar }: { inicial: Tarefa; nova: boolea
   const hoje = useHoje();
   const [t, setT] = useState({ ...inicial, data: inicial.data ?? '', hora: inicial.hora ?? '', etiquetas: inicial.etiquetas.join(', ') });
   const [erro, setErro] = useState<string | null>(null);
+  const [novosAnexos, setNovosAnexos] = useState<Preparado[]>([]);
   const areas = useAreas();
   const projetos = useRegistros('projetos', paraProjeto) ?? [];
   const metas = useRegistros('metas', paraMeta) ?? [];
@@ -79,6 +82,7 @@ function Formulario({ inicial, nova, aoFechar }: { inicial: Tarefa; nova: boolea
           ...(mudou('privado') ? { privado: t.privado || null } : {}),
         },
       });
+      await anexar(banco, 'tarefas', t.id, novosAnexos);
       aoFechar();
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');
@@ -140,12 +144,13 @@ function Formulario({ inicial, nova, aoFechar }: { inicial: Tarefa; nova: boolea
         <ListaEditavel rotulo="Checklist" itens={t.checklist} aoMudar={(checklist) => mudar({ checklist })} exemplo="Acrescentar passo" />
       </div>
       <Campo rotulo="Etiquetas, separadas por vírgula" value={t.etiquetas} onChange={(e) => mudar({ etiquetas: e.target.value })} />
+      <EditorDeAnexos dono="tarefas" donoId={t.id} rotulo="Anexos" novos={novosAnexos} setNovos={setNovosAnexos} />
       {preferencias.google_agenda && preferencias.google_tarefas && (
         <Interruptor rotulo="Título genérico no Google" detalhe='No Google Calendar aparece só "Compromisso".' ligado={t.privado} aoMudar={(privado) => mudar({ privado })} />
       )}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <div className="flex flex-wrap justify-end gap-2">
-        {!nova && <BotaoExcluir aoExcluir={() => void excluir(banco, 'tarefas', t.id).then(aoFechar)} />}
+        {!nova && <BotaoExcluir aoExcluir={() => void excluirComAnexos(banco, 'tarefas', t.id).then(aoFechar)} />}
         <Botao onClick={aoFechar}>Cancelar</Botao>
         <Botao type="submit" estilo="principal">
           Salvar

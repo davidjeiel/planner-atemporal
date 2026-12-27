@@ -1,6 +1,7 @@
 import type { Externo } from '@/data/banco';
 import { diasEntre, instanteDe, minutos, noFuso, somarDias, somarMinutos, type Dia } from '@/shared/datas';
 import type { Conta, Fatura } from '@/modules/financas/financas';
+import { proximaVez, type Execucao, type Rotina, type Viagem } from '@/modules/casa/casa';
 import type { Meta } from '@/modules/metas/metas';
 import type { Projeto } from '@/modules/projetos/projetos';
 import type { Consulta, Treino } from '@/modules/saude/saude';
@@ -11,7 +12,7 @@ import { duracaoEmDias, expandir } from './recorrencia';
 /** Algo a mostrar em um calendário. É calculado na hora, nunca gravado: o registro de origem é um só. */
 export interface Item {
   chave: string;
-  tipo: 'evento' | 'tarefa' | 'externo' | 'consulta' | 'treino' | 'conta' | 'fatura' | 'projeto' | 'meta';
+  tipo: 'evento' | 'tarefa' | 'externo' | 'consulta' | 'treino' | 'conta' | 'fatura' | 'projeto' | 'meta' | 'viagem' | 'rotina';
   /** Registro de origem. Em uma série, é a própria série ou a ocorrência alterada. */
   id: string;
   titulo: string;
@@ -54,9 +55,12 @@ export interface Fontes {
   faturas?: readonly Fatura[];
   projetos?: readonly Projeto[];
   metas?: readonly Meta[];
+  viagens?: readonly Viagem[];
+  rotinas?: readonly Rotina[];
+  execucoes?: readonly Execucao[];
 }
 
-export function itensEntre({ eventos, tarefas, externos, consultas = [], treinos = [], contas = [], faturas = [], projetos = [], metas = [] }: Fontes, inicio: Dia, fim: Dia, fuso: string): Item[] {
+export function itensEntre({ eventos, tarefas, externos, consultas = [], treinos = [], contas = [], faturas = [], projetos = [], metas = [], viagens = [], rotinas = [], execucoes = [] }: Fontes, inicio: Dia, fim: Dia, fuso: string): Item[] {
   const itens: Item[] = [];
   const series = new Set(eventos.filter((e) => !e.serie).map((e) => e.id));
   const alteradas = new Set(eventos.filter((e) => e.serie).map((e) => `${e.serie}|${e.original}`));
@@ -111,13 +115,20 @@ export function itensEntre({ eventos, tarefas, externos, consultas = [], treinos
   for (const f of faturas) datado('fatura', { id: `${f.cartao.id}|${f.mes}`, titulo: `Fatura ${f.cartao.titulo}`, data: f.vencimento }, f.paga);
   for (const p of projetos) if (p.situacao !== 'arquivado') datado('projeto', p, p.situacao === 'concluido');
   for (const m of metas) if (m.situacao !== 'arquivada') datado('meta', { ...m, data: m.prazo }, m.situacao === 'concluida');
+  for (const v of viagens) {
+    datado('viagem', v, false, null, 0, v.destino);
+    const item = itens.at(-1);
+    if (v.data && v.dataFim && v.dataFim > v.data && item) item.dataFim = v.dataFim;
+  }
+  // Só a próxima vez: as seguintes dependem do dia em que ela for feita.
+  for (const r of rotinas) datado('rotina', { ...r, data: proximaVez(r, execucoes) }, false, null, 0, r.local);
   return itens.filter((i) => i.data <= fim && ultimoDia(i) >= inicio).sort(comparar);
 }
 
 /** Um evento que termina à meia-noite não ocupa o dia seguinte. */
 export const ultimoDia = (i: Item): Dia => (i.fim === '00:00' && i.dataFim > i.data ? somarDias(i.dataFim, -1) : i.dataFim);
 
-const TIPOS: Record<Item['tipo'], number> = { evento: 0, consulta: 1, externo: 2, treino: 3, conta: 4, fatura: 5, projeto: 6, meta: 7, tarefa: 8 };
+const TIPOS: Record<Item['tipo'], number> = { evento: 0, viagem: 1, consulta: 2, externo: 3, treino: 4, conta: 5, fatura: 6, projeto: 7, meta: 8, rotina: 9, tarefa: 10 };
 function comparar(a: Item, b: Item): number {
   return (
     a.data.localeCompare(b.data) || (a.inicio ?? '').localeCompare(b.inicio ?? '') || TIPOS[a.tipo] - TIPOS[b.tipo] ||

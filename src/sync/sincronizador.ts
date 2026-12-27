@@ -3,6 +3,7 @@ import type { BancoLocal } from '@/data/banco';
 import { ESCOPO_AGENDA, ESCOPOS_LEITURA } from '@/auth/google';
 import { lerPreferencias } from '@/modules/configuracoes/preferencias';
 import { lerExternos, listarAgendas, sincronizarAgenda, type AgendaDoGoogle } from './agenda';
+import { baixarArquivo, sincronizarAnexos } from './anexos';
 import { ErroAgendaAusente, ErroAppDesatualizado, ErroAutorizacao, ErroPermissao, ErroPlanilhaAlterada, ErroPlanilhaAusente, ErroRede } from './erros';
 import { criarCliente, type FonteComEscopos, type Pedir } from './http';
 import { sincronizar, type OpcoesSincronizacao, type Sessao } from './motor';
@@ -16,6 +17,8 @@ export interface EstadoMotor {
   problema: Problema | null;
   /** Falha só do Google Calendar. Os dados continuam indo para a planilha. */
   agenda: ProblemaDaAgenda | null;
+  /** Algum arquivo não pôde ser enviado ou retirado do Drive. */
+  anexos: boolean;
 }
 
 const ESPERA_APOS_EDICAO = 3000;
@@ -25,7 +28,7 @@ const INTERVALO_DAS_OUTRAS_AGENDAS = 5 * 60_000;
 
 /** Decide quando sincronizar. Uma instância por conta aberta. */
 export class Sincronizador {
-  #estado: EstadoMotor = { sincronizando: false, problema: null, agenda: null };
+  #estado: EstadoMotor = { sincronizando: false, problema: null, agenda: null, anexos: false };
   #ouvintes = new Set<() => void>();
   #sessao: Sessao = {};
   #agendado: ReturnType<typeof setTimeout> | undefined;
@@ -33,6 +36,7 @@ export class Sincronizador {
   #repetir = false;
   #ultimoInicio = 0;
   #externos = { quando: 0, quais: '' };
+  #baixando = new Map<string, Promise<ArrayBuffer>>();
   readonly #pedir: Pedir;
 
   constructor(
@@ -100,11 +104,13 @@ export class Sincronizador {
     this.#ultimoInicio = Date.now();
     this.#mudar({ sincronizando: true, problema: null });
     let problema: Problema | null = null;
-    let agenda = this.#estado.agenda;
+    let { agenda, anexos } = this.#estado;
     try {
       // Duas abas da mesma conta não sincronizam ao mesmo tempo.
       await navigator.locks.request(`planner-sync-${this.banco.conta}`, async () => {
         await sincronizar(this.banco, this.#pedir, this.#sessao, opcoes);
+        // O vínculo já está na planilha; agora sobe o arquivo.
+        anexos = (await sincronizarAnexos(this.banco, this.#pedir)) > 0;
         // Depois da planilha: ela traz os vínculos e a agenda escolhidos em outros aparelhos.
         agenda = await this.#rodarAgenda();
       });
@@ -113,7 +119,7 @@ export class Sincronizador {
       // Na próxima vez, confere de novo onde estão a pasta e a planilha.
       this.#sessao = {};
     }
-    this.#mudar({ sincronizando: false, problema, agenda });
+    this.#mudar({ sincronizando: false, problema, agenda, anexos });
   }
 
   async #rodarAgenda(): Promise<ProblemaDaAgenda | null> {
@@ -148,6 +154,15 @@ export class Sincronizador {
     return listarAgendas(this.#pedir, (await lerPreferencias(this.banco)).google_agenda_id);
   }
 
+  /** Busca no Drive um arquivo que ainda não está neste aparelho. Pedidos iguais são atendidos uma vez só. */
+  baixar(driveId: string): Promise<ArrayBuffer> {
+    const emCurso = this.#baixando.get(driveId);
+    if (emCurso) return emCurso;
+    const pedido = baixarArquivo(this.#pedir, driveId).finally(() => this.#baixando.delete(driveId));
+    this.#baixando.set(driveId, pedido);
+    return pedido;
+  }
+
   #mudar(parte: Partial<EstadoMotor>) {
     this.#estado = { ...this.#estado, ...parte };
     for (const ouvinte of this.#ouvintes) ouvinte();
@@ -174,6 +189,9 @@ export const MENSAGENS: Record<Problema, string> = {
   google: 'O Google não respondeu como esperado. Suas alterações estão salvas neste aparelho, e você pode tentar de novo.',
   local: 'Não foi possível ler o armazenamento deste navegador. Confira se há espaço livre e se a navegação não é anônima.',
 };
+
+export const MENSAGEM_DOS_ANEXOS =
+  'Uma foto ou um arquivo não pôde ser enviado ao Google Drive. Ele continua neste aparelho, e o planner tentará de novo. Confira se há espaço livre no seu Drive.';
 
 export const MENSAGENS_DA_AGENDA: Record<ProblemaDaAgenda, string> = {
   permissao: 'Falta a sua autorização para o Google Calendar. Seus dados continuam sendo salvos na planilha.',

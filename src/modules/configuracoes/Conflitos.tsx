@@ -5,7 +5,8 @@ import type { Registro } from '@/data/banco';
 import { definicao, type Valor } from '@/data/esquema';
 import { descreverConflito, resolverConflito } from '@/data/repositorio';
 import { SITUACOES, type SituacaoDaTarefa } from '@/modules/tarefas/tarefas';
-import { nomeDoPeriodo } from '@/modules/busca/busca';
+import { nomeDoPeriodo } from '@/modules/reflexoes/periodos';
+import { lerTrechos } from '@/modules/biblioteca/biblioteca';
 import { dataCurta, dataEHora, diaValido } from '@/shared/datas';
 import { lerLista } from '@/shared/listas';
 import { Botao, Cartao } from '@/shared/ui';
@@ -21,6 +22,9 @@ const NOMES: Record<string, string> = {
   modalidade: 'Modalidade', exercicios: 'Exercícios', grupo: 'Grupo', profissional: 'Profissional', titulo_aberto: 'Nome visível no Google', valor: 'Valor', categoria_id: 'Categoria',
   natureza: 'Fixa ou variável', conta_id: 'Conta', cartao_id: 'Cartão', fatura: 'Fatura', parcela: 'Parcela', recorrente: 'Repete todo mês', paga_em: 'Paga em', limite: 'Limite',
   fechamento: 'Dia do fechamento', vencimento: 'Dia do vencimento', aplicado: 'Total aplicado', historico: 'Histórico',
+  tema: 'Tema', periodos: 'Revisões em que aparece', nota: 'Nota', reflexao: 'Reflexão', categoria: 'Categoria', pessoas: 'Quem estava', favorita: 'Favorita', ordem: 'Posição',
+  autor: 'Autoria ou direção', inicio: 'Início', resenha: 'Resenha', trechos: 'Trechos favoritos', progresso: 'Progresso', total: 'Total', ingredientes: 'Ingredientes',
+  responsavel: 'Quem faz', intervalo: 'Intervalo', passos: 'Passos', destino: 'Destino', roteiro: 'Roteiro', bagagem: 'Bagagem', itens: 'Itens', pergunta: 'Pergunta',
 };
 
 function mostrar(campo: string, valor: Valor): string {
@@ -28,6 +32,7 @@ function mostrar(campo: string, valor: Valor): string {
   if (valor === null) return '(vazio)';
   if (campo === 'status') return valor === 'cancelado' ? 'Cancelada' : (SITUACOES[valor as SituacaoDaTarefa] ?? String(valor));
   if (typeof valor === 'string' && diaValido(valor)) return dataCurta(valor);
+  if (campo === 'trechos') return lerTrechos(valor).map((t) => t.texto).join('\n\n');
   const lista = lerLista(valor);
   if (lista.length > 0) return lista.map((i) => `${i.feito ? '☑' : '☐'} ${i.texto}`).join('\n');
   if (campo === 'favoritos' && typeof valor === 'object') return Object.values(valor).join('\n');
@@ -63,7 +68,7 @@ function Resolver({ registro }: { registro: Registro }) {
   const conflito = useLiveQuery(() => descreverConflito(banco, registro.entidade, registro.id), [banco, registro]);
   if (!conflito) return null;
   const completo = conflito.divergencias.every((d) => escolhas[d.campo]);
-  const titulo = registro.campos.titulo;
+  const titulo = registro.campos.titulo ?? registro.campos.pergunta ?? registro.campos.area ?? registro.campos.texto;
 
   return (
     <form

@@ -41,12 +41,29 @@ export interface Externo {
   fuso: string;
 }
 
+/**
+ * Conteúdo de um anexo neste aparelho. Os bytes ficam como ArrayBuffer porque
+ * nem todo navegador guarda Blob com segurança no IndexedDB.
+ */
+export interface ArquivoLocal {
+  /** O mesmo id do registro em anexos. */
+  id: string;
+  /** enviar: falta subir ao Drive. descartar: falta mandar para a lixeira do Drive. */
+  estado: 'enviar' | 'pronto' | 'descartar';
+  tipo: string;
+  dados: ArrayBuffer | null;
+  /** Versão pequena, só de imagens. */
+  mini: ArrayBuffer | null;
+  drive_id: string | null;
+}
+
 export class BancoLocal extends Dexie {
   revisoes!: Table<RevisaoLocal, string>;
   registros!: Table<Registro, [NomeEntidade, string]>;
   meta!: Table<{ chave: string; valor: unknown }, string>;
   vinculadas!: Table<Vinculada, string>;
   externos!: Table<Externo, string>;
+  arquivos!: Table<ArquivoLocal, string>;
 
   constructor(readonly conta: string) {
     super(`planner-${conta}`);
@@ -56,6 +73,7 @@ export class BancoLocal extends Dexie {
       meta: 'chave',
     });
     this.version(2).stores({ vinculadas: 'id, evento', externos: 'chave, agenda' });
+    this.version(3).stores({ arquivos: 'id, estado' });
   }
 
   async lerMeta<T>(chave: string): Promise<T | undefined> {

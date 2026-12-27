@@ -16,7 +16,7 @@ src/
   auth/       entrada com Google
   data/       esquema, versões, banco local, exportação
   sync/       HTTP, Drive, Sheets, motor, gatilhos, estados
-  modules/    uma pasta por módulo (painel, agenda, calendarios, tarefas, projetos, habitos, metas, saude, financas, formularios, busca, notas, configuracoes)
+  modules/    uma pasta por módulo (painel, agenda, calendarios, tarefas, projetos, habitos, metas, saude, financas, reflexoes, perguntas, roda, autoconhecimento, memorias, visao, anexos, biblioteca, casa, formularios, busca, notas, configuracoes)
   shared/     componentes visuais, cores, datas, salvamento automático
 testes/       unidade, integração e o Google simulado
 e2e/          testes de interface no navegador
@@ -24,13 +24,17 @@ e2e/          testes de interface no navegador
 
 ## Calendários
 
-Os calendários não guardam nada. `modules/agenda/itens.ts` calcula, a cada mudança, o que mostrar em um período a partir de eventos, tarefas, consultas, treinos, contas, faturas, prazos e outras agendas. Para um módulo novo aparecer neles, basta acrescentar ali sua fonte.
+Os calendários não guardam nada. `modules/agenda/itens.ts` calcula, a cada mudança, o que mostrar em um período a partir de eventos, tarefas, consultas, treinos, contas, faturas, viagens, rotinas, prazos e outras agendas. Para um módulo novo aparecer neles, basta acrescentar ali sua fonte.
 
 - Datas são textos `AAAA-MM-DD`, sem fuso. Fusos só entram em eventos com horário.
 - Repetições usam as regras do iCalendar (RRULE), as mesmas do Google.
 - `modules/agenda/ProvedorDoEditor.tsx` é o único lugar em que se criam e editam registros. Tarefas e eventos têm formulário próprio; os demais usam `modules/formularios/Formulario.tsx`, que grava só os campos mexidos na tela. A lista deles fica em `modules/formularios/fichas.ts`.
-- As regras de cada módulo ficam em um arquivo sem interface (`habitos.ts`, `metas.ts`, `saude.ts`, `financas.ts`), testado à parte.
+- As regras de cada módulo ficam em um arquivo sem interface (`habitos.ts`, `metas.ts`, `saude.ts`, `financas.ts`, `roda.ts`, `casa.ts`), testado à parte.
 - Os gráficos passam por `shared/graficos`, que carrega o Recharts só quando preciso e oferece os mesmos dados em tabela.
+
+## Anexos
+
+`modules/anexos` prepara o arquivo e o guarda no aparelho; `sync/anexos.ts` o envia ao Drive. Uma ficha ganha anexos com `useFichaComAnexos`. Só JPEG, PNG, WebP e GIF são mostrados na tela; os demais tipos, inclusive SVG, só podem ser baixados.
 
 ## Como acrescentar um módulo
 

@@ -68,8 +68,9 @@ export function Formulario(props: Props) {
   const { entidade, id, novo, aoFechar } = props;
   const registro = useLiveQuery(async () => (await banco.registros.get([entidade, id])) ?? null, [banco, entidade, id]);
   if (registro === undefined) return null;
-  if (!registro && !novo) return <Ausente aoFechar={aoFechar} />;
-  return <Campos key={id} {...props} registro={registro} />;
+  const vigente = registro?.excluido ? null : registro;
+  if (!vigente && !novo) return <Ausente aoFechar={aoFechar} />;
+  return <Campos key={id} {...props} registro={vigente} />;
 }
 
 /** Números e dinheiro ficam como texto enquanto são digitados. */
@@ -133,7 +134,7 @@ function Campos({ entidade, id, novo, campos, validar, gravar, aoExcluir, depois
     setGravando(true);
     try {
       if (gravar) await gravar(mudou, aparentes, !registro);
-      else await salvar(banco, entidade, id, paraAlteracao(mudou));
+      else await salvar(banco, entidade, id, { ...paraAlteracao(mudou), ...(registro ? {} : { excluido: false }) });
       aoFechar();
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível salvar.');

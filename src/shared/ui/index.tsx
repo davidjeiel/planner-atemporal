@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 type Estilo = 'principal' | 'secundario' | 'discreto' | 'perigo';
 const ESTILOS: Record<Estilo, string> = {
@@ -93,11 +93,11 @@ export function Campo({ rotulo, oculto = false, sugestoes, className = '', ...re
   );
 }
 
-export function AreaDeTexto({ rotulo, className = '', ...resto }: TextareaHTMLAttributes<HTMLTextAreaElement> & { rotulo: string }) {
+export function AreaDeTexto({ rotulo, destacado = false, className = '', ...resto }: TextareaHTMLAttributes<HTMLTextAreaElement> & { rotulo: string; destacado?: boolean }) {
   const id = useId();
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-sm text-secundario">
+      <label htmlFor={id} className={destacado ? 'mb-2 block font-medium' : 'mb-1 block text-sm text-secundario'}>
         {rotulo}
       </label>
       <textarea id={id} rows={3} className="w-full rounded-lg border border-borda bg-fundo p-3 leading-relaxed" {...resto} />
@@ -129,6 +129,8 @@ export function Selecao<T extends string>({
 export function Abas({ rotulo, abas }: { rotulo: string; abas: readonly (readonly [rota: string, nome: string])[] }) {
   const ref = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
+  // Uma aba continua aberta em seus endereços internos, como o de um mês. A primeira é prefixo de todas, então vale a mais específica.
+  const aberta = abas.map(([rota]) => rota).filter((r) => pathname === r || pathname.startsWith(`${r}/`)).sort((a, b) => b.length - a.length)[0];
   // No celular nem todas cabem; a aberta precisa estar à vista.
   useEffect(() => {
     // Entre chaves: em navegadores novos a rolagem devolve uma Promise, que o React tomaria por função de limpeza.
@@ -139,9 +141,9 @@ export function Abas({ rotulo, abas }: { rotulo: string; abas: readonly (readonl
       <ul className="flex min-w-max gap-1">
         {abas.map(([rota, nome]) => (
           <li key={rota}>
-            <NavLink to={rota} end className="flex min-h-11 items-center border-b-2 border-transparent px-3 text-sm text-secundario hover:text-texto aria-[current=page]:border-destaque-texto aria-[current=page]:text-texto">
+            <Link to={rota} aria-current={rota === aberta ? 'page' : undefined} className="flex min-h-11 items-center border-b-2 border-transparent px-3 text-sm text-secundario hover:text-texto aria-[current=page]:border-destaque-texto aria-[current=page]:text-texto">
               {nome}
-            </NavLink>
+            </Link>
           </li>
         ))}
       </ul>
@@ -207,7 +209,7 @@ export function Interruptor({ rotulo, detalhe, ligado, aoMudar }: { rotulo: stri
 }
 
 /** Usa o <dialog> do navegador, que já cuida do foco e da tecla Esc. */
-export function Dialogo({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
+export function Dialogo({ titulo, larga = false, aoFechar, children }: { titulo: string; larga?: boolean; aoFechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -224,7 +226,7 @@ export function Dialogo({ titulo, aoFechar, children }: { titulo: string; aoFech
         e.preventDefault();
         aoFechar();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(36rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-borda bg-cartao p-6 text-texto backdrop:bg-black/60"
+      className={`m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-borda bg-cartao p-6 text-texto backdrop:bg-black/60 ${larga ? 'w-[min(64rem,calc(100vw-2rem))]' : 'w-[min(36rem,calc(100vw-2rem))]'}`}
     >
       <h2 id={id} className="mb-3 text-lg font-semibold">
         {titulo}

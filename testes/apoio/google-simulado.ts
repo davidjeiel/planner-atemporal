@@ -12,6 +12,7 @@ interface Arquivo {
   appProperties: Record<string, string>;
   createdTime: string;
   trashed: boolean;
+  conteudo?: Uint8Array;
 }
 interface Aba {
   sheetId: number;
@@ -26,6 +27,7 @@ interface Celula {
 
 export interface RespostaSimulada {
   status: number;
+  /** Bytes, para o conteúdo de um arquivo; o resto vai como JSON. */
   corpo: unknown;
   cabecalhos?: Record<string, string>;
 }
@@ -38,23 +40,24 @@ export class GoogleSimulado {
   tokensValidos = new Set(['token-valido']);
   /** Devolve uma falha no lugar da resposta. Depois de "aplicar", o pedido já terá valido. */
   falha: ((metodo: string, url: URL) => { antes?: RespostaSimulada | 'rede'; depois?: 'rede' } | undefined) | null = null;
+  reservados = new Set<string>();
   #serie = 0;
 
   /** Troca o fetch global por esta imitação. */
   fetch = async (entrada: RequestInfo | URL, init: RequestInit = {}): Promise<Response> => {
     const cabecalhos = new Headers(init.headers);
-    const r = this.responder(init.method ?? 'GET', String(entrada), cabecalhos.get('Authorization') ?? '', init.body as string | undefined, cabecalhos.get('If-Match'));
+    const r = this.responder(init.method ?? 'GET', String(entrada), cabecalhos.get('Authorization') ?? '', init.body as string | Uint8Array | undefined, cabecalhos.get('If-Match'));
     if (r === 'rede') throw new TypeError('Failed to fetch');
-    return new Response(r.status === 204 ? null : JSON.stringify(r.corpo), { status: r.status, headers: r.cabecalhos ?? {} });
+    return new Response(r.status === 204 ? null : r.corpo instanceof Uint8Array ? new Uint8Array(r.corpo) : JSON.stringify(r.corpo), { status: r.status, headers: r.cabecalhos ?? {} });
   };
 
-  responder(metodo: string, endereco: string, autorizacao: string, corpo?: string, seVersao: string | null = null): RespostaSimulada | 'rede' {
+  responder(metodo: string, endereco: string, autorizacao: string, corpo?: string | Uint8Array, seVersao: string | null = null): RespostaSimulada | 'rede' {
     const url = new URL(endereco);
     this.pedidos.push(`${metodo} ${url.pathname}`);
     if (!this.tokensValidos.has(autorizacao.replace('Bearer ', ''))) return { status: 401, corpo: {} };
     const falha = this.falha?.(metodo, url);
     if (falha?.antes) return falha.antes;
-    const resposta = this.#tratar(metodo, url, corpo ? JSON.parse(corpo) : {}, seVersao);
+    const resposta = url.pathname === '/upload/drive/v3/files' ? this.#receber(corpo as Uint8Array) : this.#tratar(metodo, url, corpo ? JSON.parse(String(corpo)) : {}, seVersao);
     return falha?.depois ?? resposta;
   }
 
@@ -63,12 +66,32 @@ export class GoogleSimulado {
     return this.planilhas.get(base?.id ?? '')?.find((a) => a.title === titulo)?.linhas ?? [];
   }
 
+  /** Envio com metadados e arquivo juntos. O id precisa ter sido reservado antes. */
+  #receber(corpo: Uint8Array): RespostaSimulada {
+    const texto = new TextDecoder('latin1').decode(corpo);
+    const separador = texto.slice(0, texto.indexOf('\r\n'));
+    const inicioDoArquivo = texto.indexOf('\r\n\r\n', texto.indexOf(separador, separador.length)) + 4;
+    const inicioDosDados = texto.indexOf('\r\n\r\n') + 4;
+    const metadados = JSON.parse(new TextDecoder().decode(corpo.slice(inicioDosDados, texto.indexOf(`\r\n${separador}`, inicioDosDados)))) as Arquivo;
+    if (corpo.length > 5 * 1024 * 1024) return { status: 413, corpo: {} };
+    if (!this.reservados.has(metadados.id)) return { status: 400, corpo: {} };
+    if (this.arquivos.some((a) => a.id === metadados.id)) return { status: 409, corpo: {} };
+    if (!this.arquivos.some((a) => a.id === metadados.parents[0] && !a.trashed)) return { status: 404, corpo: {} };
+    this.arquivos.push({ ...metadados, trashed: false, createdTime: new Date(Date.UTC(2027, 0, 1) + ++this.#serie * 1000).toISOString(), conteudo: corpo.slice(inicioDoArquivo, texto.lastIndexOf(`\r\n${separador}--`)) });
+    return { status: 200, corpo: { id: metadados.id } };
+  }
+
   #tratar(metodo: string, url: URL, corpo: Record<string, unknown>, seVersao: string | null): RespostaSimulada {
     const daAgenda = this.agenda.responder(metodo, url, corpo, seVersao);
     if (daAgenda) return daAgenda;
     const ok = (c: unknown) => ({ status: 200, corpo: c });
     if (url.hostname === 'openidconnect.googleapis.com') return ok({ sub: '100200300', email: 'teste@example.com', name: 'Conta de teste' });
 
+    if (url.pathname === '/drive/v3/files/generateIds') {
+      const id = `reservado-${++this.#serie}`;
+      this.reservados.add(id);
+      return ok({ ids: [id] });
+    }
     const drive = /^\/drive\/v3\/files(?:\/([^/]+))?$/.exec(url.pathname);
     if (drive) {
       if (metodo === 'POST') {
@@ -80,7 +103,9 @@ export class GoogleSimulado {
       }
       if (drive[1]) {
         const achado = this.arquivos.find((a) => a.id === drive[1]);
-        return achado ? ok(achado) : { status: 404, corpo: {} };
+        if (!achado) return { status: 404, corpo: {} };
+        if (metodo === 'PATCH') Object.assign(achado, corpo);
+        return url.searchParams.get('alt') === 'media' ? ok(achado.conteudo) : ok({ ...achado, conteudo: undefined });
       }
       return ok({ files: this.arquivos.filter((a) => !a.trashed && a.appProperties.plannerAtemporal) });
     }

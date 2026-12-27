@@ -18,9 +18,9 @@ export async function simularGoogle(contexto: BrowserContext, google: GoogleSimu
     const pedido = rota.request();
     const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*' };
     if (pedido.method() === 'OPTIONS') return rota.fulfill({ status: 204, headers: cors });
-    const r = google.responder(pedido.method(), pedido.url(), (await pedido.headerValue('authorization')) ?? '', pedido.postData() ?? undefined, await pedido.headerValue('if-match'));
+    const r = google.responder(pedido.method(), pedido.url(), (await pedido.headerValue('authorization')) ?? '', pedido.postDataBuffer() ?? undefined, await pedido.headerValue('if-match'));
     if (r === 'rede') return rota.abort();
-    return rota.fulfill({ status: r.status, headers: { ...cors, ...r.cabecalhos }, contentType: 'application/json', ...(r.status === 204 ? {} : { body: JSON.stringify(r.corpo) }) });
+    return rota.fulfill({ status: r.status, headers: { ...cors, ...r.cabecalhos }, ...(r.status === 204 ? {} : r.corpo instanceof Uint8Array ? { body: Buffer.from(r.corpo) } : { contentType: 'application/json', body: JSON.stringify(r.corpo) }) });
   });
 }
 

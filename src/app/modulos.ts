@@ -17,9 +17,7 @@ export interface Modulo {
 }
 
 /** Fase entregue por esta versão. Módulos de fases seguintes aparecem como "em breve". */
-export const FASE_ATUAL = 3;
-/** Entregues antes da fase prevista. */
-const ANTECIPADOS = new Set(['notas']);
+export const FASE_ATUAL = 4;
 
 export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
   {
@@ -57,7 +55,7 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
   {
     nome: 'Refletir',
     modulos: [
-      { id: 'reflexoes', rota: '/reflexoes', nome: 'Reflexões', descricao: 'Revisões da semana, do mês e do ano.', icone: MessageCircle, fase: 4 },
+      { id: 'reflexoes', rota: '/reflexoes', nome: 'Reflexões', descricao: 'Revisões da semana, do mês, do semestre e do ano.', icone: MessageCircle, fase: 4 },
       { id: 'roda', rota: '/roda', nome: 'Roda da vida', descricao: 'Equilíbrio entre as áreas da sua vida.', icone: Compass, fase: 4 },
       { id: 'autoconhecimento', rota: '/autoconhecimento', nome: 'Autoconhecimento', descricao: 'Perguntas, valores e aprendizados.', icone: Lightbulb, fase: 4 },
     ],
@@ -77,6 +75,6 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
 ];
 
 export const MODULOS = GRUPOS.flatMap((g) => g.modulos);
-export const disponivel = (m: Modulo) => m.fase <= FASE_ATUAL || ANTECIPADOS.has(m.id);
+export const disponivel = (m: Modulo) => m.fase <= FASE_ATUAL;
 /** Ordem de preferência da barra inferior; entram os primeiros disponíveis e ligados. */
 export const BARRA_INFERIOR = ['painel', 'mes', 'habitos', 'dia', 'projetos', 'notas'];

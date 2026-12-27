@@ -18,7 +18,7 @@ Ao abrir ou recarregar o aplicativo, toque em **Conectar ao Google** para sincro
 
 ## Criar
 
-O botão **Criar** (**+** no celular) abre tarefa, evento, nota, despesa, conta, consulta, hábito ou meta de qualquer tela. Em um evento, o tipo "Aniversário" já repete todo ano, e "Data importante" aparece em destaque na página do ano.
+O botão **Criar** (**+** no celular) abre tarefa, evento, nota, despesa, conta, consulta, hábito, meta, memória ou livro de qualquer tela. Em um evento, o tipo "Aniversário" já repete todo ano, e "Data importante" aparece em destaque na página do ano.
 
 ## Calendários
 
@@ -31,7 +31,7 @@ Para **reagendar**, arraste. No celular, segure o item um instante antes. Se pre
 
 O início da semana, o fuso e as horas da agenda ficam em **Configurações > Calendário**.
 
-Consultas, treinos, contas, faturas e prazos de projetos e metas aparecem sozinhos nos calendários. Para tirá-los, desligue o módulo em Configurações.
+Consultas, treinos, contas, faturas, viagens, rotinas da casa e prazos de projetos e metas aparecem sozinhos nos calendários. Para tirá-los, desligue o módulo em Configurações.
 
 Na página do mês, a **checklist** pode trazer os itens do mês anterior.
 
@@ -64,6 +64,36 @@ Planeje a semana, copie para a próxima e marque o que fez; a carga de cada exer
 - **Orçamento:** crie categorias e diga quanto pretende gastar em cada uma por mês.
 - **Reservas e investimentos:** são atualizados por você. O planner não acessa bancos.
 
+## Reflexões
+
+Revisões da semana, do mês, do semestre e do ano. Acima das perguntas aparece o que você registrou no período. Em **Perguntas**, edite, esconda ou crie as suas; as respostas já dadas não mudam. O **Histórico** reúne tudo.
+
+## Roda da vida
+
+Dê uma nota de 0 a 10 a cada área por semestre. O gráfico compara com o semestre anterior, e a **Evolução** mostra todos. Em **Áreas**, renomeie, esconda ou crie áreas; tarefas, metas, projetos e hábitos acompanham o novo nome.
+
+## Autoconhecimento
+
+Uma pergunta por dia, a mesma em todos os seus aparelhos. Só volta a se repetir depois de passar por todas. Há também o banco de perguntas, as respostas, seus valores, pontos fortes, propósito e aprendizados, e a escrita livre.
+
+## Memórias e vision board
+
+Uma memória tem data, lugar, pessoas e fotos. A linha do tempo pode juntar metas concluídas e gratidões. O **vision board** fica nas páginas do mês e do ano e aceita imagens e frases.
+
+As fotos sobem para a pasta Anexos do seu Drive, privadas, na sincronização seguinte. Excluir uma foto aqui manda o arquivo para a lixeira do Drive. Tarefas também aceitam arquivos.
+
+## Livros, filmes e séries
+
+Registre situação, progresso, avaliação, resenha e trechos. Ao marcar como concluído, os **Números** do mês e do ano se atualizam.
+
+## Casa e rotinas
+
+- **Compras:** separe vários itens com vírgula. O planner lembra o setor usado da última vez.
+- **Refeições:** planeje a semana, copie para a próxima e leve os ingredientes para a lista de compras. Repetir não duplica.
+- **Limpeza e rotinas:** a próxima vez é contada a partir do dia em que você fez, não do dia previsto.
+- **Viagens:** datas, roteiro e bagagem, que pode vir de uma checklist.
+- **Checklists:** listas para reutilizar, com **Desmarcar tudo**.
+
 ## Google Calendar
 
 Em **Configurações > Google Calendar**, toque em **Ligar ao Google Calendar**. O planner cria uma agenda própria e sincroniza os eventos nos dois sentidos. Tarefas com data, consultas e contas só são enviadas se você ligar cada opção. Consultas vão como "Compromisso" e contas como "Vencimento", sem nome nem valor, a menos que você libere o nome em cada uma. Para um assunto reservado, marque **Título genérico no Google** no próprio evento.
@@ -84,4 +114,4 @@ Se a mesma nota for editada em dois aparelhos antes de sincronizar, o app une o 
 
 ## Cópia de segurança e saída
 
-Em **Configurações > Seus dados**, você exporta tudo em JSON ou sai da conta. Ao sair, pode apagar os dados do aparelho; os do Google Drive permanecem.
+Em **Configurações > Seus dados**, você exporta tudo em JSON ou sai da conta. As fotos e os arquivos não vão na exportação, só os vínculos. Ao sair, pode apagar os dados do aparelho; os do Google Drive permanecem.
