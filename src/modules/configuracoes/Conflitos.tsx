@@ -49,7 +49,7 @@ function Resolver({ registro }: { registro: Registro }) {
       }}
     >
       <p className="mb-2 font-medium">
-        {definicao(registro.entidade).aba}: {registro.entidade === 'periodos' ? nomeDoPeriodo(registro.id) : registro.entidade === 'registros_diarios' ? dataCurta(registro.id) : typeof titulo === 'string' && titulo ? titulo : 'Sem título'}
+        {definicao(registro.entidade).aba}: {registro.entidade === 'periodos' ? nomeDoPeriodo(registro.id) : registro.entidade === 'registros_diarios' || registro.entidade === 'medidas' ? dataCurta(registro.id) : typeof titulo === 'string' && titulo ? titulo : 'Sem título'}
       </p>
       {conflito.divergencias.map((d) => (
         <fieldset key={d.campo} className="mb-3">

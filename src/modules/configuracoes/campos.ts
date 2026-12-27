@@ -1,6 +1,7 @@
 import type { Valor } from '@/data/esquema';
 import { lerTrechos } from '@/modules/biblioteca/biblioteca';
 import { SITUACOES, type SituacaoDaTarefa } from '@/modules/tarefas/tarefas';
+import { NOMES_DAS_MEDIDAS } from '@/modules/saude/medidas';
 import { dataCurta, diaValido } from '@/shared/datas';
 import { lerLista } from '@/shared/listas';
 
@@ -19,6 +20,7 @@ export const NOMES_DOS_CAMPOS: Record<string, string> = {
   autor: 'Autoria ou direção', inicio: 'Início', resenha: 'Resenha', trechos: 'Trechos favoritos', progresso: 'Progresso', total: 'Total', ingredientes: 'Ingredientes',
   dose: 'Dose', horarios: 'Horários', habito_id: 'Hábito', rotina_id: 'Rotina', quantidade: 'Quantidade', setor: 'Setor', semestre: 'Semestre', original: 'Data original', uso: 'Uso',
   responsavel: 'Quem faz', intervalo: 'Intervalo', passos: 'Passos', destino: 'Destino', roteiro: 'Roteiro', bagagem: 'Bagagem', itens: 'Itens', pergunta: 'Pergunta',
+  ...NOMES_DAS_MEDIDAS,
 };
 
 /** Um valor guardado, em texto para ler. */

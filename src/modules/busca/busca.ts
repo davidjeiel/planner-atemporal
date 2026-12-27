@@ -1,13 +1,14 @@
 import type { Registro } from '@/data/banco';
 import type { NomeEntidade, Valor } from '@/data/esquema';
 import { nomeDoPeriodo, nomeDoSemestre } from '@/modules/reflexoes/periodos';
+import { tituloDasMedidas } from '@/modules/saude/medidas';
 import { dataCurta } from '@/shared/datas';
 import { simplificar } from '@/shared/texto';
 
 /** Entidades que o usuário escreve. Preferências e vínculos ficam de fora. */
 export const TIPOS_BUSCAVEIS = {
   tarefas: 'Tarefas', eventos: 'Eventos', notas: 'Notas', projetos: 'Projetos', metas: 'Metas', etapas: 'Etapas de metas', habitos: 'Hábitos', treinos: 'Treinos', exercicios: 'Exercícios', consultas: 'Consultas',
-  registros_saude: 'Saúde', transacoes: 'Lançamentos', contas: 'Contas', cartoes: 'Cartões', reservas: 'Reservas', investimentos: 'Investimentos', registros_diarios: 'Dias', periodos: 'Anos, meses e semanas',
+  registros_saude: 'Saúde', medidas: 'Medidas corporais', transacoes: 'Lançamentos', contas: 'Contas', cartoes: 'Cartões', reservas: 'Reservas', investimentos: 'Investimentos', registros_diarios: 'Dias', periodos: 'Anos, meses e semanas',
   reflexoes: 'Reflexões', roda: 'Roda da vida', autoconhecimento: 'Autoconhecimento', memorias: 'Memórias', visao: 'Vision board', biblioteca: 'Livros, filmes e séries', compras: 'Compras',
   refeicoes: 'Refeições', rotinas: 'Rotinas', viagens: 'Viagens', checklists: 'Checklists',
 } as const;
@@ -46,6 +47,7 @@ function textos(valor: Valor | undefined): string[] {
 
 function tituloDe(r: Registro): string {
   if (r.entidade === 'registros_diarios') return dataCurta(r.id);
+  if (r.entidade === 'medidas') return tituloDasMedidas(r.id);
   if (r.entidade === 'periodos') return nomeDoPeriodo(r.id);
   if (r.entidade === 'reflexoes') return nomeDoPeriodo(String(r.campos.periodo));
   if (r.entidade === 'roda') return `${String(r.campos.area ?? 'Área')}, ${nomeDoSemestre(String(r.campos.semestre))}`;

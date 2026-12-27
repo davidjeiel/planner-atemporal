@@ -54,7 +54,18 @@ Uma meta é anual, mensal ou de longo prazo. O progresso vem das etapas e tarefa
 
 ## Treinos e saúde
 
-Planeje a semana, copie para a próxima e marque o que fez; a carga de cada exercício forma um gráfico. **Registros** serve para medidas e anotações. **Medicamentos e autocuidado** começa desligado. O planner só organiza: não avalia, não recomenda e não envia lembretes com o app fechado.
+Planeje a semana, copie para a próxima e marque o que fez; a carga de cada exercício forma um gráfico. **Registros** serve para pressão, exames e outras anotações. **Medicamentos e autocuidado** começa desligado. O planner só organiza: não avalia, não recomenda e não envia lembretes com o app fechado.
+
+### Medidas corporais
+
+Escolha a **silhueta** feminina ou masculina acima do desenho; ela vale em todos os seus aparelhos. Só o desenho muda: as medidas são as mesmas.
+
+Toque em **Registrar medidas**, ou em uma parte do desenho, e preencha só o que mediu: peso, percentual de gordura e até 14 medidas em centímetros. Cada dia tem um registro; medir de novo no mesmo dia completa o que já estava. Para registrar um dia passado, mude a data.
+
+- Ao lado de cada parte aparecem o valor mais recente e quanto mudou. Escolha se a comparação é com a medida anterior, a primeira ou a de um mês, três meses ou um ano antes.
+- Toque em uma parte já medida para ver o gráfico dela.
+- Com peso e percentual de gordura, o planner calcula a **massa magra** e a **massa gorda**, para mostrar de onde veio a mudança de peso.
+- No **Histórico**, abra um dia para corrigir, mudar a data ou excluir.
 
 ## Finanças
 
