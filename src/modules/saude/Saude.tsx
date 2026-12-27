@@ -17,11 +17,11 @@ import {
   type Consulta, type RegistroDeSaude, type Treino,
 } from './saude';
 
-const ABAS = [['/saude', 'Treinos'], ['/saude/consultas', 'Consultas e exames'], ['/saude/registros', 'Registros'], ['/saude/cuidados', 'Medicamentos e autocuidado']] as const;
+const ABAS = [['/saude', 'Treinos'], ['/saude/medidas', 'Medidas corporais'], ['/saude/consultas', 'Consultas e exames'], ['/saude/registros', 'Registros'], ['/saude/cuidados', 'Medicamentos e autocuidado']] as const;
 
-function Moldura({ acoes, children }: { acoes?: ReactNode; children: ReactNode }) {
+export function Moldura({ acoes, children }: { acoes?: ReactNode; children: ReactNode }) {
   return (
-    <Pagina larga titulo="Treinos e saúde" descricao="Treinos, consultas e registros pessoais. O planner só organiza: não avalia nem recomenda nada." acoes={acoes}>
+    <Pagina larga titulo="Treinos e saúde" descricao="Treinos, medidas, consultas e registros pessoais. O planner só organiza: não avalia nem recomenda nada." acoes={acoes}>
       <Abas rotulo="Partes de saúde" abas={ABAS} />
       {children}
     </Pagina>
@@ -215,7 +215,7 @@ export function Consultas() {
   );
 }
 
-/* ---------- Medidas ---------- */
+/* ---------- Registros ---------- */
 
 const comoNumero = (v: string) => {
   const n = Number(v.trim().replace(',', '.'));
@@ -236,7 +236,7 @@ export function Registros() {
   return (
     <Moldura acoes={registros.length > 0 ? novo : null}>
       {registros.length === 0 ? (
-        <Vazio acao={novo}>Um espaço opcional para medidas e anotações de saúde, só para você acompanhar.</Vazio>
+        <Vazio acao={novo}>Um espaço opcional para pressão, exames e outras anotações de saúde. Peso e medidas do corpo têm uma aba própria.</Vazio>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2">
           {[...grupos].sort(([a], [b]) => a.localeCompare(b, 'pt-BR')).map(([nome, lista]) => (

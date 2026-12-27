@@ -61,12 +61,13 @@ Depois delas vêm os campos da entidade. Todo valor é gravado como texto, para 
 | Registros de rotinas | `rotina_id` | Vale a mais recente |
 | Viagens | `titulo`, `destino`, `data_fim`, `roteiro`, `bagagem`, `notas` | O usuário escolhe |
 | Checklists | `titulo`, `itens` | O usuário escolhe |
+| Medidas corporais | `peso` (kg), `gordura` (%), `pescoco`, `ombros`, `peito`, `braco_esq`, `braco_dir`, `antebraco_esq`, `antebraco_dir`, `cintura`, `abdomen`, `quadril`, `coxa_esq`, `coxa_dir`, `panturrilha_esq`, `panturrilha_dir` (cm), `notas`; o `id` é a data | O usuário escolhe |
 
 Valores em dinheiro são inteiros, em **centavos**.
 
 ## O que é calculado, e não gravado
 
-Progresso de metas e projetos, sequências e percentuais de hábitos, saldo de reservas, faturas e resumos financeiros são calculados a cada mudança, a partir dos registros de origem. De uma fatura, só o pagamento é gravado. Também são calculados a média e a evolução da roda da vida, os números da biblioteca e a próxima vez de cada rotina.
+Progresso de metas e projetos, sequências e percentuais de hábitos, saldo de reservas, faturas e resumos financeiros são calculados a cada mudança, a partir dos registros de origem. De uma fatura, só o pagamento é gravado. Também são calculados a média e a evolução da roda da vida, os números da biblioteca e a próxima vez de cada rotina, e a massa magra e a massa gorda.
 
 ## Perguntas e áreas originais
 

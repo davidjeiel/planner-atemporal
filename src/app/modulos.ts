@@ -42,7 +42,7 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
   {
     nome: 'Cuidar',
     modulos: [
-      { id: 'saude', rota: '/saude', nome: 'Treinos e saúde', descricao: 'Treinos, consultas e registros pessoais.', icone: HeartPulse },
+      { id: 'saude', rota: '/saude', nome: 'Treinos e saúde', descricao: 'Treinos, medidas, consultas e registros pessoais.', icone: HeartPulse },
       { id: 'financas', rota: '/financas', nome: 'Finanças', descricao: 'Entradas, gastos, contas e orçamento.', icone: Wallet },
       { id: 'casa', rota: '/casa', nome: 'Casa e rotinas', descricao: 'Compras, refeições, limpeza e viagens.', icone: House },
     ],

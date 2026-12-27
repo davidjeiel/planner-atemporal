@@ -84,7 +84,7 @@ test('uma memória com foto sobe ao Drive e abre em outro aparelho', async ({ pa
   await page.getByLabel('O que aconteceu').fill('Dia de praia');
   await expect(page.getByLabel('Data', { exact: true })).toHaveValue('2027-03-09');
   await page.locator('input[type=file]').first().setInputFiles(FOTO.path);
-  await expect(page.getByRole('button', { name: /^Tirar/ })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('button', { name: /^Tirar/ })).toBeVisible();
   await salvar(page);
   await page.goto('./#/memorias');
   await expect(page.getByRole('main').locator('img')).toBeVisible();

@@ -5,7 +5,7 @@
  * Regra de evolução: colunas e entidades só podem ser ACRESCENTADAS, sempre ao
  * fim da lista. Ao mudar qualquer coisa aqui, aumente VERSAO_ESQUEMA.
  */
-export const VERSAO_ESQUEMA = 5;
+export const VERSAO_ESQUEMA = 6;
 
 export type Valor = string | number | boolean | null | Valor[] | { [chave: string]: Valor };
 export type TipoCampo = 'texto' | 'inteiro' | 'booleano' | 'json';
@@ -195,6 +195,15 @@ export const ENTIDADES = definir({
     conflito: 'manual',
   },
   checklists: { aba: 'Checklists', campos: { titulo: 'texto', itens: 'json' }, conflito: 'manual' },
+  // O id é a data: medir de novo no mesmo dia completa o registro. Peso em kg, gordura em %, o resto em cm; json, por causa dos decimais.
+  medidas: {
+    aba: 'Medidas corporais',
+    campos: {
+      peso: 'json', gordura: 'json', pescoco: 'json', ombros: 'json', peito: 'json', braco_esq: 'json', braco_dir: 'json', antebraco_esq: 'json', antebraco_dir: 'json',
+      cintura: 'json', abdomen: 'json', quadril: 'json', coxa_esq: 'json', coxa_dir: 'json', panturrilha_esq: 'json', panturrilha_dir: 'json', notas: 'texto',
+    },
+    conflito: 'manual',
+  },
 });
 
 export type NomeEntidade = keyof typeof ENTIDADES;

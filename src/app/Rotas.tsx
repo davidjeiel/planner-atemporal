@@ -23,6 +23,7 @@ import { ListaDeNotas } from '@/modules/notas/ListaDeNotas';
 import { EditorDeNota } from '@/modules/notas/EditorDeNota';
 import { Painel } from '@/modules/painel/Painel';
 import { Projetos } from '@/modules/projetos/Projetos';
+import { MedidasCorporais } from '@/modules/saude/MedidasCorporais';
 import { Consultas, Cuidados, Registros, Treinos } from '@/modules/saude/Saude';
 import { ListaDeTarefas } from '@/modules/tarefas/ListaDeTarefas';
 import { Quadro } from '@/modules/tarefas/Quadro';
@@ -52,6 +53,7 @@ export function Rotas() {
           <Route path="habitos/habito/:id/:ano?" element={<PaginaDoHabito />} />
           <Route path="saude" element={<Treinos />} />
           <Route path="saude/treinos/:data?" element={<Treinos />} />
+          <Route path="saude/medidas" element={<MedidasCorporais />} />
           <Route path="saude/consultas" element={<Consultas />} />
           <Route path="saude/registros" element={<Registros />} />
           <Route path="saude/cuidados" element={<Cuidados />} />

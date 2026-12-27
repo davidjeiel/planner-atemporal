@@ -19,6 +19,8 @@ const FORMATOS = {
   agenda_inicio: z.number().int().min(0).max(23).catch(7),
   agenda_fim: z.number().int().min(1).max(24).catch(22),
   saude_cuidados: z.boolean().catch(false),
+  /** Desenho das medidas corporais. */
+  silhueta: z.enum(['feminina', 'masculina']).nullable().catch(null),
   painel_ordem: z.array(z.string()).catch([]),
   painel_ocultos: z.array(z.string()).catch([]),
   google_agenda: z.boolean().catch(false),

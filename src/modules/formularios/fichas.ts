@@ -4,6 +4,7 @@ import { FichaDeHabito } from '@/modules/habitos/FichaDeHabito';
 import { FichaDeMeta } from '@/modules/metas/FichaDeMeta';
 import { FichaDeProjeto } from '@/modules/projetos/FichaDeProjeto';
 import { FichaDeConsulta, FichaDeExercicio, FichaDeSaude, FichaDeTreino } from '@/modules/saude/fichas';
+import { FichaDeMedidas } from '@/modules/saude/FichaDeMedidas';
 import { FichaPessoal } from '@/modules/autoconhecimento/FichaPessoal';
 import { FichaDeObra } from '@/modules/biblioteca/FichaDeObra';
 import { FichaDeChecklist, FichaDeCompra, FichaDeRefeicao, FichaDeRotina, FichaDeViagem } from '@/modules/casa/fichas';
@@ -22,6 +23,7 @@ export const FICHAS: Record<NomeDaFicha, { novo: string; editar: string; Ficha: 
   exercicios: { novo: 'Novo exercício', editar: 'Exercício', Ficha: FichaDeExercicio },
   consultas: { novo: 'Nova consulta', editar: 'Consulta', Ficha: FichaDeConsulta },
   registros_saude: { novo: 'Novo registro', editar: 'Registro de saúde', Ficha: FichaDeSaude },
+  medidas: { novo: 'Registrar medidas', editar: 'Medidas corporais', Ficha: FichaDeMedidas },
   transacoes: { novo: 'Novo lançamento', editar: 'Lançamento', Ficha: FichaDeTransacao },
   categorias: { novo: 'Nova categoria', editar: 'Categoria', Ficha: FichaDeCategoria },
   contas: { novo: 'Nova conta', editar: 'Conta', Ficha: FichaDeConta },
