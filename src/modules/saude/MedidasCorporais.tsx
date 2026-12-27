@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
+import { usePlanner } from '@/app/contexto';
 import { useRegistros } from '@/data/useRegistros';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
+import { gravarPreferencia } from '@/modules/configuracoes/preferencias';
 import { dataCurta, formatar } from '@/shared/datas';
 import { Grafico } from '@/shared/graficos';
-import { Botao, Cartao, Indicador, Selecao } from '@/shared/ui';
+import { Alternador, Botao, Cartao, Indicador, Selecao } from '@/shared/ui';
 import { Corpo } from './Corpo';
 import {
   CHAVES_DAS_MEDIDAS, CHAVES_DAS_PARTES, COMPARACOES, comUnidade, escreverDiferenca, escreverMedida, mudancaDe, NOMES_DAS_MEDIDAS, paraMedidas, PARTES, pontosDe, unidadeDe,
   type ChaveDaMedida, type Comparacao, type Medidas, type Mudanca, type Parte,
 } from './medidas';
 import { Moldura } from './Saude';
+import { SILHUETAS, type Silhueta } from './silhuetas';
 
 const GERAIS = ['peso', 'gordura', 'massa_magra', 'massa_gorda'] as const;
 
@@ -23,6 +26,7 @@ function escreverMudanca(c: ChaveDaMedida, m: Mudanca): string | null {
 }
 
 export function MedidasCorporais() {
+  const { banco, preferencias } = usePlanner();
   const { abrirFicha } = useEditor();
   const hoje = useHoje();
   const lista = useRegistros('medidas', paraMedidas);
@@ -61,6 +65,10 @@ export function MedidasCorporais() {
           <p className="mb-3 text-sm text-secundario">
             {medidasFeitas.length === 0 ? 'Toque em uma parte do corpo para registrar a primeira medida.' : 'Toque em uma parte para ver a evolução dela ou, se ainda não foi medida, para registrar.'}
           </p>
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-secundario">
+            Silhueta
+            <Alternador<Silhueta | ''> rotulo="Silhueta" valor={preferencias.silhueta ?? ''} aoMudar={(s) => void gravarPreferencia(banco, 'silhueta', s || null)} opcoes={Object.entries(SILHUETAS) as [Silhueta, string][]} />
+          </div>
           <Corpo
             medidas={new Set(CHAVES_DAS_PARTES.filter((p) => pontos.get(p)?.length))}
             escolhida={CHAVES_DAS_PARTES.find((p) => p === atual) ?? null}

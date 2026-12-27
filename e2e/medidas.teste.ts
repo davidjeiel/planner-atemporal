@@ -30,6 +30,21 @@ test('as medidas entram pelo desenho do corpo e mostram a evolução', async ({ 
   await entrar(page);
   await page.goto('./#/saude');
   await page.getByRole('link', { name: 'Medidas corporais' }).click();
+  // A silhueta escolhida é mantida ao recarregar.
+  const silhueta = (nome: string) => page.getByRole('group', { name: 'Silhueta' }).getByRole('button', { name: nome });
+  for (const nome of ['Feminina', 'Masculina']) await expect(silhueta(nome)).toHaveAttribute('aria-pressed', 'false');
+  const contorno = () => page.getByRole('main').locator('svg[width="150"] path').first().getAttribute('d');
+  const neutra = await contorno();
+  await silhueta('Feminina').click();
+  await expect.poll(contorno).not.toBe(neutra);
+  const feminina = await contorno();
+  await silhueta('Masculina').click();
+  await expect(silhueta('Masculina')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(contorno).not.toBe(feminina);
+  expect(await contorno()).not.toBe(neutra);
+  await page.reload();
+  await expect(silhueta('Masculina')).toHaveAttribute('aria-pressed', 'true');
+
   // Sem medidas, tocar em uma parte já abre o registro nela.
   await page.getByRole('button', { name: 'Cintura Medir' }).click();
   await expect(janela(page).getByLabel('Cintura')).toBeFocused();
@@ -98,6 +113,7 @@ for (const tema of ['escuro', 'claro']) {
     await page.goto('./#/saude/medidas');
     await expect(page.getByRole('button', { name: 'Cintura Medir' })).toBeVisible();
     await conferir('medidas-vazia');
+    await page.getByRole('group', { name: 'Silhueta' }).getByRole('button', { name: tema === 'claro' ? 'Feminina' : 'Masculina' }).click();
     const inteiras = { 'Peso (kg)': '84,2', 'Gordura (%)': '26', Pescoço: '39', Ombros: '118', Peito: '104', 'Braço esq.': '33', 'Braço dir.': '33,5', Cintura: '92', Abdômen: '97', Quadril: '103', 'Coxa esq.': '58', 'Coxa dir.': '58,5' };
     await registrar(page, '2027-01-05', inteiras);
     await registrar(page, '2027-02-05', { 'Peso (kg)': '82', 'Gordura (%)': '23,5', Cintura: '89', 'Braço dir.': '34' });

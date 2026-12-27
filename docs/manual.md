@@ -58,6 +58,8 @@ Planeje a semana, copie para a próxima e marque o que fez; a carga de cada exer
 
 ### Medidas corporais
 
+Escolha a **silhueta** feminina ou masculina acima do desenho; ela vale em todos os seus aparelhos. Só o desenho muda: as medidas são as mesmas.
+
 Toque em **Registrar medidas**, ou em uma parte do desenho, e preencha só o que mediu: peso, percentual de gordura e até 14 medidas em centímetros. Cada dia tem um registro; medir de novo no mesmo dia completa o que já estava. Para registrar um dia passado, mude a data.
 
 - Ao lado de cada parte aparecem o valor mais recente e quanto mudou. Escolha se a comparação é com a medida anterior, a primeira ou a de um mês, três meses ou um ano antes.
