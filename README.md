@@ -163,6 +163,19 @@ Mais no manual: [Treinos e saúde](docs/manual.md#treinos-e-saúde).
 </details>
 
 <details>
+<summary><b>Medidas corporais</b>: peso e medidas em um desenho do corpo</summary>
+
+![A silhueta é escolhida, novas medidas são registradas no desenho do corpo e aparece a evolução da cintura](docs/gifs/medidas.gif)
+
+1. Em **Treinos e saúde > Medidas corporais**, escolha a silhueta feminina ou masculina.
+2. Em **Registrar medidas**, preencha só o que mediu.
+3. Toque em uma parte do corpo para ver a evolução dela.
+
+Mais no manual: [Treinos e saúde](docs/manual.md#treinos-e-saúde).
+
+</details>
+
+<details>
 <summary><b>Finanças</b>: entradas, gastos, contas e orçamento</summary>
 
 ![Uma despesa é lançada, uma conta é marcada como paga e o resumo do mês se atualiza](docs/gifs/financas.gif)
