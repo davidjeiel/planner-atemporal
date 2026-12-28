@@ -8,6 +8,8 @@ Telas → regras de dados → IndexedDB ⇄ motor de sincronização ⇄ Drive, 
                               token do Google, só em memória
 ```
 
+O [diagrama no README](../README.md#arquitetura) mostra essas partes em detalhe.
+
 ## Pastas
 
 ```
