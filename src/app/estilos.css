@@ -48,6 +48,12 @@
 @layer base {
   body {
     @apply bg-fundo text-texto antialiased;
+    /* Uma palavra ou um endereço que não cabe na linha é quebrado. */
+    overflow-wrap: break-word;
+  }
+  /* Por padrão, um item de grade nunca fica menor que seu texto sem quebra: um título comprido alargaria a página em vez de ser cortado. */
+  .grid > * {
+    min-width: 0;
   }
   button:not(:disabled) {
     cursor: pointer;
