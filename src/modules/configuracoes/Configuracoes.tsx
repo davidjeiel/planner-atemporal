@@ -142,7 +142,7 @@ function Modulos() {
   return (
     <Cartao titulo="Módulos e menu">
       <p className="mb-2 text-sm text-secundario">Desligar um módulo só o esconde do menu; seus dados são mantidos. As setas mudam a ordem dentro de cada grupo.</p>
-      <div className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-3 lg:grid-cols-2">
         {GRUPOS.slice(1, -1).map((g) => {
           const modulos = emOrdem(g.modulos, menu_ordem);
           return (

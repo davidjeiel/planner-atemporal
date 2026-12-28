@@ -25,11 +25,13 @@ export function GradeDeHoras({ dias, itens, hoje, comHoras = true }: { dias: rea
   const ate = Math.max(agenda_fim, agenda_inicio + 1, ...todos.map((b) => Math.ceil(b.ate / 60)));
   const horas = Array.from({ length: ate - de }, (_, i) => de + i);
   const varios = dias.length > 1;
+  // Largura mínima em número, não pelo conteúdo: senão um título comprido alargaria os sete dias.
+  const larguraMinima = varios ? `${(comHoras ? 3 : 0) + dias.length * 7}rem` : undefined;
   const colunas = { gridTemplateColumns: `${comHoras ? '3rem' : ''} repeat(${dias.length}, minmax(${varios ? '7rem' : '0'}, 1fr))` };
 
   return (
     <div className="overflow-x-auto rounded-xl border border-borda bg-cartao" role="region" aria-label="Agenda">
-      <div className={varios ? 'min-w-max' : ''}>
+      <div style={{ minWidth: larguraMinima }}>
         <div className="grid" style={colunas}>
           {comHoras && <div />}
           {dias.map((d) => (
