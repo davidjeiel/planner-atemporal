@@ -17,11 +17,14 @@ const FORA: ReadonlySet<NomeEntidade> = new Set(['configuracoes', 'vinculos', 'a
 export const EM_CSV = NOMES_ENTIDADES.filter((e) => !FORA.has(e));
 
 /** Excel e Sheets executariam como fórmula um texto começado por estes sinais. */
-const seguro = (t: string) => (/^[=+\-@\t\r]/.test(t) ? `'${t}` : t);
+export const seguro = (t: string) => (/^[=+\-@\t\r]/.test(t) ? `'${t}` : t);
 const celula = (t: string) => (/[;"\n\r]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t);
-const decimal = (centavos: number) => (centavos / 100).toFixed(2).replace('.', ',');
+export const decimal = (centavos: number) => (centavos / 100).toFixed(2).replace('.', ',');
 
-/** Separado por ponto e vírgula e com vírgula decimal, como as planilhas em português esperam. */
+/** Separado por ponto e vírgula, como as planilhas em português esperam. A marca no início faz o Excel reconhecer os acentos. */
+export const montarCsv = (linhas: readonly (readonly string[])[]) => `\uFEFF${linhas.map((l) => l.map(celula).join(';')).join('\r\n')}\r\n`;
+
+/** Todos os campos de um tipo de registro, com vírgula decimal. */
 export function paraCsv(entidade: NomeEntidade, registros: readonly Registro[], de = '', ate = ''): string {
   const nomes = new Map(registros.map((r) => [`${r.entidade}|${r.id}`, typeof r.campos.titulo === 'string' ? r.campos.titulo : '']));
   const campos = Object.keys(definicao(entidade).campos).filter((c) => !INTERNOS.has(c));
@@ -37,6 +40,5 @@ export function paraCsv(entidade: NomeEntidade, registros: readonly Registro[], 
     .sort((a, b) => (a.data_ref ?? '').localeCompare(b.data_ref ?? '') || a.criado_em.localeCompare(b.criado_em))
     .map((r) => [r.data_ref && diaValido(r.data_ref) ? dataCurta(r.data_ref) : '', escrever('status', r.status).replaceAll('_', ' '), ...campos.map((c) => escrever(c, r.campos[c]))]);
   const cabecalho = ['Data', 'Situação', ...campos.map((c) => NOMES_DOS_CAMPOS[c] ?? c)];
-  // A marca no início faz o Excel reconhecer os acentos.
-  return `\uFEFF${[cabecalho, ...linhas].map((l) => l.map(celula).join(';')).join('\r\n')}\r\n`;
+  return montarCsv([cabecalho, ...linhas]);
 }

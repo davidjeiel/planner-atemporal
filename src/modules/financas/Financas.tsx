@@ -1,13 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import { Check, Plus, TriangleAlert } from 'lucide-react';
+import { Check, Download, Plus, TriangleAlert } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 import { usePlanner } from '@/app/contexto';
+import { baixar } from '@/data/exportacao';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { Navegador, SaltarPara } from '@/modules/calendarios/Navegador';
 import { dataCurta, diaCurto, diaValido, fimDoMes, formatar, maiuscula, type Dia } from '@/shared/datas';
 import { Grafico } from '@/shared/graficos';
 import { Abas, Alternador, BarraDeProgresso, Botao, Campo, Cartao, Dialogo, Indicador, Pagina, Selecao, Vazio } from '@/shared/ui';
+import { lancamentosEmCsv } from './exportacao';
 import {
   copiarOrcamentos, copiarRecorrentes, desfazerPagamento, diaNoMes, dinheiroCurto, escreverDinheiro, filtrarLancamentos, formatarDinheiro, gastoPorCategoria, lerDinheiro, marcarFatura, mesDe,
   orcar, pagarConta, resumir, saldoDaReserva, somarAoMes, type Conta, type Fatura, type FiltroDeLancamentos, type Mes, type Transacao,
@@ -216,6 +218,11 @@ export function Lancamentos() {
   const total = (tipo: Transacao['tipo']) => visiveis.filter((t) => t.tipo === tipo).reduce((s, t) => s + t.valor, 0);
   const totais = ([['receita', 'receitas'], ['despesa', 'despesas'], ['reserva', 'guardado'], ['resgate', 'resgatado']] as const).map(([tipo, nome]) => [nome, total(tipo)] as const).filter(([, v]) => v !== 0);
   const titulo = { mes: undefined, ano: `Ano de ${ano}`, tudo: 'Todas as datas', datas: nomeDoIntervalo(de, ate) }[periodo];
+  // Tudo o que corresponde aos filtros, mesmo o que ainda está atrás de "Mostrar mais".
+  const exportar = () => {
+    const alcance = { mes, ano, tudo: 'todas-as-datas', datas: [de && `de-${de}`, ate && `ate-${ate}`].filter(Boolean).join('-') || 'todas-as-datas' }[periodo];
+    baixar(`planner-lancamentos-${alcance}${filtrando ? '-filtrados' : ''}.csv`, new Blob([lancamentosEmCsv(visiveis, dados)], { type: 'text/csv' }));
+  };
   return (
     <Moldura parte="lancamentos" mes={mes} periodo={titulo} acoes={<CriarLancamento mes={mes} />}>
       {dados.transacoes.length === 0 ? (
@@ -250,21 +257,26 @@ export function Lancamentos() {
               ))}
             </div>
           )}
-          <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+          <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p role="status" className="min-w-0 text-sm wrap-anywhere text-secundario">
               {[`${visiveis.length} ${visiveis.length === 1 ? 'lançamento' : 'lançamentos'}`, ...totais.map(([nome, v]) => `${nome} ${formatarDinheiro(v)}`)].join(' · ')}
             </p>
-            {(filtrando || periodo !== 'mes') && (
-              <Botao
-                estilo="discreto"
-                onClick={() => {
-                  mudar(SEM_FILTROS);
-                  setPeriodo('mes');
-                }}
-              >
-                Limpar filtros
+            <div className="flex flex-wrap gap-2">
+              {(filtrando || periodo !== 'mes') && (
+                <Botao
+                  estilo="discreto"
+                  onClick={() => {
+                    mudar(SEM_FILTROS);
+                    setPeriodo('mes');
+                  }}
+                >
+                  Limpar filtros
+                </Botao>
+              )}
+              <Botao disabled={visiveis.length === 0} onClick={exportar}>
+                <Download size={18} aria-hidden /> Exportar CSV
               </Botao>
-            )}
+            </div>
           </div>
           {visiveis.length === 0 && (
             <Vazio>{invertido ? 'A data inicial vem depois da final.' : filtrando ? 'Nenhum lançamento corresponde aos filtros.' : periodo === 'mes' ? 'Nenhum lançamento neste mês.' : 'Nenhum lançamento neste período.'}</Vazio>

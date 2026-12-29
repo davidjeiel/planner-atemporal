@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { GoogleSimulado } from '../testes/apoio/google-simulado';
@@ -273,6 +274,7 @@ test('os lançamentos se filtram por datas de meses diferentes, tipo, categoria 
   await expect(linha('Mercado de fevereiro')).toHaveCount(0);
   await page.getByLabel('Até', { exact: true }).fill('2027-01-01');
   await expect(page.getByText('A data inicial vem depois da final.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Exportar CSV' })).toBeDisabled();
 
   await page.getByRole('button', { name: 'Limpar filtros' }).click();
   await expect(page.getByRole('heading', { name: 'Março de 2027' })).toBeVisible();
@@ -281,6 +283,11 @@ test('os lançamentos se filtram por datas de meses diferentes, tipo, categoria 
   await page.getByLabel('Origem').selectOption('Cartão: Azul');
   await expect(lista.getByText(/^1 lançamento ·/)).toBeVisible();
   await expect(linha('Tênis')).toBeVisible();
+  const [arquivo] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar CSV' }).click()]);
+  expect(arquivo.suggestedFilename()).toBe('planner-lancamentos-todas-as-datas-filtrados.csv');
+  const linhas = (await readFile(await arquivo.path(), 'utf8')).trim().split('\r\n');
+  expect(linhas).toHaveLength(2);
+  expect(linhas[1]).toContain('08/03/2027;03/2027;Tênis;Despesa;;300,00;');
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(violations).toEqual([]);
 });
