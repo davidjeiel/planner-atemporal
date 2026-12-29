@@ -3,6 +3,7 @@ import type { Valor } from '@/data/esquema';
 import { base, dia, idDerivado, numero, texto, umDe } from '@/data/leitura';
 import { excluir, salvar } from '@/data/repositorio';
 import { fimDoMes, somarMeses, type Dia } from '@/shared/datas';
+import { simplificar } from '@/shared/texto';
 
 /** 2027-03 */
 export type Mes = string;
@@ -217,6 +218,29 @@ export function gastoPorCategoria(transacoes: readonly Transacao[], de: Dia, ate
 
 export const saldoDaReserva = (transacoes: readonly Transacao[], reserva: string) =>
   transacoes.reduce((s, t) => (t.reserva !== reserva ? s : t.tipo === 'reserva' ? s + t.valor : t.tipo === 'resgate' ? s - t.valor : s), 0);
+
+export interface FiltroDeLancamentos {
+  busca: string;
+  tipo: Transacao['tipo'] | 'todos';
+  /** Id da categoria, "nenhuma" ou vazio para todas. */
+  categoria: string;
+  /** "contas", "cartao:id", "reserva:id" ou vazio para todas. */
+  origem: string;
+}
+/** Os limites entram no período; null deixa aquele lado em aberto. */
+export function filtrarLancamentos(transacoes: readonly Transacao[], f: FiltroDeLancamentos, de: Dia | null, ate: Dia | null, categorias: ReadonlySet<string>): Transacao[] {
+  const busca = simplificar(f.busca);
+  const naCategoria = (t: Transacao) => {
+    if (!f.categoria) return true;
+    if (f.categoria !== 'nenhuma') return t.categoria === f.categoria;
+    // Uma categoria excluída conta como nenhuma. Reservas não usam categoria.
+    return (t.tipo === 'receita' || t.tipo === 'despesa') && !categorias.has(t.categoria ?? '');
+  };
+  const daOrigem = (t: Transacao) => !f.origem || (f.origem === 'contas' ? t.conta !== null : f.origem === `cartao:${t.cartao}` || f.origem === `reserva:${t.reserva}`);
+  return transacoes.filter(
+    (t) => t.data !== null && (!de || t.data >= de) && (!ate || t.data <= ate) && (f.tipo === 'todos' || t.tipo === f.tipo) && naCategoria(t) && daOrigem(t) && simplificar(`${t.titulo} ${t.notas}`).includes(busca),
+  );
+}
 
 /** Mês em que vence a fatura de uma compra. */
 export function faturaDe(compra: Dia, c: Pick<CartaoDeCredito, 'fechamento' | 'vencimento'>): Mes {

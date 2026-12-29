@@ -7,11 +7,10 @@ import { useHoje } from '@/modules/agenda/useHoje';
 import { Navegador, SaltarPara } from '@/modules/calendarios/Navegador';
 import { dataCurta, diaCurto, diaValido, fimDoMes, formatar, maiuscula, type Dia } from '@/shared/datas';
 import { Grafico } from '@/shared/graficos';
-import { simplificar } from '@/shared/texto';
 import { Abas, Alternador, BarraDeProgresso, Botao, Campo, Cartao, Dialogo, Indicador, Pagina, Selecao, Vazio } from '@/shared/ui';
 import {
-  copiarOrcamentos, copiarRecorrentes, desfazerPagamento, diaNoMes, dinheiroCurto, escreverDinheiro, formatarDinheiro, gastoPorCategoria, lerDinheiro, marcarFatura, mesDe,
-  orcar, pagarConta, resumir, saldoDaReserva, somarAoMes, type Conta, type Fatura, type Mes, type Transacao,
+  copiarOrcamentos, copiarRecorrentes, desfazerPagamento, diaNoMes, dinheiroCurto, escreverDinheiro, filtrarLancamentos, formatarDinheiro, gastoPorCategoria, lerDinheiro, marcarFatura, mesDe,
+  orcar, pagarConta, resumir, saldoDaReserva, somarAoMes, type Conta, type Fatura, type FiltroDeLancamentos, type Mes, type Transacao,
 } from './financas';
 import { useFinancas, type Financas as Dados } from './useFinancas';
 
@@ -19,8 +18,8 @@ const nomeDo = (m: Mes) => maiuscula(formatar(`${m}-01`, "MMMM 'de' yyyy"));
 const mesValido = (m: string | undefined): m is Mes => m !== undefined && /^\d{4}-\d{2}$/.test(m) && diaValido(`${m}-01`);
 const Texto = ({ children }: { children: ReactNode }) => <p className="text-sm text-secundario">{children}</p>;
 
-/** As partes que dependem do mês levam o mês escolhido no endereço. */
-function Moldura({ parte, mes, acoes, children }: { parte: string; mes?: Mes; acoes?: ReactNode; children: ReactNode }) {
+/** As partes que dependem do mês levam o mês escolhido no endereço. Um período diferente do mês toma o lugar da navegação. */
+function Moldura({ parte, mes, periodo, acoes, children }: { parte: string; mes?: Mes; periodo?: string | undefined; acoes?: ReactNode; children: ReactNode }) {
   const hoje = useHoje();
   const navegar = useNavigate();
   const sufixo = mes && mes !== mesDe(hoje) ? `/${mes}` : '';
@@ -35,10 +34,10 @@ function Moldura({ parte, mes, acoes, children }: { parte: string; mes?: Mes; ac
       />
       {mes && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold">{nomeDo(mes)}</h2>
-          <Navegador anterior={`/financas/${parte}/${somarAoMes(mes, -1)}`} seguinte={`/financas/${parte}/${somarAoMes(mes, 1)}`} hoje={`/financas/${parte}`} nomes={['Mês anterior', 'Mês seguinte']}>
+          <h2 className="font-semibold">{periodo ?? nomeDo(mes)}</h2>
+          {periodo === undefined && <Navegador anterior={`/financas/${parte}/${somarAoMes(mes, -1)}`} seguinte={`/financas/${parte}/${somarAoMes(mes, 1)}`} hoje={`/financas/${parte}`} nomes={['Mês anterior', 'Mês seguinte']}>
             <SaltarPara rotulo="Ir para o mês" tipo="month" valor={mes} valido={mesValido} aoEscolher={(m) => void navegar(`/financas/${parte}/${m}`)} />
-          </Navegador>
+          </Navegador>}
         </div>
       )}
       {children}
@@ -172,30 +171,104 @@ function Medidor({ nome, valor, total }: { nome: string; valor: number; total: n
 
 /* ---------- Lançamentos ---------- */
 
+type PeriodoDosLancamentos = 'mes' | 'ano' | 'tudo' | 'datas';
+const SEM_FILTROS: FiltroDeLancamentos = { busca: '', tipo: 'todos', categoria: '', origem: '' };
+const POR_VEZ = 100;
+
+function nomeDoIntervalo(de: Dia | null, ate: Dia | null): string {
+  if (de && ate) return de === ate ? dataCurta(de) : `De ${dataCurta(de)} a ${dataCurta(ate)}`;
+  if (de) return `Desde ${dataCurta(de)}`;
+  return ate ? `Até ${dataCurta(ate)}` : 'Todas as datas';
+}
+
 export function Lancamentos() {
   const mes = useMes();
   const { abrirFicha } = useEditor();
-  const [busca, setBusca] = useState('');
-  const [tipo, setTipo] = useState<Transacao['tipo'] | 'todos'>('todos');
-  const [categoria, setCategoria] = useState('');
+  const [filtro, setFiltro] = useState(SEM_FILTROS);
+  const [periodo, setPeriodo] = useState<PeriodoDosLancamentos>('mes');
+  const [datas, setDatas] = useState({ de: '', ate: '' });
+  const [limite, setLimite] = useState(POR_VEZ);
   const dados = useFinancas();
   if (!dados) return null;
-  const doMes = dados.transacoes.filter((t) => t.data && mesDe(t.data) === mes);
+  const mudar = (parte: Partial<FiltroDeLancamentos>) => {
+    setFiltro({ ...filtro, ...parte });
+    setLimite(POR_VEZ);
+  };
+  const mudarPeriodo = (p: PeriodoDosLancamentos) => {
+    // As datas começam no período que já estava na tela.
+    if (p === 'datas') setDatas({ de: de ?? '', ate: ate ?? '' });
+    setPeriodo(p);
+    setLimite(POR_VEZ);
+  };
+  const ano = mes.slice(0, 4);
+  const [de, ate]: [Dia | null, Dia | null] = {
+    mes: [`${mes}-01`, fimDoMes(`${mes}-01`)] as [Dia, Dia],
+    ano: [`${ano}-01-01`, `${ano}-12-31`] as [Dia, Dia],
+    tudo: [null, null] as [null, null],
+    datas: [diaValido(datas.de) ? datas.de : null, diaValido(datas.ate) ? datas.ate : null] as [Dia | null, Dia | null],
+  }[periodo];
+  const invertido = de !== null && ate !== null && de > ate;
+  const filtrando = filtro.busca !== '' || filtro.tipo !== 'todos' || filtro.categoria !== '' || filtro.origem !== '';
   const nomes = new Map(dados.categorias.map((c) => [c.id, c.titulo]));
-  const visiveis = doMes.filter((t) => (tipo === 'todos' || t.tipo === tipo) && (!categoria || t.categoria === categoria) && simplificar(`${t.titulo} ${t.notas}`).includes(simplificar(busca)));
-  const dias = [...new Set(visiveis.map((t) => t.data as Dia))];
+  const visiveis = filtrarLancamentos(dados.transacoes, filtro, de, ate, new Set(nomes.keys()));
+  const mostrados = visiveis.slice(0, limite);
+  const dias = [...new Set(mostrados.map((t) => t.data as Dia))];
+  const total = (tipo: Transacao['tipo']) => visiveis.filter((t) => t.tipo === tipo).reduce((s, t) => s + t.valor, 0);
+  const totais = ([['receita', 'receitas'], ['despesa', 'despesas'], ['reserva', 'guardado'], ['resgate', 'resgatado']] as const).map(([tipo, nome]) => [nome, total(tipo)] as const).filter(([, v]) => v !== 0);
+  const titulo = { mes: undefined, ano: `Ano de ${ano}`, tudo: 'Todas as datas', datas: nomeDoIntervalo(de, ate) }[periodo];
   return (
-    <Moldura parte="lancamentos" mes={mes} acoes={<CriarLancamento mes={mes} />}>
-      {doMes.length === 0 ? (
+    <Moldura parte="lancamentos" mes={mes} periodo={titulo} acoes={<CriarLancamento mes={mes} />}>
+      {dados.transacoes.length === 0 ? (
         <Vazio>Nenhum lançamento neste mês.</Vazio>
       ) : (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-3">
-            <Campo rotulo="Buscar" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} />
-            <Selecao rotulo="Tipo" valor={tipo} aoMudar={setTipo} opcoes={[['todos', 'Todos'], ['receita', 'Receitas'], ['despesa', 'Despesas'], ['reserva', 'Guardado'], ['resgate', 'Resgatado']]} />
-            <Selecao rotulo="Categoria" valor={categoria} aoMudar={setCategoria} opcoes={[['', 'Todas'], ...dados.categorias.map((c) => [c.id, c.titulo] as const)]} />
+          <Campo rotulo="Buscar" type="search" value={filtro.busca} onChange={(e) => mudar({ busca: e.target.value })} className="mb-3" />
+          <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Selecao rotulo="Período" valor={periodo} aoMudar={mudarPeriodo} opcoes={[['mes', 'Um mês'], ['ano', `Ano de ${ano}`], ['tudo', 'Todas as datas'], ['datas', 'Escolher datas']]} />
+            <Selecao rotulo="Tipo" valor={filtro.tipo} aoMudar={(tipo) => mudar({ tipo })} opcoes={[['todos', 'Todos'], ['receita', 'Receitas'], ['despesa', 'Despesas'], ['reserva', 'Guardado'], ['resgate', 'Resgatado']]} />
+            <Selecao rotulo="Categoria" valor={filtro.categoria} aoMudar={(categoria) => mudar({ categoria })} opcoes={[['', 'Todas'], ['nenhuma', 'Sem categoria'], ...dados.categorias.map((c) => [c.id, c.titulo] as const)]} />
+            <Selecao
+              rotulo="Origem"
+              valor={filtro.origem}
+              aoMudar={(origem) => mudar({ origem })}
+              opcoes={[['', 'Todas'], ['contas', 'Contas pagas'], ...dados.cartoes.map((c) => [`cartao:${c.id}`, `Cartão: ${c.titulo}`] as const), ...dados.reservas.map((r) => [`reserva:${r.id}`, `Reserva: ${r.titulo}`] as const)]}
+            />
           </div>
-          {visiveis.length === 0 && <Vazio>Nenhum lançamento corresponde aos filtros.</Vazio>}
+          {periodo === 'datas' && (
+            <div className="mb-3 grid gap-3 min-[24rem]:grid-cols-2 md:grid-cols-4">
+              {([['de', 'De'], ['ate', 'Até']] as const).map(([chave, rotulo]) => (
+                <Campo
+                  key={chave}
+                  rotulo={rotulo}
+                  type="date"
+                  value={datas[chave]}
+                  onChange={(e) => {
+                    setDatas({ ...datas, [chave]: e.target.value });
+                    setLimite(POR_VEZ);
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+            <p role="status" className="min-w-0 text-sm wrap-anywhere text-secundario">
+              {[`${visiveis.length} ${visiveis.length === 1 ? 'lançamento' : 'lançamentos'}`, ...totais.map(([nome, v]) => `${nome} ${formatarDinheiro(v)}`)].join(' · ')}
+            </p>
+            {(filtrando || periodo !== 'mes') && (
+              <Botao
+                estilo="discreto"
+                onClick={() => {
+                  mudar(SEM_FILTROS);
+                  setPeriodo('mes');
+                }}
+              >
+                Limpar filtros
+              </Botao>
+            )}
+          </div>
+          {visiveis.length === 0 && (
+            <Vazio>{invertido ? 'A data inicial vem depois da final.' : filtrando ? 'Nenhum lançamento corresponde aos filtros.' : periodo === 'mes' ? 'Nenhum lançamento neste mês.' : 'Nenhum lançamento neste período.'}</Vazio>
+          )}
           <div className="grid gap-4">
             {dias.map((d) => (
               <section key={d} aria-label={dataCurta(d)} className="rounded-xl border border-borda bg-cartao p-3">
@@ -203,7 +276,7 @@ export function Lancamentos() {
                   {diaCurto(d)}, {dataCurta(d)}
                 </h3>
                 <ul>
-                  {visiveis.filter((t) => t.data === d).map((t) => (
+                  {mostrados.filter((t) => t.data === d).map((t) => (
                     <li key={t.id}>
                       <button type="button" onClick={() => abrirFicha('transacoes', t.id)} className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-left hover:bg-fundo">
                         <span className="min-w-0">
@@ -222,6 +295,7 @@ export function Lancamentos() {
                 </ul>
               </section>
             ))}
+            {visiveis.length > limite && <Botao onClick={() => setLimite(limite + POR_VEZ)}>Mostrar mais {Math.min(POR_VEZ, visiveis.length - limite)}</Botao>}
           </div>
         </>
       )}
