@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { itensEntre } from '@/modules/agenda/itens';
 import { desempenho, estadoDoDia, paraHabito, sequencias, type Habito } from '@/modules/habitos/habitos';
-import { faturaDe, gastoPorCategoria, lerDinheiro, parcelar, resumir, saldoDaReserva, type Transacao } from '@/modules/financas/financas';
+import { lancamentosEmCsv } from '@/modules/financas/exportacao';
+import { faturaDe, filtrarLancamentos, gastoPorCategoria, lerDinheiro, parcelar, resumir, saldoDaReserva, type Transacao } from '@/modules/financas/financas';
 import { periodoSeguinte, progressoDaMeta, type Meta } from '@/modules/metas/metas';
 import type { Tarefa } from '@/modules/tarefas/tarefas';
 import type { Registro } from '@/data/banco';
@@ -78,6 +79,52 @@ describe('dinheiro', () => {
     expect(resumir(lista, '2027-03-01', '2027-03-31')).toEqual({ receitas: 500000, despesas: 120030, saldo: 379970, economizado: 60000 });
     expect(saldoDaReserva(lista, 'r')).toBe(60000);
     expect([...gastoPorCategoria(lista, '2027-03-01', '2027-03-31')]).toEqual([['casa', 120030]]);
+  });
+});
+
+describe('filtros dos lançamentos', () => {
+  const t = (id: string, p: Partial<Transacao>): Transacao => ({
+    id, titulo: id, tipo: 'despesa', data: '2027-03-10', valor: 100, categoria: null, natureza: 'variavel', conta: null, cartao: null, fatura: null, reserva: null, parcela: '', compra: null, notas: '', conflito: false, ...p,
+  });
+  const lista = [
+    t('Pão', { data: '2027-02-28', categoria: 'mercado' }),
+    t('Aluguel', { data: '2027-03-01', categoria: 'moradia', conta: 'c1' }),
+    t('Livro', { data: '2027-03-31', categoria: 'excluida', cartao: 'k1' }),
+    t('Salário', { data: '2027-04-01', tipo: 'receita', notas: 'Março' }),
+    t('Guardei', { data: '2027-04-02', tipo: 'reserva', reserva: 'r1' }),
+    t('Sem data', { data: null }),
+  ];
+  const vazio = { busca: '', tipo: 'todos', categoria: '', origem: '' } as const;
+  const ids = (f: Partial<Parameters<typeof filtrarLancamentos>[1]>, de: string | null = null, ate: string | null = null) =>
+    filtrarLancamentos(lista, { ...vazio, ...f }, de, ate, new Set(['mercado', 'moradia'])).map((x) => x.id);
+
+  it('o período inclui os dois limites e pode ficar aberto de um lado', () => {
+    expect(ids({}, '2027-03-01', '2027-03-31')).toEqual(['Aluguel', 'Livro']);
+    expect(ids({}, '2027-04-01')).toEqual(['Salário', 'Guardei']);
+    expect(ids({}, null, '2027-02-28')).toEqual(['Pão']);
+    expect(ids({}, '2027-03-31', '2027-03-01')).toEqual([]);
+  });
+  it('categoria excluída conta como sem categoria, e reserva não entra', () => {
+    expect(ids({ categoria: 'mercado' })).toEqual(['Pão']);
+    expect(ids({ categoria: 'nenhuma' })).toEqual(['Livro', 'Salário']);
+  });
+  it('filtra pela origem e soma os filtros', () => {
+    expect(ids({ origem: 'contas' })).toEqual(['Aluguel']);
+    expect(ids({ origem: 'cartao:k1' })).toEqual(['Livro']);
+    expect(ids({ origem: 'reserva:r1' })).toEqual(['Guardei']);
+    expect(ids({ busca: 'marco', tipo: 'receita' })).toEqual(['Salário']);
+    expect(ids({ busca: 'marco', tipo: 'despesa' })).toEqual([]);
+  });
+  it('exporta para planilha com nomes, competência e vírgula decimal', () => {
+    const dados = { categorias: [{ id: 'mercado', titulo: 'Mercado', tipo: 'despesa' as const }], cartoes: [{ id: 'k1', titulo: 'Azul', limite: null, fechamento: 5, vencimento: 12, arquivado: false }], reservas: [], contas: [] };
+    const csv = lancamentosEmCsv([
+      t('Pão; leite', { valor: 123456, categoria: 'mercado', cartao: 'k1', fatura: '2027-04', parcela: '3/10', notas: '=1+1' }),
+      t('Salário', { tipo: 'receita', categoria: 'excluida' }),
+    ], dados);
+    const linhas = csv.slice(1).split('\r\n');
+    expect(linhas[1]).toBe('10/03/2027;03/2027;"Pão; leite";Despesa;Mercado;1234,56;Variável;3 de 10;Azul;04/2027;;;\'=1+1');
+    expect(linhas[2]).toBe('10/03/2027;03/2027;Salário;Receita;;1,00;;;;;;;');
+    expect(linhas).toHaveLength(4);
   });
 });
 

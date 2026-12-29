@@ -69,7 +69,7 @@ Toque em **Registrar medidas**, ou em uma parte do desenho, e preencha só o que
 
 ## Finanças
 
-- **Lançamentos:** receitas, despesas e o que foi guardado ou resgatado. Uma compra pode ser parcelada.
+- **Lançamentos:** receitas, despesas e o que foi guardado ou resgatado. Uma compra pode ser parcelada. Filtre por período (um mês, o ano, todas as datas ou as datas que você escolher), tipo, categoria e origem (contas pagas, um cartão ou uma reserva); os totais acompanham os filtros. **Exportar CSV** baixa, para abrir em uma planilha, só os lançamentos que correspondem ao período e aos filtros escolhidos.
 - **Contas:** marque "Repete todo mês" e, no mês seguinte, toque em **Trazer contas recorrentes**. Tocar de novo não duplica. **Pagar** só registra e lança a despesa.
 - **Cartões:** cada compra entra na fatura pelo dia de fechamento. A despesa conta na data da compra (ou de cada parcela), por isso marcar a fatura como paga não cria outra despesa.
 - **Orçamento:** crie categorias e diga quanto pretende gastar em cada uma por mês.

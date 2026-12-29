@@ -30,6 +30,8 @@ const ENTIDADES: Record<string, Registro[]> = {
   ],
   contas: [['c1', { titulo: SEM_ESPACO, valor: 123456789, recorrente: true }, '2027-03-12', 'pendente']],
   transacoes: [['x1', { titulo: LONGO, tipo: 'receita', valor: 123456789 }, '2027-03-05'], ['x2', { titulo: SEM_ESPACO, tipo: 'despesa', valor: 98765432 }, '2027-03-06']],
+  categorias: [['g1', { titulo: SEM_ESPACO, tipo: 'despesa' }]],
+  cartoes: [['k1', { titulo: LONGO, fechamento: 1, vencimento: 10 }, null, 'ativo']],
   notas: [['n1', { titulo: SEM_ESPACO, texto: `${LONGO} ${SEM_ESPACO}`, categoria: 'Casa', etiquetas: [SEM_ESPACO] }], ['n2', { titulo: LONGO, texto: LONGO }]],
   biblioteca: [['o1', { titulo: LONGO, tipo: 'livro', autor: SEM_ESPACO, progresso: 120, total: 208 }, null, 'andamento']],
   memorias: [['mm1', { titulo: SEM_ESPACO, categoria: 'Viagem', descricao: SEM_ESPACO, local: LONGO }, '2026-03-10']],
@@ -50,7 +52,7 @@ const COPIA = JSON.stringify({
   ])),
 });
 
-const TELAS = [['painel', ''], ['ano', 'ano'], ['mês', 'mes'], ['semana', 'semana'], ['dia', 'dia'], ['memória', 'memorias/mm1'], ['configurações', 'configuracoes']] as const;
+const TELAS = [['painel', ''], ['ano', 'ano'], ['mês', 'mes'], ['semana', 'semana'], ['dia', 'dia'], ['memória', 'memorias/mm1'], ['lançamentos', 'financas/lancamentos'], ['configurações', 'configuracoes']] as const;
 
 test('com dados, o painel, os calendários e as páginas com título do usuário cabem na largura da tela', async ({ page, context }) => {
   test.slow();
@@ -68,15 +70,16 @@ test('com dados, o painel, os calendários e as páginas com título do usuário
     await page.goto(`./#/${rota}`);
     for (const largura of larguras) {
       await page.setViewportSize({ width: largura, height: 800 });
-      const modos = rota === 'mes' ? ['Lista', 'Calendário'] : rota === 'semana' && largura < 768 ? ['Sete dias', 'Um dia'] : [null];
+      const modos = rota === 'mes' ? ['Lista', 'Calendário'] : rota === 'semana' && largura < 768 ? ['Sete dias', 'Um dia'] : rota === 'financas/lancamentos' ? ['Um mês', 'Escolher datas'] : [null];
       for (const modo of modos) {
-        if (modo) await page.getByRole('button', { name: modo, exact: true }).click();
+        if (rota === 'financas/lancamentos') await page.getByLabel('Período', { exact: true }).selectOption(modo);
+        else if (modo) await page.getByRole('button', { name: modo, exact: true }).click();
         // Sem os dados na tela, a medida não provaria nada.
         if (rota !== 'configuracoes') await expect(page.getByRole('main').getByText(LONGO).first()).toBeAttached();
         else await expect(page.getByRole('switch', { name: 'Autoconhecimento' })).toBeVisible();
         const conteudo = await page.evaluate(() => document.documentElement.scrollWidth);
         if (conteudo > largura) passaram.push(`${nome}${modo ? ` (${modo})` : ''} em ${largura} px ocupa ${conteudo} px`);
-        if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/${nome || 'painel'}-${modo ?? ''}-${largura}.png`, fullPage: true });
+        if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/${nome}-${modo ?? ''}-${largura}.png`, fullPage: true });
       }
     }
   }

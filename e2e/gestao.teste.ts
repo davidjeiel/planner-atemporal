@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { GoogleSimulado } from '../testes/apoio/google-simulado';
@@ -237,3 +238,56 @@ for (const tema of ['escuro', 'claro']) {
     await conferir('semana');
   });
 }
+
+test('os lançamentos se filtram por datas de meses diferentes, tipo, categoria e cartão', async ({ page }) => {
+  await entrar(page);
+  await page.goto('./#/financas/cartoes');
+  await botao(page, 'Novo cartão').click();
+  await page.getByLabel(/Nome do cartão/).fill('Azul');
+  await page.getByLabel('Dia em que a fatura fecha').fill('5');
+  await page.getByLabel('Dia do vencimento').fill('12');
+  await salvar(page);
+  await page.goto('./#/financas/lancamentos');
+  const em = (data: string) => page.getByLabel('Data', { exact: true }).fill(data);
+  await lancar(page, 'despesa', 'Mercado de fevereiro', '80', () => em('2027-02-20'));
+  await expect(page.getByText('Nenhum lançamento neste mês.')).toBeVisible();
+  await lancar(page, 'receita', 'Salário', '5000', () => em('2027-03-05'));
+  await lancar(page, 'despesa', 'Tênis', '300', async () => {
+    await em('2027-03-08');
+    await page.getByLabel('Cartão', { exact: true }).selectOption('Azul');
+  });
+  const lista = page.getByRole('main');
+  const linha = (nome: string) => lista.getByRole('button', { name: new RegExp(nome) });
+  await expect(linha('Tênis')).toBeVisible();
+  await expect(linha('Mercado de fevereiro')).toHaveCount(0);
+
+  await page.getByLabel('Período', { exact: true }).selectOption('Escolher datas');
+  await expect(page.getByLabel('De', { exact: true })).toHaveValue('2027-03-01');
+  await page.getByLabel('De', { exact: true }).fill('2027-02-15');
+  await page.getByLabel('Até', { exact: true }).fill('2027-03-05');
+  await expect(page.getByRole('heading', { name: 'De 15/02/2027 a 05/03/2027' })).toBeVisible();
+  await expect(linha('Mercado de fevereiro')).toBeVisible();
+  await expect(linha('Salário')).toBeVisible();
+  await expect(linha('Tênis')).toHaveCount(0);
+  await expect(lista.getByText(/^2 lançamentos · receitas R\$\s5\.000,00 · despesas R\$\s80,00$/)).toBeVisible();
+  await page.getByLabel('Tipo', { exact: true }).selectOption('Receitas');
+  await expect(linha('Mercado de fevereiro')).toHaveCount(0);
+  await page.getByLabel('Até', { exact: true }).fill('2027-01-01');
+  await expect(page.getByText('A data inicial vem depois da final.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Exportar CSV' })).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Limpar filtros' }).click();
+  await expect(page.getByRole('heading', { name: 'Março de 2027' })).toBeVisible();
+  await page.getByLabel('Período', { exact: true }).selectOption('Todas as datas');
+  await expect(lista.getByText(/^3 lançamentos/)).toBeVisible();
+  await page.getByLabel('Origem').selectOption('Cartão: Azul');
+  await expect(lista.getByText(/^1 lançamento ·/)).toBeVisible();
+  await expect(linha('Tênis')).toBeVisible();
+  const [arquivo] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exportar CSV' }).click()]);
+  expect(arquivo.suggestedFilename()).toBe('planner-lancamentos-todas-as-datas-filtrados.csv');
+  const linhas = (await readFile(await arquivo.path(), 'utf8')).trim().split('\r\n');
+  expect(linhas).toHaveLength(2);
+  expect(linhas[1]).toContain('08/03/2027;03/2027;Tênis;Despesa;;300,00;');
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(violations).toEqual([]);
+});
