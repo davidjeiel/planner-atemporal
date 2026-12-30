@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { BookOpen, CheckCheck, HeartPulse, Images, NotebookPen, Receipt, Target, Wallet, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { usePlanner } from '@/app/contexto';
 import type { Valor } from '@/data/esquema';
@@ -18,14 +19,14 @@ type Alvo =
   | { modo: 'externo'; item: Item };
 
 const FICHA_DO_ITEM = { consulta: 'consultas', conta: 'contas', projeto: 'projetos', treino: 'treinos', viagem: 'viagens', rotina: 'rotinas' } as const;
-const OUTROS: readonly { ficha: NomeDaFicha; nome: string; modulo: string; iniciais?: Record<string, Valor> }[] = [
-  { ficha: 'transacoes', nome: 'Nova despesa', modulo: 'financas', iniciais: { tipo: 'despesa' } },
-  { ficha: 'contas', nome: 'Nova conta', modulo: 'financas' },
-  { ficha: 'consultas', nome: 'Nova consulta', modulo: 'saude' },
-  { ficha: 'habitos', nome: 'Novo hábito', modulo: 'habitos' },
-  { ficha: 'metas', nome: 'Nova meta', modulo: 'metas' },
-  { ficha: 'memorias', nome: 'Nova memória', modulo: 'memorias' },
-  { ficha: 'biblioteca', nome: 'Novo livro, filme ou série', modulo: 'biblioteca' },
+const OUTROS: readonly { ficha: NomeDaFicha; nome: string; icone: LucideIcon; modulo: string; iniciais?: Record<string, Valor> }[] = [
+  { ficha: 'transacoes', nome: 'Nova despesa', icone: Wallet, modulo: 'financas', iniciais: { tipo: 'despesa' } },
+  { ficha: 'contas', nome: 'Nova conta', icone: Receipt, modulo: 'financas' },
+  { ficha: 'consultas', nome: 'Nova consulta', icone: HeartPulse, modulo: 'saude' },
+  { ficha: 'habitos', nome: 'Novo hábito', icone: CheckCheck, modulo: 'habitos' },
+  { ficha: 'metas', nome: 'Nova meta', icone: Target, modulo: 'metas' },
+  { ficha: 'memorias', nome: 'Nova memória', icone: Images, modulo: 'memorias' },
+  { ficha: 'biblioteca', nome: 'Novo livro, filme ou série', icone: BookOpen, modulo: 'biblioteca' },
 ];
 
 /** Um só lugar para criar e editar tarefas e eventos, usado por todas as telas. */
@@ -57,30 +58,33 @@ export function ProvedorDoEditor({ children }: { children: ReactNode }) {
       {children}
       {alvo?.modo === 'criar' && (
         <Dialogo titulo="Criar" aoFechar={fechar}>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <Alternador rotulo="O que criar" valor={alvo.tipo} aoMudar={(tipo) => setAlvo({ ...alvo, tipo })} opcoes={[['tarefa', 'Tarefa'], ['evento', 'Evento']]} />
-            <Botao
-              estilo="discreto"
-              onClick={() => {
-                fechar();
-                void navegar(`/notas/${crypto.randomUUID()}`);
-              }}
-            >
-              Nova nota
-            </Botao>
-          </div>
-          <div role="group" aria-label="Criar outros registros" className="mb-4 flex flex-wrap gap-1">
-            {OUTROS.filter((o) => !modulos_desligados.includes(o.modulo)).map((o) => (
-              <Botao key={o.nome} estilo="discreto" className="px-2" onClick={() => editor.abrirFicha(o.ficha, undefined, { ...o.iniciais, ...(alvo.padroes.data && o.modulo !== 'metas' && o.modulo !== 'biblioteca' ? { data_ref: alvo.padroes.data } : {}) })}>
-                {o.nome}
-              </Botao>
-            ))}
-          </div>
+          <Alternador rotulo="O que criar" valor={alvo.tipo} aoMudar={(tipo) => setAlvo({ ...alvo, tipo })} opcoes={[['tarefa', 'Tarefa'], ['evento', 'Evento']]} className="mb-4" />
           {alvo.tipo === 'tarefa' ? (
             <FormularioDeTarefa id={alvo.id} padroes={alvo.padroes} aoFechar={fechar} />
           ) : (
             <FormularioDeEvento id={alvo.id} padroes={alvo.padroes} aoFechar={fechar} />
           )}
+          <section aria-label="Criar outros registros" className="mt-6 border-t border-borda pt-4">
+            <p className="mb-2 text-sm text-secundario">Ou crie outra coisa</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {!modulos_desligados.includes('notas') && (
+                <Botao
+                  className="justify-start text-left"
+                  onClick={() => {
+                    fechar();
+                    void navegar(`/notas/${crypto.randomUUID()}`);
+                  }}
+                >
+                  <NotebookPen size={18} aria-hidden className="shrink-0 text-destaque-texto" /> Nova nota
+                </Botao>
+              )}
+              {OUTROS.filter((o) => !modulos_desligados.includes(o.modulo)).map((o) => (
+                <Botao key={o.nome} className="justify-start text-left" onClick={() => editor.abrirFicha(o.ficha, undefined, { ...o.iniciais, ...(alvo.padroes.data && o.modulo !== 'metas' && o.modulo !== 'biblioteca' ? { data_ref: alvo.padroes.data } : {}) })}>
+                  <o.icone size={18} aria-hidden className="shrink-0 text-destaque-texto" /> {o.nome}
+                </Botao>
+              ))}
+            </div>
+          </section>
         </Dialogo>
       )}
       {alvo?.modo === 'ficha' && Ficha && (

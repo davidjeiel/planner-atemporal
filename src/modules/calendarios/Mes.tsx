@@ -16,6 +16,7 @@ import { Navegador, SaltarPara } from './Navegador';
 import { MetasDoPeriodo } from '@/modules/metas/Metas';
 import { VisionBoard } from '@/modules/visao/VisionBoard';
 import { BLOCOS, Planejamento } from './Planejamento';
+import { Visoes } from './Visoes';
 
 const mesValido = (m: string) => diaValido(`${m}-01`);
 const POR_CELULA = 3;
@@ -41,6 +42,7 @@ export function Mes() {
         </Navegador>
       }
     >
+      <Visoes atual="mes" dia={hoje.startsWith(mes) ? hoje : inicio} hoje={hoje} />
       <Alternador rotulo="Forma de ver o mês" valor={modo} aoMudar={setModo} opcoes={[['grade', 'Calendário'], ['lista', 'Lista']]} className="mb-3" />
       {modo === 'grade' ? (
         <AreaDeArrasto>
@@ -70,7 +72,7 @@ function Grade({ semanas, mes, hoje, mapa }: PropsGrade) {
   const { criar } = useEditor();
   const larga = useTelaLarga();
   return (
-    <table className="w-full table-fixed border-collapse overflow-hidden rounded-xl border border-borda bg-cartao">
+    <table className="w-full table-fixed border-collapse overflow-hidden rounded-xl border border-borda bg-cartao relevo">
       <caption className="sr-only">Calendário do mês</caption>
       <thead>
         <tr>
@@ -150,7 +152,7 @@ function Lista({ mapa, de, ate, hoje }: { mapa: Map<Dia, Item[]>; de: Dia; ate: 
   return (
     <ol className="grid gap-3">
       {dias.map(([d, itens]) => (
-        <li key={d} className="grid gap-2 rounded-xl border border-borda bg-cartao p-3 sm:grid-cols-[12rem_1fr]">
+        <li key={d} className="grid gap-2 rounded-xl border border-borda bg-cartao relevo p-3 sm:grid-cols-[12rem_1fr]">
           <Link to={`/dia/${d}`} className={`text-sm ${d === hoje ? 'text-destaque-texto' : ''}`}>
             {maiuscula(formatar(d, "EEEE, d 'de' MMMM"))}
           </Link>

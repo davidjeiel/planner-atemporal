@@ -15,6 +15,7 @@ import { Navegador, SaltarPara } from './Navegador';
 import { MetasDoPeriodo } from '@/modules/metas/Metas';
 import { VisionBoard } from '@/modules/visao/VisionBoard';
 import { BLOCOS, Planejamento } from './Planejamento';
+import { Visoes } from './Visoes';
 
 const anoValido = (a: string) => /^\d{4}$/.test(a) && diaValido(`${a}-01-01`);
 type Recorte = 'ano' | '1' | '2';
@@ -48,6 +49,7 @@ export function Ano() {
         </Navegador>
       }
     >
+      <Visoes atual="ano" dia={hoje.startsWith(ano) ? hoje : `${ano}-01-01`} hoje={hoje} />
       <Alternador<Recorte>
         rotulo="Parte do ano"
         valor={recorte}
@@ -93,7 +95,7 @@ function MiniMes({ inicio, hoje, mapa }: { inicio: Dia; hoje: Dia; mapa: Map<Dia
   const mes = inicio.slice(0, 7);
   const nome = nomeDoMes(inicio);
   return (
-    <section aria-label={nome} className="rounded-xl border border-borda bg-cartao p-3">
+    <section aria-label={nome} className="rounded-xl border border-borda bg-cartao relevo p-3">
       <div className="mb-1 flex items-center justify-between">
         <h2>
           <Link to={`/mes/${mes}`} className="flex min-h-11 items-center px-1 font-semibold hover:underline">

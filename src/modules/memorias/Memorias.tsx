@@ -109,7 +109,7 @@ export function LinhaDoTempo() {
 function CartaoDaMemoria({ memoria: m, fotos }: { memoria: Memoria; fotos: readonly Anexo[] }) {
   const capa = fotos[0];
   return (
-    <Link to={`/memorias/${m.id}`} className="flex gap-4 rounded-xl border border-borda bg-cartao p-3 hover:border-secundario">
+    <Link to={`/memorias/${m.id}`} className="flex gap-4 rounded-xl border border-borda bg-cartao relevo p-3 hover:border-secundario">
       {capa && <Foto anexo={capa} alt="" className="size-24 shrink-0 rounded-lg object-cover" />}
       <span className="min-w-0 flex-1 self-center">
         <span className="flex items-start gap-2">

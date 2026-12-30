@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
+import { moduloDe, TONS, type Tom } from '@/app/modulos';
 
 type Estilo = 'principal' | 'secundario' | 'discreto' | 'perigo';
 const ESTILOS: Record<Estilo, string> = {
-  principal: 'bg-destaque text-sobre-destaque hover:brightness-110',
-  secundario: 'border border-borda bg-cartao text-texto hover:border-secundario',
+  principal: 'bg-destaque text-sobre-destaque relevo-baixo hover:brightness-110',
+  secundario: 'border border-borda bg-cartao text-texto relevo-baixo hover:border-contorno',
   discreto: 'text-secundario hover:bg-cartao hover:text-texto',
   perigo: 'border border-erro text-erro hover:bg-erro/10',
 };
@@ -13,9 +15,18 @@ export function Botao({ estilo = 'secundario', className = '', ...resto }: Butto
   return (
     <button
       type="button"
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${ESTILOS[estilo]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${ESTILOS[estilo]} ${className}`}
       {...resto}
     />
+  );
+}
+
+/** Ícone em relevo, na cor do grupo. É só reforço: o nome sempre vem ao lado. */
+export function Azulejo({ icone: Icone, tom, grande = false }: { icone: LucideIcon; tom: Tom; grande?: boolean }) {
+  return (
+    <span aria-hidden className={`flex shrink-0 items-center justify-center relevo-baixo ${grande ? 'size-14 rounded-xl' : 'size-11 rounded-lg'} ${TONS[tom]}`}>
+      <Icone size={grande ? 26 : 22} />
+    </span>
   );
 }
 
@@ -23,12 +34,16 @@ export function Pagina({ titulo, descricao, acoes, larga = false, children }: { 
   useEffect(() => {
     document.title = `${titulo} · Planner Atemporal`;
   }, [titulo]);
+  const lugar = moduloDe(useLocation().pathname);
   return (
     <div className={`mx-auto w-full px-4 py-6 md:px-8 md:py-10 ${larga ? 'max-w-7xl' : 'max-w-4xl'}`}>
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
-          <p className="mt-1 text-secundario">{descricao}</p>
+        <div className="flex min-w-0 items-center gap-4">
+          {lugar && <Azulejo icone={lugar.modulo.icone} tom={lugar.tom} grande />}
+          <div className="min-w-0">
+            <h1 tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none md:text-3xl">{titulo}</h1>
+            <p className="mt-1 text-secundario">{descricao}</p>
+          </div>
         </div>
         {acoes}
       </header>
@@ -37,13 +52,20 @@ export function Pagina({ titulo, descricao, acoes, larga = false, children }: { 
   );
 }
 
-export function Cartao({ titulo, acoes, children }: { titulo: string; acoes?: ReactNode; children: ReactNode }) {
+/** Com `para`, o título leva à tela completa do assunto. */
+export function Cartao({ titulo, para, acoes, children }: { titulo: string; para?: string | undefined; acoes?: ReactNode; children: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="rounded-xl border border-borda bg-cartao p-5">
+    <section aria-labelledby={id} className="rounded-xl border border-borda bg-cartao relevo p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 id={id} className="font-semibold">
-          {titulo}
+          {para ? (
+            <Link to={para} className="-my-2 inline-flex min-h-11 items-center gap-1 hover:underline">
+              {titulo} <ChevronRight size={16} aria-hidden className="shrink-0 text-secundario" />
+            </Link>
+          ) : (
+            titulo
+          )}
         </h2>
         {acoes}
       </div>
@@ -78,7 +100,7 @@ export function Campo({ rotulo, oculto = false, sugestoes, className = '', ...re
       </label>
       <input
         id={id}
-        className="min-h-11 w-full rounded-lg border border-borda bg-fundo px-3 text-texto placeholder:text-secundario"
+        className="min-h-11 w-full rounded-lg border border-contorno bg-fundo px-3 text-texto placeholder:text-secundario"
         {...(sugestoes ? { list: `${id}-sugestoes` } : {})}
         {...resto}
       />
@@ -100,7 +122,7 @@ export function AreaDeTexto({ rotulo, destacado = false, className = '', ...rest
       <label htmlFor={id} className={destacado ? 'mb-2 block font-medium' : 'mb-1 block text-sm text-secundario'}>
         {rotulo}
       </label>
-      <textarea id={id} rows={3} className="w-full rounded-lg border border-borda bg-fundo p-3 leading-relaxed" {...resto} />
+      <textarea id={id} rows={3} className="w-full rounded-lg border border-contorno bg-fundo p-3 leading-relaxed" {...resto} />
     </div>
   );
 }
@@ -114,7 +136,7 @@ export function Selecao<T extends string>({
       <label htmlFor={id} className="mb-1 block text-sm text-secundario">
         {rotulo}
       </label>
-      <select id={id} value={valor} onChange={(e) => aoMudar(e.target.value as T)} className="min-h-11 w-full rounded-lg border border-borda bg-fundo px-3 text-texto" {...resto}>
+      <select id={id} value={valor} onChange={(e) => aoMudar(e.target.value as T)} className="min-h-11 w-full rounded-lg border border-contorno bg-fundo px-3 text-texto" {...resto}>
         {opcoes.map(([v, nome]) => (
           <option key={v} value={v}>
             {nome}
@@ -137,11 +159,11 @@ export function Abas({ rotulo, abas }: { rotulo: string; abas: readonly (readonl
     ref.current?.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [pathname]);
   return (
-    <nav ref={ref} aria-label={rotulo} className="mb-5 overflow-x-auto border-b border-borda">
-      <ul className="flex min-w-max gap-1">
+    <nav ref={ref} aria-label={rotulo} className="mb-5 overflow-x-auto">
+      <ul className="flex min-w-max gap-2 p-1">
         {abas.map(([rota, nome]) => (
           <li key={rota}>
-            <Link to={rota} aria-current={rota === aberta ? 'page' : undefined} className="flex min-h-11 items-center border-b-2 border-transparent px-3 text-sm text-secundario hover:text-texto aria-[current=page]:border-destaque-texto aria-[current=page]:text-texto">
+            <Link to={rota} aria-current={rota === aberta ? 'page' : undefined} className="flex min-h-11 items-center rounded-full border border-borda bg-cartao px-4 text-sm font-medium text-secundario hover:border-contorno hover:text-texto aria-[current=page]:border-destaque aria-[current=page]:bg-destaque aria-[current=page]:text-sobre-destaque aria-[current=page]:relevo-baixo">
               {nome}
             </Link>
           </li>
@@ -154,7 +176,7 @@ export function Abas({ rotulo, abas }: { rotulo: string; abas: readonly (readonl
 export function BarraDeProgresso({ rotulo, percentual, excedeu = false }: { rotulo: string; percentual: number; excedeu?: boolean }) {
   const p = Math.min(100, Math.max(0, percentual));
   return (
-    <div role="progressbar" aria-label={rotulo} aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="h-2 overflow-hidden rounded-full bg-borda">
+    <div role="progressbar" aria-label={rotulo} aria-valuenow={p} aria-valuemin={0} aria-valuemax={100} className="h-2.5 overflow-hidden rounded-full bg-borda">
       <div className={`h-full rounded-full ${excedeu ? 'bg-erro' : 'bg-destaque'}`} style={{ width: `${p}%` }} />
     </div>
   );
@@ -163,9 +185,9 @@ export function BarraDeProgresso({ rotulo, percentual, excedeu = false }: { rotu
 /** Um número com seu nome. */
 export function Indicador({ nome, valor, detalhe }: { nome: string; valor: ReactNode; detalhe?: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-xl border border-borda bg-cartao p-4">
+    <div className="min-w-0 rounded-xl border border-borda bg-cartao relevo p-4">
       <dt className="text-sm text-secundario">{nome}</dt>
-      <dd className="mt-1 text-xl font-semibold wrap-anywhere">{valor}</dd>
+      <dd className="mt-1 text-xl font-bold wrap-anywhere">{valor}</dd>
       {detalhe && <dd className="mt-1 text-xs text-secundario">{detalhe}</dd>}
     </div>
   );
@@ -174,9 +196,9 @@ export function Indicador({ nome, valor, detalhe }: { nome: string; valor: React
 /** Escolha entre poucas opções, sempre à vista. */
 export function Alternador<T extends string>({ rotulo, opcoes, valor, aoMudar, className = '' }: { rotulo: string; opcoes: readonly (readonly [T, string])[]; valor: T; aoMudar: (valor: T) => void; className?: string }) {
   return (
-    <div role="group" aria-label={rotulo} className={`inline-flex rounded-lg border border-borda bg-cartao p-1 ${className}`}>
+    <div role="group" aria-label={rotulo} className={`inline-flex rounded-full border border-borda bg-cartao p-1 ${className}`}>
       {opcoes.map(([v, nome]) => (
-        <button key={v} type="button" aria-pressed={v === valor} onClick={() => aoMudar(v)} className="min-h-9 rounded-md px-3 text-sm text-secundario aria-pressed:bg-destaque aria-pressed:text-sobre-destaque">
+        <button key={v} type="button" aria-pressed={v === valor} onClick={() => aoMudar(v)} className="min-h-9 rounded-full px-4 text-sm text-secundario aria-pressed:bg-destaque aria-pressed:text-sobre-destaque">
           {nome}
         </button>
       ))}
@@ -212,7 +234,8 @@ export function Interruptor({ rotulo, detalhe, ligado, aoMudar }: { rotulo: stri
 export function Dialogo({ titulo, larga = false, aoFechar, children }: { titulo: string; larga?: boolean; aoFechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  // No efeito de layout, a janela ainda está na página ao fechar, e o navegador devolve o foco a quem a abriu.
+  useLayoutEffect(() => {
     const dialogo = ref.current;
     dialogo?.showModal();
     dialogo?.querySelector<HTMLElement>('[data-foco]')?.focus();
@@ -226,7 +249,7 @@ export function Dialogo({ titulo, larga = false, aoFechar, children }: { titulo:
         e.preventDefault();
         aoFechar();
       }}
-      className={`m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-borda bg-cartao p-6 text-texto backdrop:bg-black/60 ${larga ? 'w-[min(64rem,calc(100vw-2rem))]' : 'w-[min(36rem,calc(100vw-2rem))]'}`}
+      className={`m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-borda bg-cartao relevo p-6 text-texto backdrop:bg-black/60 ${larga ? 'w-[min(64rem,calc(100vw-2rem))]' : 'w-[min(36rem,calc(100vw-2rem))]'}`}
     >
       <h2 id={id} className="mb-3 text-lg font-semibold">
         {titulo}

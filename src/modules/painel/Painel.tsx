@@ -6,11 +6,11 @@ import { usePlanner } from '@/app/contexto';
 import { listar } from '@/data/repositorio';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
-import type { Item } from '@/modules/agenda/itens';
+import { COMPROMISSOS } from '@/modules/agenda/itens';
 import { useItens } from '@/modules/agenda/useItens';
 import { ItemCurto } from '@/modules/calendarios/ItemCurto';
 import { gravarPreferencia } from '@/modules/configuracoes/preferencias';
-import { formatarDinheiro, mesDe, resumir } from '@/modules/financas/financas';
+import { contasProximas, formatarDinheiro, mesDe, resumir } from '@/modules/financas/financas';
 import { useFinancas } from '@/modules/financas/useFinancas';
 import { PerguntaDeHoje } from '@/modules/autoconhecimento/Autoconhecimento';
 import { EmAndamento } from '@/modules/biblioteca/Biblioteca';
@@ -24,28 +24,29 @@ import { filtrar, paraNota } from '@/modules/notas/notas';
 import { LinhaDeTarefa } from '@/modules/tarefas/LinhaDeTarefa';
 import { atrasada, type Tarefa } from '@/modules/tarefas/tarefas';
 import { useTarefas } from '@/modules/tarefas/useTarefas';
-import { dataLonga, diaCurto, diasEntre, fimDoMes, formatar, inicioDoMes, maiuscula, segundaDe, semana, somarDias } from '@/shared/datas';
+import { diaCurto, diasEntre, fimDoMes, formatar, inicioDoMes, segundaDe, semana, somarDias } from '@/shared/datas';
 import { gravarLista, lerLista } from '@/shared/listas';
 import { Botao, Cartao, Dialogo, Interruptor, Pagina } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { useRegistro } from '@/shared/useRegistro';
+import { Saudacao } from './Saudacao';
 
 /** Cartões do painel, na ordem inicial. */
-const CARTOES: readonly { id: string; nome: string; modulo: string | null; Conteudo: () => ReactNode }[] = [
+const CARTOES: readonly { id: string; nome: string; para?: string; modulo: string | null; Conteudo: () => ReactNode }[] = [
   { id: 'atalhos', nome: 'Criar rapidamente', modulo: null, Conteudo: Atalhos },
-  { id: 'compromissos', nome: 'Próximos compromissos', modulo: null, Conteudo: Compromissos },
-  { id: 'hoje', nome: 'Tarefas de hoje', modulo: 'projetos', Conteudo: TarefasDeHoje },
-  { id: 'atrasadas', nome: 'Tarefas atrasadas', modulo: 'projetos', Conteudo: TarefasAtrasadas },
-  { id: 'semana', nome: 'Prioridades da semana', modulo: 'semana', Conteudo: PrioridadesDaSemana },
-  { id: 'habitos', nome: 'Hábitos de hoje', modulo: 'habitos', Conteudo: Habitos },
-  { id: 'contas', nome: 'Contas próximas do vencimento', modulo: 'financas', Conteudo: ContasProximas },
-  { id: 'metas', nome: 'Metas em andamento', modulo: 'metas', Conteudo: MetasEmAndamento },
-  { id: 'financas', nome: 'Finanças do mês', modulo: 'financas', Conteudo: FinancasDoMes },
-  { id: 'casa', nome: 'Casa hoje', modulo: 'casa', Conteudo: CasaHoje },
-  { id: 'pergunta', nome: 'Pergunta do dia', modulo: 'autoconhecimento', Conteudo: PerguntaDoPainel },
-  { id: 'biblioteca', nome: 'Lendo e vendo', modulo: 'biblioteca', Conteudo: EmAndamento },
-  { id: 'memorias', nome: 'Neste dia', modulo: 'memorias', Conteudo: MemoriasDeHoje },
-  { id: 'notas', nome: 'Notas', modulo: 'notas', Conteudo: Notas },
+  { id: 'compromissos', nome: 'Próximos compromissos', para: '/dia', modulo: null, Conteudo: Compromissos },
+  { id: 'hoje', nome: 'Tarefas de hoje', para: '/projetos', modulo: 'projetos', Conteudo: TarefasDeHoje },
+  { id: 'atrasadas', nome: 'Tarefas atrasadas', para: '/projetos', modulo: 'projetos', Conteudo: TarefasAtrasadas },
+  { id: 'semana', nome: 'Prioridades da semana', para: '/semana', modulo: 'semana', Conteudo: PrioridadesDaSemana },
+  { id: 'habitos', nome: 'Hábitos de hoje', para: '/habitos', modulo: 'habitos', Conteudo: Habitos },
+  { id: 'contas', nome: 'Contas próximas do vencimento', para: '/financas/contas', modulo: 'financas', Conteudo: ContasProximas },
+  { id: 'metas', nome: 'Metas em andamento', para: '/metas', modulo: 'metas', Conteudo: MetasEmAndamento },
+  { id: 'financas', nome: 'Finanças do mês', para: '/financas/resumo', modulo: 'financas', Conteudo: FinancasDoMes },
+  { id: 'casa', nome: 'Casa hoje', para: '/casa', modulo: 'casa', Conteudo: CasaHoje },
+  { id: 'pergunta', nome: 'Pergunta do dia', para: '/autoconhecimento', modulo: 'autoconhecimento', Conteudo: PerguntaDoPainel },
+  { id: 'biblioteca', nome: 'Lendo e vendo', para: '/biblioteca', modulo: 'biblioteca', Conteudo: EmAndamento },
+  { id: 'memorias', nome: 'Neste dia', para: '/memorias', modulo: 'memorias', Conteudo: MemoriasDeHoje },
+  { id: 'notas', nome: 'Notas', para: '/notas', modulo: 'notas', Conteudo: Notas },
 ];
 
 function useCartoes() {
@@ -57,26 +58,68 @@ function useCartoes() {
 
 export function Painel() {
   const { preferencias } = usePlanner();
-  const hoje = useHoje();
   const [personalizando, setPersonalizando] = useState(false);
   const visiveis = useCartoes().filter((c) => !preferencias.painel_ocultos.includes(c.id));
   return (
-    <Pagina larga titulo="Painel" descricao={maiuscula(dataLonga(hoje))}
+    <Pagina larga titulo="Painel" descricao="O que importa agora, em um só lugar."
       acoes={
         <Botao onClick={() => setPersonalizando(true)}>
           <SlidersHorizontal size={18} aria-hidden /> Personalizar
         </Botao>
       }
     >
+      <Saudacao />
+      <PrimeirosPassos />
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        {visiveis.map(({ id, nome, Conteudo }) => (
-          <Cartao key={id} titulo={nome}>
-            <Conteudo />
-          </Cartao>
+        {visiveis.map(({ id, nome, para, Conteudo }) => (
+          // Os atalhos ocupam a linha toda: são poucos e baixos, e ao lado de outro cartão deixariam um vão.
+          <div key={id} className={id === 'atalhos' ? 'lg:col-span-2' : ''}>
+            <Cartao titulo={nome} para={id === 'compromissos' && preferencias.modulos_desligados.includes('dia') ? undefined : para}>
+              <Conteudo />
+            </Cartao>
+          </div>
         ))}
       </div>
       {personalizando && <Personalizar aoFechar={() => setPersonalizando(false)} />}
     </Pagina>
+  );
+}
+
+const SINAIS_DE_USO = ['tarefas', 'eventos', 'habitos', 'metas', 'notas', 'transacoes'] as const;
+
+/** Só aparece enquanto o planner está vazio: três começos possíveis, cada um a um toque. */
+function PrimeirosPassos() {
+  const { banco, preferencias } = usePlanner();
+  const { criar, abrirFicha } = useEditor();
+  const hoje = useHoje();
+  const vazio = useLiveQuery(async () => (await Promise.all(SINAIS_DE_USO.map((entidade) => banco.registros.where({ entidade }).count()))).every((n) => n === 0), [banco]);
+  if (!vazio) return null;
+  const ligado = (m: string) => !preferencias.modulos_desligados.includes(m);
+  const passos = [
+    { nome: 'Anote algo para fazer hoje', acao: 'Nova tarefa', agir: () => criar('tarefa', { data: hoje }) },
+    { nome: 'Marque um compromisso', acao: 'Novo evento', agir: () => criar('evento', { data: hoje }) },
+    ...(ligado('habitos') ? [{ nome: 'Escolha um hábito para acompanhar', acao: 'Novo hábito', agir: () => abrirFicha('habitos') }] : []),
+  ];
+  return (
+    <div className="mb-4">
+      <Cartao titulo="Comece por aqui">
+        <ol className="grid gap-3 lg:grid-cols-3">
+          {passos.map((p, i) => (
+            <li key={p.acao} className="flex items-center justify-between gap-3 rounded-xl border border-borda bg-fundo p-4">
+              <span className="min-w-0">
+                <span className="text-secundario">{i + 1}.</span> {p.nome}
+              </span>
+              <Botao aria-label={`${p.nome}: ${p.acao}`} className="shrink-0" onClick={p.agir}>
+                Começar
+              </Botao>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 text-sm text-secundario">
+          Não vai usar tudo? Em <Link to="/configuracoes" className="text-destaque-texto underline">Configurações</Link> dá para desligar módulos e deixar o menu menor.
+        </p>
+      </Cartao>
+    </div>
   );
 }
 
@@ -138,9 +181,6 @@ function Atalhos() {
 }
 
 const Vazio = ({ children }: { children: ReactNode }) => <p className="text-sm text-secundario">{children}</p>;
-
-/** Contas, prazos e tarefas têm cartões próprios. */
-const COMPROMISSOS = new Set<Item['tipo']>(['evento', 'externo', 'consulta', 'treino', 'viagem']);
 
 function Compromissos() {
   const hoje = useHoje();
@@ -252,11 +292,7 @@ function ContasProximas() {
   const hoje = useHoje();
   const dados = useFinancas();
   if (!dados) return null;
-  const limite = somarDias(hoje, 7);
-  const proximas = [
-    ...dados.contas.flatMap((c) => (c.paga || !c.data || c.data > limite ? [] : [{ chave: c.id, nome: c.titulo, data: c.data, valor: c.valor }])),
-    ...dados.faturas.flatMap((f) => (f.paga || f.vencimento > limite ? [] : [{ chave: `${f.cartao.id}-${f.mes}`, nome: `Fatura ${f.cartao.titulo}`, data: f.vencimento, valor: f.valor }])),
-  ].sort((a, b) => a.data.localeCompare(b.data));
+  const proximas = contasProximas(dados, hoje);
   if (proximas.length === 0) return <Vazio>Nada vence nos próximos sete dias.</Vazio>;
   const quando = (d: string) => {
     const n = diasEntre(hoje, d);

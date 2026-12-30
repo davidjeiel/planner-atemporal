@@ -122,7 +122,8 @@ test('com a atualização automática ligada, o que o Muse grava na planilha che
   await expect(estado(page, 'Sincronizado')).toBeVisible({ timeout: 10_000 });
   await page.reload();
   await page.goto('./#/biblioteca/ler');
-  await estado(page, 'Conectar ao Google').click();
+  // Recarregar pode pegar a última preferência ainda na fila; aí o estado diz também "1 por enviar".
+  await page.getByRole('button', { name: /^Conectar ao Google/ }).filter({ visible: true }).click();
   await expect(page.getByRole('button', { name: /^Livro do Muse/ })).toBeVisible();
   await page.goto('./#/configuracoes');
   await expect(cartao).toContainText('1 sugestão nova para ler');

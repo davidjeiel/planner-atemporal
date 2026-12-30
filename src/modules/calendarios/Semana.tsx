@@ -16,6 +16,7 @@ import { GradeDeHoras } from './GradeDeHoras';
 import { LinkDaReflexao } from './LinkDaReflexao';
 import { Navegador, SaltarPara } from './Navegador';
 import { BLOCOS, Planejamento } from './Planejamento';
+import { Visoes } from './Visoes';
 
 export function Semana() {
   const { preferencias } = usePlanner();
@@ -40,6 +41,7 @@ export function Semana() {
         </Navegador>
       }
     >
+      <Visoes atual="semana" dia={referencia} hoje={hoje} />
       {!larga && (
         <div className="mb-3 grid gap-3">
           <Alternador rotulo="Forma de ver a semana" valor={modo} aoMudar={setModo} opcoes={[['dia', 'Um dia'], ['semana', 'Sete dias']]} className="justify-self-start" />

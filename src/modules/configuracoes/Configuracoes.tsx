@@ -16,6 +16,7 @@ import { GoogleCalendar } from './GoogleCalendar';
 import { gravarPreferencia } from './preferencias';
 
 const DESTAQUES = [
+  ['Lagoa', '#277E84'],
   ['Areia', '#C0A080'],
   ['Sálvia', '#8FAE8B'],
   ['Névoa', '#7FA3C7'],

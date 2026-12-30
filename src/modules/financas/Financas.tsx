@@ -283,7 +283,7 @@ export function Lancamentos() {
           )}
           <div className="grid gap-4">
             {dias.map((d) => (
-              <section key={d} aria-label={dataCurta(d)} className="rounded-xl border border-borda bg-cartao p-3">
+              <section key={d} aria-label={dataCurta(d)} className="rounded-xl border border-borda bg-cartao relevo p-3">
                 <h3 className="px-2 text-sm text-secundario">
                   {diaCurto(d)}, {dataCurta(d)}
                 </h3>

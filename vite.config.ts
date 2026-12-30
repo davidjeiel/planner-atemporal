@@ -59,8 +59,8 @@ export default defineConfig(({ mode }) => {
           start_url: '.',
           scope: '.',
           display: 'standalone',
-          background_color: '#121316',
-          theme_color: '#121316',
+          background_color: '#1b213b',
+          theme_color: '#1b213b',
           categories: ['productivity', 'lifestyle'],
           shortcuts: [
             { name: 'Hoje', url: './#/dia', icons: [{ src: 'icone-192.png', sizes: '192x192', type: 'image/png' }] },

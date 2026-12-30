@@ -68,7 +68,7 @@ function ListaDeObras({ obras }: { obras: readonly Obra[] }) {
         const p = percentual(o);
         return (
           <li key={o.id}>
-            <button type="button" onClick={() => abrirFicha('biblioteca', o.id)} className="flex h-full w-full flex-col rounded-xl border border-borda bg-cartao p-4 text-left hover:border-secundario">
+            <button type="button" onClick={() => abrirFicha('biblioteca', o.id)} className="flex h-full w-full flex-col rounded-xl border border-borda bg-cartao relevo p-4 text-left hover:border-secundario">
               <span className="font-medium wrap-anywhere">{o.titulo || 'Sem título'}</span>
               <span className="text-sm text-secundario">{[TIPOS_DE_OBRA[o.tipo], o.autor, o.categoria].filter(Boolean).join(' · ')}</span>
               <span className="mt-2 flex flex-wrap items-center gap-2 text-sm">

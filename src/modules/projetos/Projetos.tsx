@@ -36,7 +36,7 @@ export function Projetos() {
             const percentual = doProjeto.length > 0 ? (feitas / doProjeto.length) * 100 : 0;
             const vencido = p.situacao === 'ativo' && p.data !== null && p.data < hoje;
             return (
-              <li key={p.id} className="flex flex-col rounded-xl border border-borda bg-cartao p-5">
+              <li key={p.id} className="flex flex-col rounded-xl border border-borda bg-cartao relevo p-5">
                 <h2 className="font-semibold wrap-anywhere">{p.titulo || 'Sem título'}</h2>
                 <p className={`mt-1 mb-3 text-sm ${vencido ? 'text-erro' : 'text-secundario'}`}>
                   {[SITUACOES_DO_PROJETO[p.situacao], p.data && `${vencido ? 'venceu em' : 'prazo'} ${dataCurta(p.data)}`, p.area].filter(Boolean).join(' · ')}

@@ -162,7 +162,7 @@ test('muda a ordem do menu e a mantém', async ({ page, isMobile }) => {
   await page.getByRole('button', { name: 'Subir Hábitos' }).click();
   await expect(page.getByRole('region', { name: 'Realizar' }).getByRole('listitem')).toHaveText([/Tarefas e projetos/, /Hábitos/, /Metas/]);
   await page.reload();
-  if (isMobile) await page.getByRole('button', { name: 'Mais' }).click();
+  if (isMobile) await page.getByRole('button', { name: 'Mais', exact: true }).click();
   const links = page.getByRole('list').filter({ has: page.getByRole('link', { name: 'Metas' }), visible: true }).last().getByRole('link');
   await expect(links).toHaveText([/Tarefas e projetos/, /Hábitos/, /Metas/]);
 });

@@ -9,7 +9,7 @@ import { fusoValido } from '@/shared/datas';
 /** Cada preferência é um registro próprio, para uma mudança não carregar as outras. */
 const FORMATOS = {
   tema: z.enum(['escuro', 'claro']).catch('escuro'),
-  destaque: z.string().regex(COR_VALIDA).catch('#C0A080'),
+  destaque: z.string().regex(COR_VALIDA).catch('#277E84'),
   modulos_desligados: z.array(z.string()).catch([]),
   menu_ordem: z.array(z.string()).catch([]),
   inicio_semana: z.union([z.literal(0), z.literal(1)]).catch(1),

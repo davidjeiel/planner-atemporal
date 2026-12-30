@@ -14,6 +14,7 @@ import { AreaDeArrasto } from './Arrasto';
 import { GradeDeHoras } from './GradeDeHoras';
 import { Navegador, SaltarPara } from './Navegador';
 import { RegistroDoDia } from './RegistroDoDia';
+import { Visoes } from './Visoes';
 
 export function Dia() {
   const { banco, preferencias } = usePlanner();
@@ -32,6 +33,7 @@ export function Dia() {
         </Navegador>
       }
     >
+      <Visoes atual="dia" dia={dia} hoje={hoje} />
       <AreaDeArrasto>
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="grid min-w-0 gap-4">

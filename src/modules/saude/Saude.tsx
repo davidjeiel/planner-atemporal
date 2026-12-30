@@ -70,7 +70,7 @@ export function Treinos() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
         {dias.map((d) => (
-          <section key={d} aria-label={dataCurta(d)} className="min-w-0 rounded-xl border border-borda bg-cartao p-3">
+          <section key={d} aria-label={dataCurta(d)} className="min-w-0 rounded-xl border border-borda bg-cartao relevo p-3">
             <div className="mb-2 flex items-center justify-between">
               <h3 className={`text-sm ${d === hoje ? 'font-semibold text-destaque-texto' : 'text-secundario'}`}>
                 {diaCurto(d)}, {formatar(d, 'dd/MM')}

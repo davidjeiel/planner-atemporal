@@ -136,6 +136,9 @@ function comparar(a: Item, b: Item): number {
   );
 }
 
+/** O que tem hora ou lugar marcado. Contas, prazos e tarefas ficam à parte. */
+export const COMPROMISSOS: ReadonlySet<Item['tipo']> = new Set<Item['tipo']>(['evento', 'externo', 'consulta', 'treino', 'viagem']);
+
 /** Um item de vários dias aparece em cada um deles. */
 export function porDia(itens: readonly Item[], inicio: Dia, fim: Dia): Map<Dia, Item[]> {
   const mapa = new Map<Dia, Item[]>();

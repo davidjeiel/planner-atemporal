@@ -2,7 +2,7 @@ import type { BancoLocal, Registro } from '@/data/banco';
 import type { Valor } from '@/data/esquema';
 import { base, dia, idDerivado, numero, texto, umDe } from '@/data/leitura';
 import { excluir, salvar } from '@/data/repositorio';
-import { fimDoMes, somarMeses, type Dia } from '@/shared/datas';
+import { fimDoMes, somarDias, somarMeses, type Dia } from '@/shared/datas';
 import { simplificar } from '@/shared/texto';
 
 /** 2027-03 */
@@ -274,6 +274,15 @@ export function faturas(cartoes: readonly CartaoDeCredito[], transacoes: readonl
         }),
     )
     .sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+}
+
+/** Contas e faturas em aberto, vencidas ou que vencem em até sete dias. */
+export function contasProximas({ contas, faturas: abertas }: { contas: readonly Conta[]; faturas: readonly Fatura[] }, hoje: Dia) {
+  const limite = somarDias(hoje, 7);
+  return [
+    ...contas.flatMap((c) => (c.paga || !c.data || c.data > limite ? [] : [{ chave: c.id, nome: c.titulo, data: c.data, valor: c.valor }])),
+    ...abertas.flatMap((f) => (f.paga || f.vencimento > limite ? [] : [{ chave: `${f.cartao.id}-${f.mes}`, nome: `Fatura ${f.cartao.titulo}`, data: f.vencimento, valor: f.valor }])),
+  ].sort((a, b) => a.data.localeCompare(b.data));
 }
 
 export const marcarFatura = (banco: BancoLocal, f: Fatura, paga: boolean, hoje: Dia) =>

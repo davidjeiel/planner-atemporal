@@ -26,7 +26,7 @@ Toque em uma tela para ver um exemplo de uso. As gravações usam dados inventad
 
 1. Toque em **Entrar com Google** e mantenha marcada a permissão do Drive. A janela do Google não aparece nesta gravação.
 2. O planner começa vazio: nenhuma tela traz dados de exemplo.
-3. Escolha as telas no menu lateral. O botão no alto dele o recolhe.
+3. Escolha as telas no menu lateral: **Agenda** reúne dia, semana, mês e ano. O botão no alto do menu o recolhe.
 
 Mais no manual: [Entrar](docs/manual.md#entrar).
 
@@ -313,7 +313,7 @@ Mais no manual: [Cópias de segurança](docs/manual.md#cópias-de-segurança).
 
 <img src="docs/gifs/celular.gif" alt="No celular, um hábito é marcado, uma tarefa é criada pelo botão mais e outra tela é aberta pelo menu Mais" width="320">
 
-1. As telas principais ficam na barra de baixo; as demais, em **Mais**.
+1. As telas principais ficam na barra de baixo, com **Criar** no meio; as demais, em **Mais**.
 2. O botão **+** cria qualquer registro.
 3. O planner pode ser instalado como aplicativo.
 
