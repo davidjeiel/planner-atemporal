@@ -30,7 +30,7 @@ export function GradeDeHoras({ dias, itens, hoje, comHoras = true }: { dias: rea
   const colunas = { gridTemplateColumns: `${comHoras ? '3rem' : ''} repeat(${dias.length}, minmax(${varios ? '7rem' : '0'}, 1fr))` };
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-borda bg-cartao relevo" role="region" aria-label="Agenda">
+    <div className="overflow-x-auto overflow-y-hidden rounded-xl border border-borda bg-cartao relevo" role="region" aria-label="Agenda">
       <div style={{ minWidth: larguraMinima }}>
         <div className="grid" style={colunas}>
           {comHoras && <div />}
