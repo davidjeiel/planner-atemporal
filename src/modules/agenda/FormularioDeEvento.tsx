@@ -4,7 +4,8 @@ import { usePlanner } from '@/app/contexto';
 import { excluir } from '@/data/repositorio';
 import { Ausente, EmConflito } from '@/modules/tarefas/FormularioDeTarefa';
 import { diaDaSemana, diasEntre, diaValido, horaValida, minutos, somarDias, somarMinutos } from '@/shared/datas';
-import { AreaDeTexto, Aviso, Botao, Campo, Interruptor, Selecao } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { Aviso, Botao, Campo, Interruptor, Selecao } from '@/shared/ui';
 import { BotaoExcluir } from '@/shared/ui/BotaoExcluir';
 import { cancelarOcorrencia, salvarEvento, salvarOcorrencia, type DadosDoEvento } from './acoes';
 import type { Padroes } from './contextoEditor';
@@ -145,7 +146,7 @@ function Formulario({ inicial, novo, ocorrencia, aoFechar }: { inicial: Evento; 
         />
       )}
       <Campo rotulo="Local" value={e.local} onChange={(ev) => mudar({ local: ev.target.value })} />
-      <AreaDeTexto rotulo="Descrição" value={e.descricao} onChange={(ev) => mudar({ descricao: ev.target.value })} />
+      <EditorDeTexto rotulo="Descrição" value={e.descricao} onChange={(ev) => mudar({ descricao: ev.target.value })} />
       {preferencias.google_agenda && (
         <Interruptor rotulo="Título genérico no Google" detalhe='No Google Calendar aparece só "Compromisso", sem local nem descrição.' ligado={e.privado} aoMudar={(privado) => mudar({ privado })} />
       )}

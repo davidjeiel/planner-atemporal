@@ -3,6 +3,7 @@ import type { NomeEntidade, Valor } from '@/data/esquema';
 import { nomeDoPeriodo, nomeDoSemestre } from '@/modules/reflexoes/periodos';
 import { tituloDasMedidas } from '@/modules/saude/medidas';
 import { dataCurta } from '@/shared/datas';
+import { textoPuro } from '@/shared/escrita/formatado';
 import { simplificar } from '@/shared/texto';
 
 /** Entidades que o usuário escreve. Preferências e vínculos ficam de fora. */
@@ -39,7 +40,7 @@ const NAO_TEXTO = new Set([
 
 /** Junta o que foi escrito em qualquer campo, inclusive listas. */
 function textos(valor: Valor | undefined): string[] {
-  if (typeof valor === 'string') return [valor];
+  if (typeof valor === 'string') return [textoPuro(valor)];
   if (Array.isArray(valor)) return valor.flatMap(textos);
   if (valor !== null && typeof valor === 'object') return Object.entries(valor).flatMap(([c, v]) => (c === 'id' ? [] : textos(v)));
   return [];

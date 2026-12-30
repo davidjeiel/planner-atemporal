@@ -5,6 +5,7 @@ import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { dataCurta, fimDoMes, formatar, inicioDoMes, somarDias, somarMeses } from '@/shared/datas';
 import { Grafico } from '@/shared/graficos';
+import { TextoFormatado } from '@/shared/escrita/TextoFormatado';
 import { Botao, Cartao, Indicador, Pagina, Vazio } from '@/shared/ui';
 import { desempenho, estadoDoDia, FREQUENCIAS, NOMES_DOS_ESTADOS, sequencias } from './habitos';
 import { MapaDeCalor } from './MapaDeCalor';
@@ -93,7 +94,7 @@ export function PaginaDoHabito() {
         </Cartao>
         {h.notas && (
           <Cartao titulo="Notas">
-            <p className="whitespace-pre-wrap">{h.notas}</p>
+            <TextoFormatado valor={h.notas} />
           </Cartao>
         )}
       </div>

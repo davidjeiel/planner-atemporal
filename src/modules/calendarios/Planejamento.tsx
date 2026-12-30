@@ -6,7 +6,8 @@ import { idDerivado } from '@/data/leitura';
 import { somarMeses, type Dia } from '@/shared/datas';
 import { gravarLista, lerLista, type ItemDeLista } from '@/shared/listas';
 import { simplificar } from '@/shared/texto';
-import { AreaDeTexto, Aviso, Botao, Campo, Cartao } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { Aviso, Botao, Campo, Cartao } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { useRegistro } from '@/shared/useRegistro';
 
@@ -64,7 +65,7 @@ export function Planejamento({ id, inicio, blocos }: { id: string; inicio: Dia; 
           {'textos' in b && (
             <div className="grid gap-3">
               {b.textos.map(([campo, rotulo]) => (
-                <AreaDeTexto key={campo} rotulo={rotulo} {...ligar(campo)} />
+                <EditorDeTexto key={campo} rotulo={rotulo} {...ligar(campo)} />
               ))}
             </div>
           )}

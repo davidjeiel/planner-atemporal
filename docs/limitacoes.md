@@ -5,7 +5,7 @@
 - Os dados no aparelho não são criptografados. Quem usa o mesmo perfil do navegador pode vê-los.
 - Outros sites publicados no mesmo endereço `usuario.github.io` compartilham o armazenamento do navegador. Não publique ali código em que você não confia.
 - O GitHub Pages não permite cabeçalhos de segurança. A política da página cobre scripts e conexões, mas não impede que o site seja exibido dentro de outro.
-- Cada campo de texto aceita até 50 mil caracteres.
+- Cada campo de texto aceita até 50 mil caracteres, contando os códigos da formatação.
 - O histórico de versões cresce sem compactação automática. O [limite do Google](https://support.google.com/drive/answer/37603) é de 10 milhões de células por planilha; dez anos de uso intenso, simulados, ocupam perto de 1 milhão, sem contar as versões de cada edição.
 - A cópia guardada no Drive e o JSON levam só os vínculos das fotos e dos arquivos. Para levar o conteúdo, use **Exportar tudo com fotos**.
 - As cópias guardam o estado atual dos registros, e não as versões antigas, que continuam na planilha. O CSV não pode ser restaurado.

@@ -28,7 +28,7 @@ test('entra, escreve uma nota e a vê em outro aparelho', async ({ page, browser
   const pagina = await outro.newPage();
   await entrar(pagina);
   await pagina.getByRole('link', { name: /Lista da feira/ }).click();
-  await expect(pagina.getByLabel('Texto')).toHaveValue('=SOMA(1;2) <img src=x onerror=alert(1)>');
+  await expect(pagina.getByLabel('Texto')).toHaveText('=SOMA(1;2) <img src=x onerror=alert(1)>');
   await expect(pagina.getByLabel(/Etiquetas/)).toHaveValue('casa, compras');
   await outro.close();
   expect(erros).toEqual([]);

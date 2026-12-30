@@ -11,7 +11,9 @@ import { paraProjeto } from '@/modules/projetos/projetos';
 import { LinhaDeTarefa } from '@/modules/tarefas/LinhaDeTarefa';
 import { useTarefas } from '@/modules/tarefas/useTarefas';
 import { dataCurta } from '@/shared/datas';
-import { AreaDeTexto, Aviso, BarraDeProgresso, Botao, Campo, Cartao, Pagina, Vazio } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { TextoFormatado } from '@/shared/escrita/TextoFormatado';
+import { Aviso, BarraDeProgresso, Botao, Campo, Cartao, Pagina, Vazio } from '@/shared/ui';
 import { concluirMeta, repetirMeta } from './acoes';
 import { nomeDoPeriodoDaMeta } from './Metas';
 import { periodoSeguinte, TIPOS_DE_META, type Etapa, type Meta } from './metas';
@@ -74,10 +76,10 @@ export function PaginaDaMeta() {
           {m.criterio && (
             <>
               <p className="mt-4 text-sm text-secundario">Como vou saber que consegui</p>
-              <p className="whitespace-pre-wrap">{m.criterio}</p>
+              <TextoFormatado valor={m.criterio} />
             </>
           )}
-          {m.descricao && <p className="mt-4 whitespace-pre-wrap">{m.descricao}</p>}
+          {m.descricao && <TextoFormatado valor={m.descricao} className="mt-4" />}
           {m.tipo !== 'longo' && (
             <Botao className="mt-4" onClick={() => void repetir()}>
               Repetir em {nomeDoPeriodoDaMeta(periodoSeguinte(m.periodo))}
@@ -206,7 +208,7 @@ function Revisoes({ meta }: { meta: Meta }) {
           setTexto('');
         }}
       >
-        <AreaDeTexto rotulo="O que avançou e o que muda daqui para a frente" value={texto} onChange={(e) => setTexto(e.target.value)} />
+        <EditorDeTexto rotulo="O que avançou e o que muda daqui para a frente" value={texto} onChange={(e) => setTexto(e.target.value)} />
         <Botao type="submit" disabled={!texto.trim()} className="justify-self-end">
           Registrar revisão
         </Botao>
@@ -216,7 +218,7 @@ function Revisoes({ meta }: { meta: Meta }) {
           <li key={r.id} className="flex items-start gap-1 border-t border-borda pt-2">
             <div className="min-w-0 flex-1">
               <p className="text-xs text-secundario">{dataCurta(r.data)}</p>
-              <p className="wrap-anywhere whitespace-pre-wrap">{r.texto}</p>
+              <TextoFormatado valor={r.texto} />
             </div>
             <button type="button" aria-label={`Remover revisão de ${dataCurta(r.data)}`} onClick={() => void gravar(meta.revisoes.filter((x) => x.id !== r.id))} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-secundario hover:text-texto">
               <X size={16} aria-hidden />

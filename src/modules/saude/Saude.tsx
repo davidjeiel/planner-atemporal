@@ -11,6 +11,7 @@ import { Navegador, SaltarPara } from '@/modules/calendarios/Navegador';
 import { gravarPreferencia } from '@/modules/configuracoes/preferencias';
 import { dataCurta, diaCurto, diaValido, formatar, inicioDaSemana, sequencia, somarDias, type Dia } from '@/shared/datas';
 import { Grafico } from '@/shared/graficos';
+import { textoPuro } from '@/shared/escrita/formatado';
 import { Abas, Botao, Cartao, Interruptor, Pagina, Selecao, Vazio } from '@/shared/ui';
 import {
   copiarSemanaDeTreinos, cuidadosDoDia, evolucao, marcarCuidado, paraConsulta, paraRegistroDeSaude, paraTreino, SITUACOES_DA_CONSULTA, TIPOS_DE_CONSULTA,
@@ -265,7 +266,7 @@ function Medida({ nome, lista }: { nome: string; lista: readonly RegistroDeSaude
           <li key={r.id}>
             <button type="button" onClick={() => abrirFicha('registros_saude', r.id)} className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2 text-left text-sm hover:bg-fundo">
               <span className="text-secundario">{[r.data && dataCurta(r.data), r.hora].filter(Boolean).join(', ')}</span>
-              <span className="min-w-0 text-right wrap-anywhere">{[r.valor, r.unidade].filter(Boolean).join(' ') || r.notas.slice(0, 60)}</span>
+              <span className="min-w-0 text-right wrap-anywhere">{[r.valor, r.unidade].filter(Boolean).join(' ') || textoPuro(r.notas).slice(0, 60)}</span>
             </button>
           </li>
         ))}

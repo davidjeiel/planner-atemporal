@@ -4,8 +4,10 @@
  *
  * Regra de evolução: colunas e entidades só podem ser ACRESCENTADAS, sempre ao
  * fim da lista. Ao mudar qualquer coisa aqui, aumente VERSAO_ESQUEMA.
+ * A versão 8 não tem coluna nova: ela marca os textos com formatação, que uma
+ * versão anterior do aplicativo mostraria como código.
  */
-export const VERSAO_ESQUEMA = 7;
+export const VERSAO_ESQUEMA = 8;
 
 export type Valor = string | number | boolean | null | Valor[] | { [chave: string]: Valor };
 export type TipoCampo = 'texto' | 'inteiro' | 'booleano' | 'json';

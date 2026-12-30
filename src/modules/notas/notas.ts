@@ -1,4 +1,5 @@
 import type { Registro } from '@/data/banco';
+import { textoPuro } from '@/shared/escrita/formatado';
 import { simplificar } from '@/shared/texto';
 
 export interface Nota {
@@ -33,7 +34,7 @@ export function filtrar(notas: readonly Nota[], busca: string, etiqueta: string 
     .filter((n) => !categoria || n.categoria === categoria)
     .filter((n) => !etiqueta || n.etiquetas.includes(etiqueta))
     .filter((n) => {
-      const alvo = simplificar([n.titulo, n.texto, n.categoria, ...n.etiquetas].join(' '));
+      const alvo = simplificar([n.titulo, textoPuro(n.texto), n.categoria, ...n.etiquetas].join(' '));
       return palavras.every((p) => alvo.includes(p));
     })
     .sort((a, b) => Number(b.fixada) - Number(a.fixada) || b.atualizadaEm.localeCompare(a.atualizadaEm));

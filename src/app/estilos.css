@@ -39,6 +39,21 @@
   --curva: rgb(150 166 226 / 0.45);
   /* O fundo da página, visto de dentro do azul-marinho. */
   --pagina: var(--fundo);
+  /* Cores que o usuário aplica aos textos: letra e marca-texto. */
+  --letra-cinza: #aeb7d6;
+  --letra-vermelho: #ff9f9f;
+  --letra-laranja: #ffb787;
+  --letra-amarelo: #ecc97c;
+  --letra-verde: #7fd6a9;
+  --letra-azul: #9bbeff;
+  --letra-roxo: #ccb8ff;
+  --letra-rosa: #ffa9cb;
+  --realce-amarelo: #4c4318;
+  --realce-laranja: #5c3a26;
+  --realce-verde: #1f4b40;
+  --realce-azul: #283d70;
+  --realce-roxo: #3e366f;
+  --realce-rosa: #553254;
   color-scheme: dark;
 }
 
@@ -71,6 +86,21 @@
   --barra: #eff2fa;
   --curva: #ffffff;
   --pagina: var(--fundo);
+  /* Cores que o usuário aplica aos textos: letra e marca-texto. */
+  --letra-cinza: #414a69;
+  --letra-vermelho: #8f1d1d;
+  --letra-laranja: #7d3a06;
+  --letra-amarelo: #5f3c02;
+  --letra-verde: #124d33;
+  --letra-azul: #1d478a;
+  --letra-roxo: #4f348f;
+  --letra-rosa: #832650;
+  --realce-amarelo: #f9e48f;
+  --realce-laranja: #f8d3b4;
+  --realce-verde: #b5e5d2;
+  --realce-azul: #bcd6f7;
+  --realce-roxo: #d6ccf5;
+  --realce-rosa: #f6cfe0;
   color-scheme: light;
 }
 
@@ -197,4 +227,84 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Texto escrito pelo usuário, igual no editor e na leitura. */
+.escrita {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.625;
+  & h3,
+  & h4 {
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  & h3 {
+    font-size: 1.25em;
+  }
+  & h4 {
+    font-size: 1.075em;
+  }
+  & :is(h3, h4, ul, ol, blockquote):not(:first-child) {
+    margin-top: 0.4em;
+  }
+  & :is(ul, ol) {
+    padding-left: 1.6em;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li::marker {
+    color: var(--secundario);
+  }
+  & blockquote {
+    border-left: 3px solid var(--contorno);
+    padding-left: 0.9em;
+  }
+  & a {
+    color: var(--destaque-texto);
+    text-decoration: underline;
+  }
+  & mark {
+    color: inherit;
+    border-radius: 0.2em;
+    background-color: var(--realce);
+    box-decoration-break: clone;
+  }
+  & span[data-cor] {
+    color: var(--letra);
+  }
+}
+[data-cor='cinza'] {
+  --letra: var(--letra-cinza);
+}
+[data-cor='vermelho'] {
+  --letra: var(--letra-vermelho);
+}
+[data-cor='laranja'] {
+  --letra: var(--letra-laranja);
+  --realce: var(--realce-laranja);
+}
+[data-cor='amarelo'] {
+  --letra: var(--letra-amarelo);
+  --realce: var(--realce-amarelo);
+}
+[data-cor='verde'] {
+  --letra: var(--letra-verde);
+  --realce: var(--realce-verde);
+}
+[data-cor='azul'] {
+  --letra: var(--letra-azul);
+  --realce: var(--realce-azul);
+}
+[data-cor='roxo'] {
+  --letra: var(--letra-roxo);
+  --realce: var(--realce-roxo);
+}
+[data-cor='rosa'] {
+  --letra: var(--letra-rosa);
+  --realce: var(--realce-rosa);
 }

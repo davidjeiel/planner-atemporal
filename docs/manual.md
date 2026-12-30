@@ -156,6 +156,15 @@ Procura em tudo o que você escreveu, em todos os módulos, com filtros de data 
 
 O texto é salvo enquanto você escreve. Use categorias e etiquetas para agrupar e fixe as mais importantes. A busca ignora acentos.
 
+## Formatar textos
+
+Os campos de texto longos, como o diário, as notas, as descrições e as reflexões, têm uma barra de formatação: negrito, itálico, sublinhado, tachado, cor do texto, marca-texto, cabeçalhos, listas, citação, link, limpar, desfazer e refazer. Em telas estreitas, parte dela fica no botão **Mais opções**.
+
+- Selecione um trecho e toque em um botão, ou toque antes de escrever.
+- No teclado, Ctrl+B, Ctrl+I, Ctrl+U e Ctrl+Z funcionam como em outros editores. "- " ou "1. " no começo da linha abre uma lista.
+- Cada cor tem uma versão para o tema claro e outra para o escuro. Por isso, um texto colado de outro lugar mantém negrito, listas e links, mas não as cores.
+- No Google Calendar e no CSV vai só o texto. Se a descrição de um evento mudar no Google, ela volta sem formatação.
+
 ## Conflitos
 
 Se a mesma nota for editada em dois aparelhos antes de sincronizar, o app une o que puder. Quando não puder, abra **Configurações** e escolha a versão de cada campo.

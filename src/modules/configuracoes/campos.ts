@@ -3,6 +3,7 @@ import { lerTrechos } from '@/modules/biblioteca/biblioteca';
 import { SITUACOES, type SituacaoDaTarefa } from '@/modules/tarefas/tarefas';
 import { NOMES_DAS_MEDIDAS } from '@/modules/saude/medidas';
 import { dataCurta, diaValido } from '@/shared/datas';
+import { textoComLinks } from '@/shared/escrita/formatado';
 import { lerLista } from '@/shared/listas';
 
 export const NOMES_DOS_CAMPOS: Record<string, string> = {
@@ -31,7 +32,8 @@ export function mostrar(campo: string, valor: Valor): string {
   if (valor === null) return '';
   if (campo === 'status') return valor === 'cancelado' ? 'Cancelada' : (SITUACOES[valor as SituacaoDaTarefa] ?? String(valor));
   if (typeof valor === 'string' && diaValido(valor)) return dataCurta(valor);
-  if (campo === 'trechos') return lerTrechos(valor).map((t) => t.texto).join('\n\n');
+  if (campo === 'trechos') return lerTrechos(valor).map((t) => textoComLinks(t.texto)).join('\n\n');
+  if (typeof valor === 'string') return textoComLinks(valor);
   const lista = lerLista(valor);
   if (lista.length > 0) return lista.map((i) => `${i.feito ? '☑' : '☐'} ${i.texto}`).join('\n');
   if (campo === 'favoritos' && typeof valor === 'object') return Object.values(valor).join('\n');

@@ -12,7 +12,10 @@ import { perguntaDoDia, type Pergunta } from '@/modules/perguntas/perguntas';
 import { usePerguntas } from '@/modules/perguntas/usePerguntas';
 import { dataCurta, dataEHora, type Dia } from '@/shared/datas';
 import { simplificar } from '@/shared/texto';
-import { Abas, AreaDeTexto, Aviso, Botao, Campo, Cartao, Dialogo, Pagina, Vazio } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { textoPuro } from '@/shared/escrita/formatado';
+import { TextoFormatado } from '@/shared/escrita/TextoFormatado';
+import { Abas, Aviso, Botao, Campo, Cartao, Dialogo, Pagina, Vazio } from '@/shared/ui';
 import { BotaoExcluir } from '@/shared/ui/BotaoExcluir';
 import { useRegistro } from '@/shared/useRegistro';
 import { ID_DO_PROPOSITO, idDaRespostaDoDia, paraRegistroPessoal, type RegistroPessoal, type TipoDeRegistro } from './autoconhecimento';
@@ -38,11 +41,11 @@ function Responder({ pergunta, dia, linhas = 6 }: { pergunta: Pick<Pergunta, 'id
   if (!pronto) return null;
   return (
     <>
-      <AreaDeTexto
+      <EditorDeTexto
         rotulo={pergunta.texto}
         destacado
         rows={linhas}
-        data-foco
+        foco
         value={typeof valores.texto === 'string' ? valores.texto : ''}
         onChange={(e) => alterar({ texto: e.target.value, tipo: 'resposta', titulo: pergunta.texto, pergunta_id: pergunta.id, tema: pergunta.tema })}
       />
@@ -130,7 +133,7 @@ function Respostas({ respostas }: { respostas: readonly RegistroPessoal[] }) {
           ) : (
             <>
               <p className="font-medium wrap-anywhere">{r.titulo}</p>
-              <p className="mt-1 wrap-anywhere whitespace-pre-wrap">{r.texto}</p>
+              <TextoFormatado valor={r.texto} className="mt-1" />
               <div className="mt-1 flex flex-wrap gap-2">
                 <Botao estilo="discreto" className="px-3" aria-label={`Editar a resposta de ${r.data ? dataCurta(r.data) : 'sem data'} a: ${r.titulo}`} onClick={() => setEditando(r.id)}>
                   Editar
@@ -150,7 +153,7 @@ export function HistoricoDeRespostas() {
   const todas = useRegistrosPessoais()?.filter((r) => r.tipo === 'resposta' && r.texto);
   if (!todas) return null;
   const alvo = simplificar(busca.trim());
-  const visiveis = todas.filter((r) => simplificar(`${r.titulo} ${r.texto} ${r.tema}`).includes(alvo)).sort(maisRecente);
+  const visiveis = todas.filter((r) => simplificar(`${r.titulo} ${textoPuro(r.texto)} ${r.tema}`).includes(alvo)).sort(maisRecente);
   return (
     <Moldura>
       {todas.length === 0 ? (
@@ -189,11 +192,14 @@ export function SobreMim() {
               <ul className="grid gap-2">
                 {lista.map((r) => (
                   <li key={r.id}>
-                    <button type="button" onClick={() => abrirFicha('autoconhecimento', r.id)} className="w-full rounded-lg border border-borda p-3 text-left hover:border-secundario">
-                      <span className="block font-medium wrap-anywhere">{r.titulo || 'Sem título'}</span>
-                      {r.texto && <span className="mt-1 block text-sm wrap-anywhere whitespace-pre-wrap text-secundario">{r.texto}</span>}
-                      {b.tipo === 'aprendizado' && r.data && <span className="mt-1 block text-xs text-secundario">{dataCurta(r.data)}</span>}
-                    </button>
+                    {/* O botão cobre o cartão, mas só o título é o nome dele; os links do texto ficam por cima. */}
+                    <div className="relative rounded-lg border border-borda p-3 hover:border-secundario [&_a]:relative [&_a]:z-10">
+                      <button type="button" onClick={() => abrirFicha('autoconhecimento', r.id)} className="block w-full text-left font-medium wrap-anywhere after:absolute after:inset-0">
+                        {r.titulo || 'Sem título'}
+                      </button>
+                      {r.texto && <TextoFormatado valor={r.texto} className="mt-1 text-sm text-secundario" />}
+                      {b.tipo === 'aprendizado' && r.data && <p className="mt-1 text-xs text-secundario">{dataCurta(r.data)}</p>}
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -210,7 +216,7 @@ function Proposito() {
   if (!pronto) return null;
   return (
     <Cartao titulo="Propósito">
-      <AreaDeTexto rotulo="O que dá sentido ao que faço" rows={4} value={typeof valores.texto === 'string' ? valores.texto : ''} onChange={(e) => alterar({ texto: e.target.value, tipo: 'proposito', titulo: 'Propósito' })} />
+      <EditorDeTexto rotulo="O que dá sentido ao que faço" rows={4} value={typeof valores.texto === 'string' ? valores.texto : ''} onChange={(e) => alterar({ texto: e.target.value, tipo: 'proposito', titulo: 'Propósito' })} />
       {conflito && <AvisoDeConflito />}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
     </Cartao>
@@ -236,7 +242,7 @@ export function EscritaLivre() {
             <li key={t.id}>
               <Link to={`/autoconhecimento/escrita/${t.id}`} className="block rounded-xl border border-borda bg-cartao relevo p-4 hover:border-secundario">
                 <span className="block font-medium wrap-anywhere">{t.titulo || 'Sem título'}</span>
-                <span className="mt-1 line-clamp-2 block text-sm text-secundario">{t.texto}</span>
+                <span className="mt-1 line-clamp-2 block text-sm text-secundario">{textoPuro(t.texto)}</span>
                 <span className="mt-1 block text-xs text-secundario">{dataEHora(t.criadoEm)}</span>
               </Link>
             </li>
@@ -274,7 +280,7 @@ function EditorDaEscrita({ id }: { id: string }) {
         {erro && <Aviso tipo="erro">{erro} O texto continua nesta tela; reduza-o para salvar.</Aviso>}
         {conflito && <AvisoDeConflito />}
         <Campo rotulo="Título" {...ligar('titulo')} onChange={(e) => alterar({ titulo: e.target.value, tipo: 'escrita' })} />
-        <AreaDeTexto rotulo="Texto" rows={16} {...ligar('texto')} onChange={(e) => alterar({ texto: e.target.value, tipo: 'escrita' })} />
+        <EditorDeTexto rotulo="Texto" rows={16} {...ligar('texto')} onChange={(e) => alterar({ texto: e.target.value, tipo: 'escrita' })} />
       </div>
     </Pagina>
   );

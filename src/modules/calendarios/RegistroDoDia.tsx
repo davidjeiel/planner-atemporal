@@ -1,7 +1,8 @@
 import { Minus, Plus } from 'lucide-react';
 import { horaValida, minutos, paraHora, type Dia } from '@/shared/datas';
 import { gravarLista, lerLista } from '@/shared/listas';
-import { AreaDeTexto, Aviso, Botao, Campo, Cartao } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { Aviso, Botao, Campo, Cartao } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { useRegistro } from '@/shared/useRegistro';
 import { AvisoDeConflito } from './Planejamento';
@@ -55,10 +56,10 @@ export function RegistroDoDia({ dia }: { dia: Dia }) {
       </Cartao>
       <Cartao titulo="Escrita do dia">
         <div className="grid gap-3">
-          <AreaDeTexto rotulo="Notas" {...ligar('notas')} />
-          <AreaDeTexto rotulo="Diário" rows={6} {...ligar('diario')} />
-          <AreaDeTexto rotulo="Gratidão" {...ligar('gratidao')} />
-          <AreaDeTexto rotulo="Revisão do dia" {...ligar('revisao')} />
+          <EditorDeTexto rotulo="Notas" {...ligar('notas')} />
+          <EditorDeTexto rotulo="Diário" rows={6} {...ligar('diario')} />
+          <EditorDeTexto rotulo="Gratidão" {...ligar('gratidao')} />
+          <EditorDeTexto rotulo="Revisão do dia" {...ligar('revisao')} />
         </div>
       </Cartao>
     </>

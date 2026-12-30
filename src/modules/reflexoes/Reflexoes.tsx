@@ -12,7 +12,9 @@ import { BancoDePerguntas } from '@/modules/perguntas/BancoDePerguntas';
 import { TIPOS_DE_PERIODO, type TipoDePeriodo } from '@/modules/perguntas/perguntas';
 import { usePerguntas } from '@/modules/perguntas/usePerguntas';
 import { diaDoInstante, diaValido, type Dia } from '@/shared/datas';
-import { Abas, Aviso, AreaDeTexto, Cartao, Pagina, Vazio } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { TextoFormatado } from '@/shared/escrita/TextoFormatado';
+import { Abas, Aviso, Cartao, Pagina, Vazio } from '@/shared/ui';
 import { useRegistro } from '@/shared/useRegistro';
 import { lerPeriodo, nomeDoPeriodo, periodoDe, vizinho, type Periodo } from './periodos';
 import { idDaResposta, paraResposta, perguntasDoPeriodo } from './reflexoes';
@@ -65,7 +67,7 @@ function RespostaDoPeriodo({ periodo, inicio, pergunta }: { periodo: string; ini
   if (!pronto) return null;
   return (
     <div className="rounded-xl border border-borda bg-cartao relevo p-5">
-      <AreaDeTexto
+      <EditorDeTexto
         rotulo={pergunta.texto}
         destacado
         value={typeof valores.texto === 'string' ? valores.texto : ''}
@@ -128,7 +130,9 @@ export function HistoricoDeReflexoes() {
               {respostas.filter((r) => r.periodo === p.id).map((r) => (
                 <div key={r.id}>
                   <dt className="text-sm text-secundario">{r.enunciado}</dt>
-                  <dd className="wrap-anywhere whitespace-pre-wrap">{r.texto}</dd>
+                  <dd>
+                    <TextoFormatado valor={r.texto} />
+                  </dd>
                 </div>
               ))}
             </dl>

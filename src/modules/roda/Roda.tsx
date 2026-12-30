@@ -12,7 +12,8 @@ import { useAreasDaRoda } from '@/modules/formularios/areas';
 import { paraMeta } from '@/modules/metas/metas';
 import { inicioDoSemestre, nomeDoSemestre, semestreDe, semestreValido, vizinhoDoSemestre } from '@/modules/reflexoes/periodos';
 import { Grafico } from '@/shared/graficos';
-import { AreaDeTexto, Aviso, Botao, Campo, Cartao, Dialogo, Pagina, Selecao } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { Aviso, Botao, Campo, Cartao, Dialogo, Pagina, Selecao } from '@/shared/ui';
 import { BotaoExcluir } from '@/shared/ui/BotaoExcluir';
 import { useRegistro } from '@/shared/useRegistro';
 import { renomearArea, type Area } from './areas';
@@ -116,7 +117,7 @@ function LinhaDaArea({ linha: l, semestre }: { linha: Comparada; semestre: strin
           <input type="checkbox" checked={valores.prioridade === true} onChange={(e) => mudar({ prioridade: e.target.checked || null })} className="size-5 accent-(--destaque-texto)" />
           Quero melhorar esta área neste semestre
         </label>
-        <AreaDeTexto rotulo={`O que explica a nota de ${l.nome}`} value={typeof valores.reflexao === 'string' ? valores.reflexao : ''} onChange={(e) => mudar({ reflexao: e.target.value })} />
+        <EditorDeTexto rotulo={`O que explica a nota de ${l.nome}`} value={typeof valores.reflexao === 'string' ? valores.reflexao : ''} onChange={(e) => mudar({ reflexao: e.target.value })} />
       </details>
       {conflito && <AvisoDeConflito />}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
