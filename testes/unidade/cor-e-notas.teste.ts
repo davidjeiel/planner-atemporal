@@ -7,15 +7,15 @@ import { calcularEstado, type Situacao } from '@/sync/estado';
 import { letraDaColuna } from '@/sync/planilha';
 
 describe('cores', () => {
-  it.each(['#C0A080', '#000000', '#ffffff', '#ff0000', '#0000ff', '#767676'])('mantém %s legível nos dois temas', (cor) => {
-    for (const fundo of ['#22252b', '#ffffff']) expect(contraste(legivelSobre(cor, fundo), fundo)).toBeGreaterThanOrEqual(4.5);
+  it.each(['#277E84', '#C0A080', '#000000', '#ffffff', '#ff0000', '#0000ff', '#767676'])('mantém %s legível nos dois temas', (cor) => {
+    for (const fundo of ['#2b3664', '#d5dbeb', '#ffffff']) expect(contraste(legivelSobre(cor, fundo), fundo)).toBeGreaterThanOrEqual(4.5);
     expect(contraste(textoSobre(cor), cor)).toBeGreaterThanOrEqual(4.3);
   });
 });
 
 describe('preferências', () => {
   it('troca valores inválidos pelo padrão', () => {
-    expect(interpretar({ tema: 'roxo', destaque: 'url(x)', modulos_desligados: 'a' })).toMatchObject({ tema: 'escuro', destaque: '#C0A080', modulos_desligados: [] });
+    expect(interpretar({ tema: 'roxo', destaque: 'url(x)', modulos_desligados: 'a' })).toMatchObject({ tema: 'escuro', destaque: '#277E84', modulos_desligados: [] });
   });
 });
 

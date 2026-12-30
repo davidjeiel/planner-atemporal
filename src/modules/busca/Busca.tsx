@@ -70,7 +70,7 @@ export function Busca() {
         <ul className="grid gap-2">
           {resultados.slice(0, limite).map((r) => (
             <li key={`${r.tipo}-${r.id}`}>
-              <button type="button" onClick={() => abrir(r)} className="w-full rounded-xl border border-borda bg-cartao p-4 text-left hover:border-secundario">
+              <button type="button" onClick={() => abrir(r)} className="w-full rounded-xl border border-borda bg-cartao relevo p-4 text-left hover:border-secundario">
                 <span className="block truncate font-medium">{r.titulo}</span>
                 {r.trecho && <span className="mt-1 line-clamp-2 block text-sm text-secundario">{r.trecho}</span>}
                 <span className="mt-1 block text-xs text-secundario">{[TIPOS_BUSCAVEIS[r.tipo], r.data && dataCurta(r.data)].filter(Boolean).join(' · ')}</span>

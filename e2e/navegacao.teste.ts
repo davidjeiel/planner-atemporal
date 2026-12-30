@@ -18,13 +18,18 @@ test('a agenda troca de visão sem perder a data e reabre na última usada', asy
   await page.goto('./#/dia/2027-05-20');
   await visao('Semana').click();
   await expect(page).toHaveURL(/#\/semana\/2027-05-20$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Semana');
   await visao('Ano').click();
   await expect(page).toHaveURL(/#\/ano\/2027$/);
+  // O endereço muda antes da tela; o próximo toque tem de ser na tela nova.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ano de 2027');
   await visao('Semana').click();
   // No ano em curso, a visão mais curta volta para hoje.
   await expect(page).toHaveURL(/#\/semana$/);
   await expect(menu).toHaveAttribute('aria-current', 'page');
+  await expect(menu).toHaveAttribute('href', '#/semana');
   await page.goto('./#/notas');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Notas');
   await menu.click();
   await expect(page).toHaveURL(/#\/semana$/);
 });

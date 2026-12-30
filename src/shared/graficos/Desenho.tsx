@@ -46,7 +46,7 @@ export default function Desenho({ forma, dados, series, formatar, formatarEixo =
       <Tooltip
         formatter={(v, nome) => [typeof v === 'number' ? formatar(v) : String(v), nome]}
         cursor={forma === 'linha' ? { stroke: 'var(--secundario)' } : { fill: 'var(--borda)', opacity: 0.4 }}
-        contentStyle={{ background: 'var(--menu)', border: '1px solid var(--borda)', borderRadius: 8, color: 'var(--texto)' }}
+        contentStyle={{ background: 'var(--menu)', border: '1px solid var(--borda)', borderRadius: 14, color: 'var(--texto)' }}
         itemStyle={{ color: 'var(--texto)' }}
         labelStyle={{ color: 'var(--secundario)' }}
       />
@@ -64,7 +64,7 @@ export default function Desenho({ forma, dados, series, formatar, formatarEixo =
           ))}
           <Tooltip
             formatter={(v, nome) => [typeof v === 'number' ? formatar(v) : String(v), nome]}
-            contentStyle={{ background: 'var(--menu)', border: '1px solid var(--borda)', borderRadius: 8, color: 'var(--texto)' }}
+            contentStyle={{ background: 'var(--menu)', border: '1px solid var(--borda)', borderRadius: 14, color: 'var(--texto)' }}
             itemStyle={{ color: 'var(--texto)' }}
             labelStyle={{ color: 'var(--secundario)' }}
           />

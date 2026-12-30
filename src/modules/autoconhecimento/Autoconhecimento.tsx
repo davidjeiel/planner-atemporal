@@ -234,7 +234,7 @@ export function EscritaLivre() {
         <ul className="grid gap-3">
           {textos.map((t) => (
             <li key={t.id}>
-              <Link to={`/autoconhecimento/escrita/${t.id}`} className="block rounded-xl border border-borda bg-cartao p-4 hover:border-secundario">
+              <Link to={`/autoconhecimento/escrita/${t.id}`} className="block rounded-xl border border-borda bg-cartao relevo p-4 hover:border-secundario">
                 <span className="block font-medium wrap-anywhere">{t.titulo || 'Sem título'}</span>
                 <span className="mt-1 line-clamp-2 block text-sm text-secundario">{t.texto}</span>
                 <span className="mt-1 block text-xs text-secundario">{dataEHora(t.criadoEm)}</span>

@@ -6,11 +6,11 @@ import { usePlanner } from '@/app/contexto';
 import { listar } from '@/data/repositorio';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
-import type { Item } from '@/modules/agenda/itens';
+import { COMPROMISSOS } from '@/modules/agenda/itens';
 import { useItens } from '@/modules/agenda/useItens';
 import { ItemCurto } from '@/modules/calendarios/ItemCurto';
 import { gravarPreferencia } from '@/modules/configuracoes/preferencias';
-import { formatarDinheiro, mesDe, resumir } from '@/modules/financas/financas';
+import { contasProximas, formatarDinheiro, mesDe, resumir } from '@/modules/financas/financas';
 import { useFinancas } from '@/modules/financas/useFinancas';
 import { PerguntaDeHoje } from '@/modules/autoconhecimento/Autoconhecimento';
 import { EmAndamento } from '@/modules/biblioteca/Biblioteca';
@@ -24,11 +24,12 @@ import { filtrar, paraNota } from '@/modules/notas/notas';
 import { LinhaDeTarefa } from '@/modules/tarefas/LinhaDeTarefa';
 import { atrasada, type Tarefa } from '@/modules/tarefas/tarefas';
 import { useTarefas } from '@/modules/tarefas/useTarefas';
-import { dataLonga, diaCurto, diasEntre, fimDoMes, formatar, inicioDoMes, maiuscula, segundaDe, semana, somarDias } from '@/shared/datas';
+import { diaCurto, diasEntre, fimDoMes, formatar, inicioDoMes, segundaDe, semana, somarDias } from '@/shared/datas';
 import { gravarLista, lerLista } from '@/shared/listas';
 import { Botao, Cartao, Dialogo, Interruptor, Pagina } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { useRegistro } from '@/shared/useRegistro';
+import { Saudacao } from './Saudacao';
 
 /** Cartões do painel, na ordem inicial. */
 const CARTOES: readonly { id: string; nome: string; para?: string; modulo: string | null; Conteudo: () => ReactNode }[] = [
@@ -57,23 +58,26 @@ function useCartoes() {
 
 export function Painel() {
   const { preferencias } = usePlanner();
-  const hoje = useHoje();
   const [personalizando, setPersonalizando] = useState(false);
   const visiveis = useCartoes().filter((c) => !preferencias.painel_ocultos.includes(c.id));
   return (
-    <Pagina larga titulo="Painel" descricao={maiuscula(dataLonga(hoje))}
+    <Pagina larga titulo="Painel" descricao="O que importa agora, em um só lugar."
       acoes={
         <Botao onClick={() => setPersonalizando(true)}>
           <SlidersHorizontal size={18} aria-hidden /> Personalizar
         </Botao>
       }
     >
+      <Saudacao />
       <PrimeirosPassos />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {visiveis.map(({ id, nome, para, Conteudo }) => (
-          <Cartao key={id} titulo={nome} para={id === 'compromissos' && preferencias.modulos_desligados.includes('dia') ? undefined : para}>
-            <Conteudo />
-          </Cartao>
+          // Os atalhos ocupam a linha toda: são poucos e baixos, e ao lado de outro cartão deixariam um vão.
+          <div key={id} className={id === 'atalhos' ? 'lg:col-span-2' : ''}>
+            <Cartao titulo={nome} para={id === 'compromissos' && preferencias.modulos_desligados.includes('dia') ? undefined : para}>
+              <Conteudo />
+            </Cartao>
+          </div>
         ))}
       </div>
       {personalizando && <Personalizar aoFechar={() => setPersonalizando(false)} />}
@@ -177,9 +181,6 @@ function Atalhos() {
 }
 
 const Vazio = ({ children }: { children: ReactNode }) => <p className="text-sm text-secundario">{children}</p>;
-
-/** Contas, prazos e tarefas têm cartões próprios. */
-const COMPROMISSOS = new Set<Item['tipo']>(['evento', 'externo', 'consulta', 'treino', 'viagem']);
 
 function Compromissos() {
   const hoje = useHoje();
@@ -291,11 +292,7 @@ function ContasProximas() {
   const hoje = useHoje();
   const dados = useFinancas();
   if (!dados) return null;
-  const limite = somarDias(hoje, 7);
-  const proximas = [
-    ...dados.contas.flatMap((c) => (c.paga || !c.data || c.data > limite ? [] : [{ chave: c.id, nome: c.titulo, data: c.data, valor: c.valor }])),
-    ...dados.faturas.flatMap((f) => (f.paga || f.vencimento > limite ? [] : [{ chave: `${f.cartao.id}-${f.mes}`, nome: `Fatura ${f.cartao.titulo}`, data: f.vencimento, valor: f.valor }])),
-  ].sort((a, b) => a.data.localeCompare(b.data));
+  const proximas = contasProximas(dados, hoje);
   if (proximas.length === 0) return <Vazio>Nada vence nos próximos sete dias.</Vazio>;
   const quando = (d: string) => {
     const n = diasEntre(hoje, d);

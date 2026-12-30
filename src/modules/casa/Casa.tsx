@@ -147,7 +147,7 @@ export function Refeicoes() {
       </h2>
       <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
         {dias.map((d) => (
-          <li key={d} className="rounded-xl border border-borda bg-cartao p-3">
+          <li key={d} className="rounded-xl border border-borda bg-cartao relevo p-3">
             <h3 className={`mb-2 text-sm font-medium ${d === hoje ? 'text-destaque-texto' : ''}`}>
               {maiuscula(diaCurto(d))}, {formatar(d, 'dd/MM')}
             </h3>
@@ -259,7 +259,7 @@ function CartaoDaRotina({ dados: { rotina: r, proxima, ultima } }: { dados: Roti
   const hoje = useHoje();
   const p = prazo(proxima, hoje);
   return (
-    <li className="rounded-xl border border-borda bg-cartao p-4">
+    <li className="rounded-xl border border-borda bg-cartao relevo p-4">
       <h2 className="font-medium wrap-anywhere">{r.titulo || 'Sem título'}</h2>
       <p className="text-sm">
         {!r.arquivada && <span className={p.atrasada ? 'text-erro' : ''}>{p.texto}</span>}
@@ -368,7 +368,7 @@ export function Viagens() {
           <ul className="grid gap-2">
             {antigas.map((v) => (
               <li key={v.id}>
-                <button type="button" onClick={() => abrirFicha('viagens', v.id)} className="w-full rounded-xl border border-borda bg-cartao p-4 text-left hover:border-secundario">
+                <button type="button" onClick={() => abrirFicha('viagens', v.id)} className="w-full rounded-xl border border-borda bg-cartao relevo p-4 text-left hover:border-secundario">
                   <span className="block font-medium wrap-anywhere">{v.titulo}</span>
                   <span className="text-sm text-secundario">{datasDaViagem(v)}</span>
                 </button>

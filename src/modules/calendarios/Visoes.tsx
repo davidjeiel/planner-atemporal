@@ -15,13 +15,13 @@ export function Visoes({ atual, dia, hoje }: { atual: Visao; dia: Dia; hoje: Dia
   if (visoes.length < 2) return null;
   return (
     <nav aria-label="Visões da agenda" className="mb-4">
-      <ul className="flex w-full rounded-lg border border-borda bg-cartao p-1 sm:inline-flex sm:w-auto">
+      <ul className="flex w-full rounded-full border border-borda bg-cartao p-1 relevo-baixo sm:inline-flex sm:w-auto">
         {visoes.map((v) => (
           <li key={v.id} className="flex-1">
             <Link
               to={dia === hoje ? v.rota : `${v.rota}/${dia.slice(0, CORTE[v.id as Visao])}`}
               aria-current={v.id === atual ? 'page' : undefined}
-              className="flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-medium text-secundario hover:text-texto aria-[current=page]:bg-destaque aria-[current=page]:text-sobre-destaque"
+              className="flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium text-secundario hover:text-texto aria-[current=page]:bg-destaque aria-[current=page]:text-sobre-destaque"
             >
               {v.nome}
             </Link>

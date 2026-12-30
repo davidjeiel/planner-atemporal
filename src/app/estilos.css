@@ -1,32 +1,87 @@
 @import 'tailwindcss';
 
+/*
+ * Azul-marinho, superfícies em relevo suave e uma cor por grupo de módulos.
+ * A cor de destaque e as suas variantes legíveis vêm das preferências (tema.ts).
+ */
 :root {
-  --fundo: #121316;
-  --menu: #191b20;
-  --cartao: #22252b;
-  --borda: #343840;
-  --texto: #f1f1f1;
-  --secundario: #a0a4ad;
-  --sucesso: #5ea882;
-  --atencao: #d9ad5b;
-  --erro: #e07a7a;
-  --destaque: #c0a080;
-  --destaque-texto: #c0a080;
-  --sobre-destaque: #121316;
+  --fundo: #161b31;
+  --menu: #1b213b;
+  --cartao: #222a49;
+  --borda: #38426c;
+  --contorno: #7a86b5;
+  --texto: #f2f4fb;
+  --secundario: #aeb7d6;
+  --sucesso: #6fc79b;
+  --atencao: #e5bd6d;
+  --erro: #f29292;
+  --destaque: #277e84;
+  --destaque-texto: #6db0b4;
+  --destaque-claro: #6db0b4;
+  --sobre-destaque: #ffffff;
+  --azul: #8fb6ff;
+  --azul-suave: #283d70;
+  --menta: #7fd6bd;
+  --menta-suave: #1f4b52;
+  --pessego: #ffb787;
+  --pessego-suave: #573c42;
+  --lilas: #c4adff;
+  --lilas-suave: #3e366f;
+  --rosa: #ffa3c7;
+  --rosa-suave: #553254;
+  --brilho: rgb(255 255 255 / 0.08);
+  --sombra: rgb(4 7 20 / 0.55);
+  /* O fundo da página, visto de dentro do azul-marinho. */
+  --pagina: var(--fundo);
   color-scheme: dark;
 }
 
 [data-tema='claro'] {
-  --fundo: #f6f5f2;
-  --menu: #efede8;
-  --cartao: #ffffff;
-  --borda: #d6d3cb;
-  --texto: #1d1e22;
-  --secundario: #5a5e68;
-  --sucesso: #2b7450;
-  --atencao: #8a5d0b;
-  --erro: #b23a3a;
+  --fundo: #dfe4f1;
+  --menu: #d5dbeb;
+  --cartao: #f3f5fb;
+  --borda: #c5cde1;
+  --contorno: #75809f;
+  --texto: #1a2140;
+  --secundario: #4a5372;
+  --sucesso: #1d6646;
+  --atencao: #7a4f06;
+  --erro: #a82f2f;
+  --azul: #2b5caa;
+  --azul-suave: #cbdaf6;
+  --menta: #17695a;
+  --menta-suave: #c0e4da;
+  --pessego: #9a4a0c;
+  --pessego-suave: #f7dcc7;
+  --lilas: #6245a8;
+  --lilas-suave: #dbd2f4;
+  --rosa: #9c3363;
+  --rosa-suave: #f4d3e1;
+  --brilho: rgb(255 255 255 / 0.9);
+  --sombra: rgb(52 64 112 / 0.28);
+  --pagina: var(--fundo);
   color-scheme: light;
+}
+
+/* Menu, barra inferior e saudação são azul-marinho nos dois temas, então levam as próprias cores. */
+.marinho {
+  --fundo: #161c38;
+  --menu: #1d2446;
+  --cartao: #2f3a69;
+  --borda: #465184;
+  --contorno: #8a96c6;
+  --texto: #f2f4fb;
+  --secundario: #bcc5e3;
+  --sucesso: #7fd6a9;
+  --atencao: #edc77a;
+  --erro: #f7a3a3;
+  --destaque-texto: var(--destaque-claro);
+  --brilho: rgb(255 255 255 / 0.12);
+  --sombra: rgb(16 22 52 / 0.45);
+  color-scheme: dark;
+  color: var(--texto);
+  background-color: #222b52;
+  background-image: linear-gradient(165deg, #2b3664, #1a2143);
 }
 
 @theme inline {
@@ -43,11 +98,43 @@
   --color-destaque: var(--destaque);
   --color-destaque-texto: var(--destaque-texto);
   --color-sobre-destaque: var(--sobre-destaque);
+  --color-contorno: var(--contorno);
+  --color-pagina: var(--pagina);
+  --color-azul: var(--azul);
+  --color-azul-suave: var(--azul-suave);
+  --color-menta: var(--menta);
+  --color-menta-suave: var(--menta-suave);
+  --color-pessego: var(--pessego);
+  --color-pessego-suave: var(--pessego-suave);
+  --color-lilas: var(--lilas);
+  --color-lilas-suave: var(--lilas-suave);
+  --color-rosa: var(--rosa);
+  --color-rosa-suave: var(--rosa-suave);
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.375rem;
+}
+
+/* Luz em cima e sombra embaixo: o relevo suave dos cartões, ícones e botões. */
+@utility relevo {
+  box-shadow:
+    inset 0 1px 0 var(--brilho),
+    0 10px 24px -12px var(--sombra);
+}
+@utility relevo-baixo {
+  box-shadow:
+    inset 0 1px 0 var(--brilho),
+    0 4px 10px -4px var(--sombra);
+}
+/* Esmaece o fim de uma lista que continua, para mostrar que ela rola. */
+@utility continua {
+  mask-image: linear-gradient(#000 calc(100% - 2rem), transparent);
 }
 
 @layer base {
   body {
     @apply bg-fundo text-texto antialiased;
+    background-image: linear-gradient(180deg, var(--menu), var(--fundo) 24rem);
+    background-repeat: no-repeat;
     /* Uma palavra ou um endereço que não cabe na linha é quebrado. */
     overflow-wrap: break-word;
   }

@@ -5,7 +5,7 @@ import type { Nota } from './notas';
 
 export function ItemDeNota({ nota }: { nota: Nota }) {
   return (
-    <Link to={`/notas/${nota.id}`} className="block rounded-xl border border-borda bg-cartao p-4 transition hover:border-secundario">
+    <Link to={`/notas/${nota.id}`} className="block rounded-xl border border-borda bg-cartao relevo p-4 transition hover:border-secundario">
       <span className="flex items-center gap-2 font-medium">
         {nota.fixada && <Pin size={14} role="img" aria-label="Fixada" className="shrink-0 text-destaque-texto" />}
         {nota.conflito && <TriangleAlert size={14} role="img" aria-label="Com conflito" className="shrink-0 text-atencao" />}

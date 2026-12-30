@@ -64,7 +64,7 @@ function RespostaDoPeriodo({ periodo, inicio, pergunta }: { periodo: string; ini
   const { pronto, valores, alterar, erro, conflito } = useRegistro('reflexoes', idDaResposta(pergunta.id, periodo), inicio);
   if (!pronto) return null;
   return (
-    <div className="rounded-xl border border-borda bg-cartao p-5">
+    <div className="rounded-xl border border-borda bg-cartao relevo p-5">
       <AreaDeTexto
         rotulo={pergunta.texto}
         destacado

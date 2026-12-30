@@ -20,7 +20,16 @@ Ao abrir ou recarregar o aplicativo, toque em **Conectar ao Google** para sincro
 
 O botão **Criar** (**+** no celular) abre tarefa, evento, nota, despesa, conta, consulta, hábito, meta, memória ou livro de qualquer tela. Em um evento, o tipo "Aniversário" já repete todo ano, e "Data importante" aparece em destaque na página do ano.
 
+## Encontrar as telas
+
+- **Computador:** o menu lateral traz Painel, Agenda e Busca no alto e, abaixo, os módulos por grupo. O botão no alto dele o recolhe.
+- **Celular:** a barra de baixo tem Painel, Agenda, Criar, Tarefas e **Mais**, que abre todos os módulos.
+- **Painel:** toque em um dia da semana, em um número do resumo ou no título de um cartão para abrir a tela dele. Enquanto o planner está vazio, **Comece por aqui** sugere os primeiros passos.
+- **Teclado:** ao mudar de tela, o foco vai para o título dela; ao fechar uma janela, volta para o botão que a abriu.
+
 ## Calendários
+
+A **Agenda** reúne quatro visões: dia, semana, mês e ano. Ao trocar de visão, a data continua a mesma. Ela reabre na última visão usada no aparelho.
 
 - **Ano:** toque em um dia ou no nome de um mês. Dá para ver um semestre por vez.
 - **Mês:** calendário ou lista, com foco, prioridades, metas e favoritos.
@@ -163,7 +172,7 @@ Para **restaurar**, escolha um arquivo ou uma cópia do Drive. Antes de gravar, 
 
 ## Organizar o menu
 
-Em **Configurações > Módulos e menu**, desligue o que não usa e mude a ordem com as setas.
+Em **Configurações > Módulos e menu**, desligue o que não usa e mude a ordem com as setas. No grupo Agenda, isso vale para as visões; a entrada Agenda some se as quatro forem desligadas.
 
 ## Dados neste aparelho
 
