@@ -29,6 +29,3 @@ export function usePlanner(): Planner {
   if (!planner) throw new Error('usePlanner precisa de uma conta aberta.');
   return planner;
 }
-
-/** Sem nome na conta, o Google devolve o e-mail, que não serve de saudação. */
-export const primeiroNome = ({ nome }: Conta) => (nome.includes('@') ? '' : (nome.split(' ')[0] ?? ''));

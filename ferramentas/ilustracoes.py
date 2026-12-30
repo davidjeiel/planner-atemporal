@@ -102,19 +102,6 @@ def placa(pontos, cor, y=0.0, prof=0.3, raio=0.08):
     return pintar(o, cor)
 
 
-def folha(base, topo, larg, cor):
-    """Uma folha: elipsoide achatado entre dois pontos."""
-    a, b = Vector(base), Vector(topo)
-    d = b - a
-    m = (a + b) / 2
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1, location=m)
-    o = bpy.context.object
-    o.scale = (larg, 0.07, d.length / 2)
-    o.rotation_mode = 'QUATERNION'
-    o.rotation_quaternion = d.to_track_quat('Z', 'Y')
-    return pintar(o, cor)
-
-
 def coracao(k=1.0, x0=0.0, z0=0.0):
     ps = []
     for i in range(96):
@@ -277,29 +264,6 @@ def recibo():
         caixa(-(.8 - l) / 2, z, l, .13, cor, y=-.15, prof=.08, raio=.03)
 
 
-def planta(x, y, k=1.0):
-    def f(ax, ay, az, bx, by, bz, l, cor):
-        folha((x + ax * k, y + ay * k, az * k), (x + bx * k, y + by * k, bz * k), l * k, cor)
-    disco(x, .5 * k, .5 * k, '#5b6cb0', y=y, prof=.95 * k, deitado=True, r2=.62 * k, raio=.08)
-    disco(x, .96 * k, .66 * k, '#7083c6', y=y, prof=.2 * k, deitado=True)
-    f(0, 0, .95, 0, .1, 2.6, .27, '#3f9f86')
-    for s in (-1, 1):
-        f(.08 * s, 0, .95, .72 * s, .1, 2.2, .24, '#56b598')
-        f(.1 * s, -.1, .95, .98 * s, -.1, 1.6, .2, '#3f9f86')
-        f(.05 * s, -.2, .95, .42 * s, -.35, 1.75, .19, '#79cdb6')
-
-
-def cena_planta():
-    """Planta, livros e caneca: o canto direito da saudação."""
-    planta(.75, .3, 1.05)
-    for i, (l, cor) in enumerate(((1.7, ROXO), (1.5, PESSEGO), (1.6, VERDE))):
-        caixa(-1.15 + .06 * (i % 2), .16 + .3 * i, l, .28, cor, prof=1.1, raio=.08)
-        caixa(-1.15 + .06 * (i % 2) + .06, .16 + .3 * i, l - .02, .17, BRANCO, y=-.03, prof=1.1, raio=.03)
-    disco(-1.15, 1.22, .3, BRANCO, y=-.05, prof=.56, deitado=True, r2=.36, raio=.05)
-    disco(-1.15, 1.5, .28, '#7a4a35', y=-.05, prof=.03, deitado=True, raio=.01)
-    anel(-1.52, 1.24, .15, .055, BRANCO, y=-.05)
-
-
 def mascote():
     """Um planner sorridente, sentado, com um lápis na mão."""
     caixa(0, 1.35, 2.1, 2.3, VERDE, prof=.62, raio=.3)
@@ -322,7 +286,7 @@ def mascote():
 
 ICONES = {'painel': painel, 'agenda': calendario, 'busca': busca, 'projetos': projetos, 'metas': metas, 'habitos': habitos, 'saude': saude, 'financas': financas, 'casa': casa, 'reflexoes': reflexoes, 'roda': roda,
           'autoconhecimento': autoconhecimento, 'memorias': memorias, 'biblioteca': biblioteca, 'notas': notas, 'configuracoes': configuracoes, 'relogio': relogio, 'recibo': recibo}
-CENAS = {'mascote': (mascote, 1.35, 3.6, 480), 'planta': (cena_planta, 1.38, 4.5, 480)}
+CENAS = {'mascote': (mascote, 1.35, 3.6, 480)}
 
 
 def desenhar(nome, pasta):

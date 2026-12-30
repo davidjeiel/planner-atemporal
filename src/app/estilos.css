@@ -74,7 +74,7 @@
   color-scheme: light;
 }
 
-/* Menu, topo no celular e saudação são azul-marinho nos dois temas, então levam as próprias cores. */
+/* O menu e o topo no celular são azul-marinho nos dois temas, então levam as próprias cores. */
 @utility marinho {
   --fundo: #161c38;
   --menu: #1d2446;
@@ -124,9 +124,6 @@
   --radius-lg: 0.875rem;
   --radius-xl: 1.375rem;
 }
-
-/* Janelas baixas, em que o menu precisa do espaço. */
-@custom-variant baixa (@media (height < 50rem));
 
 /* Luz em cima e sombra embaixo: o relevo suave dos cartões, ícones e botões. */
 @utility relevo {
