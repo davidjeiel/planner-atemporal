@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { GoogleSimulado } from '../testes/apoio/google-simulado';
-import { entrar, estado, simularGoogle } from './apoio';
+import { entrar, estado, fotoNaPlanilha, simularGoogle } from './apoio';
 
 /** Cópias de segurança, instalação, menu e conservação dos dados. O Google é simulado. */
 const erros: string[] = [];
@@ -119,7 +119,7 @@ test('a cópia completa leva as fotos, e elas podem sair do aparelho e voltar do
   await expect(page.getByRole('dialog').locator('img')).toHaveCount(1);
   await page.getByRole('dialog').getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect.poll(() => google.aba('Anexos').length, { timeout: 15_000 }).toBeGreaterThan(2);
+  await fotoNaPlanilha(google);
   await sincronizado(page);
   await page.goto('./#/configuracoes/copias');
   const copia = await baixado(page, 'Exportar tudo com fotos');
