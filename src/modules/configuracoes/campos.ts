@@ -20,6 +20,8 @@ export const NOMES_DOS_CAMPOS: Record<string, string> = {
   autor: 'Autoria ou direção', inicio: 'Início', resenha: 'Resenha', trechos: 'Trechos favoritos', progresso: 'Progresso', total: 'Total', ingredientes: 'Ingredientes',
   dose: 'Dose', horarios: 'Horários', habito_id: 'Hábito', rotina_id: 'Rotina', quantidade: 'Quantidade', setor: 'Setor', semestre: 'Semestre', original: 'Data original', uso: 'Uso',
   responsavel: 'Quem faz', intervalo: 'Intervalo', passos: 'Passos', destino: 'Destino', roteiro: 'Roteiro', bagagem: 'Bagagem', itens: 'Itens', pergunta: 'Pergunta',
+  ano: 'Ano', motivo: 'Motivo da indicação', sinopse: 'Sinopse', generos: 'Gêneros', onde: 'Onde encontrar', paginas: 'Páginas', extensao: 'Duração', indicado_por: 'Indicado por',
+  link_post: 'Postagem', link_fonte: 'Fonte', parecida: 'Sugerida por semelhança', post_sumiu: 'Postagem fora do ar', fitness: 'Fitness', tempo: 'Tempo de preparo', rendimento: 'Rendimento',
   ...NOMES_DAS_MEDIDAS,
 };
 

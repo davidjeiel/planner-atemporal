@@ -8,12 +8,12 @@ import { Navegador, SaltarPara } from '@/modules/calendarios/Navegador';
 import { dataCurta, diaValido, formatar } from '@/shared/datas';
 import { Grafico } from '@/shared/graficos';
 import { Abas, BarraDeProgresso, Botao, Campo, Cartao, Indicador, Pagina, Selecao, Vazio } from '@/shared/ui';
-import { filtrarObras, numerosDoAno, paraObra, percentual, PLURAIS, SITUACOES_DA_OBRA, TIPOS_DE_OBRA, UNIDADES, type FiltroDeObras, type Obra, type SituacaoDaObra, type TipoDeObra } from './biblioteca';
+import { filtrarObras, numerosDoAno, paraObra, percentual, PLURAIS, PRINCIPAIS, SITUACOES_DA_OBRA, TIPOS_DE_OBRA, UNIDADES, type FiltroDeObras, type Obra, type SituacaoDaObra, type TipoDeObra } from './biblioteca';
 import { Estrelas } from './Estrelas';
 
-const ABAS = [['/biblioteca', 'Catálogo'], ['/biblioteca/numeros', 'Números']] as const;
+const ABAS = [['/biblioteca', 'Catálogo'], ['/biblioteca/ler', 'Para ler'], ['/biblioteca/assistir', 'Para assistir'], ['/biblioteca/numeros', 'Números']] as const;
 
-function Moldura({ acoes, children }: { acoes?: ReactNode; children: ReactNode }) {
+export function Moldura({ acoes, children }: { acoes?: ReactNode; children: ReactNode }) {
   return (
     <Pagina larga titulo="Livros, filmes e séries" descricao="O que você leu, viu e quer ver." acoes={acoes}>
       <Abas rotulo="Partes da biblioteca" abas={ABAS} />
@@ -133,7 +133,7 @@ export function NumerosDaBiblioteca() {
   if (!obras) return null;
   const ano = anoValido(param) ? param : hoje.slice(0, 4);
   const n = numerosDoAno(obras, ano);
-  const contar = (x: Record<TipoDeObra, number>) => (tipo ? x[tipo] : x.livro + x.filme + x.serie);
+  const contar = (x: Record<TipoDeObra, number>) => (tipo ? x[tipo] : Object.values(x).reduce((s, v) => s + v, 0));
   const anos = [...new Set(obras.flatMap((o) => (o.situacao === 'concluido' && o.data ? [o.data.slice(0, 4)] : [])))].sort();
   const inteiro = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   const serie = [{ chave: 'quantidade', nome: 'Concluídos' }];
@@ -147,10 +147,10 @@ export function NumerosDaBiblioteca() {
     >
       <h2 className="mb-4 text-lg font-semibold">Concluídos em {ano}</h2>
       <dl className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {(Object.keys(PLURAIS) as TipoDeObra[]).map((t) => (
+        {(Object.keys(PLURAIS) as TipoDeObra[]).filter((t) => PRINCIPAIS.includes(t) || n.porTipo[t] > 0).map((t) => (
           <Indicador key={t} nome={PLURAIS[t]} valor={n.porTipo[t]} />
         ))}
-        <Indicador nome="Páginas lidas" valor={inteiro(n.paginas)} detalhe="Dos livros concluídos" />
+        <Indicador nome="Páginas lidas" valor={inteiro(n.paginas)} detalhe="Do que você concluiu" />
         <Indicador nome="Avaliação média" valor={n.media === null ? 'Sem notas' : inteiro(n.media)} />
       </dl>
       <Selecao<TipoDeObra | ''> rotulo="Contar" valor={tipo} aoMudar={setTipo} opcoes={[['', 'Tudo'], ...(Object.entries(PLURAIS) as [TipoDeObra, string][])]} className="mb-4 max-w-60" />

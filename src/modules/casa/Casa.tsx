@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Check, Plus } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { usePlanner } from '@/app/contexto';
 import { salvar } from '@/data/repositorio';
 import { useRegistros } from '@/data/useRegistros';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { Navegador, SaltarPara } from '@/modules/calendarios/Navegador';
+import { Estante } from '@/modules/salvos/Estantes';
 import { dataCurta, diaCurto, diasEntre, diaValido, formatar, inicioDaSemana, maiuscula, sequencia, somarDias, type Dia } from '@/shared/datas';
 import { gravarLista, lerLista } from '@/shared/listas';
 import { Abas, Botao, Campo, Cartao, Pagina, Selecao, Vazio } from '@/shared/ui';
@@ -17,10 +18,12 @@ import {
   acrescentarCompra, comprarIngredientes, concluirRotina, copiarRefeicoes, desfazerRotina, idDaRefeicao, juntarChecklist, limparComprados, nomeDoIntervalo, paraChecklist, paraCompra,
   paraExecucao, paraRefeicao, paraRotina, paraViagem, proximaVez, SETORES, TIPOS_DE_REFEICAO, TIPOS_DE_ROTINA, ultimaVez, type Checklist, type Compra, type TipoDeRefeicao, type TipoDeRotina, type Viagem,
 } from './casa';
+import { DetalhesDaReceita, naEstante } from './Receitas';
+import { paraReceita, sugerirReceitas } from './receitas';
 
-const ABAS = [['/casa', 'Compras'], ['/casa/refeicoes', 'Refeições'], ['/casa/rotinas', 'Limpeza e rotinas'], ['/casa/viagens', 'Viagens'], ['/casa/checklists', 'Checklists']] as const;
+const ABAS = [['/casa', 'Compras'], ['/casa/refeicoes', 'Refeições'], ['/casa/receitas', 'Receitas'], ['/casa/rotinas', 'Limpeza e rotinas'], ['/casa/viagens', 'Viagens'], ['/casa/checklists', 'Checklists']] as const;
 
-function Moldura({ acoes, children }: { acoes?: ReactNode; children: ReactNode }) {
+export function Moldura({ acoes, children }: { acoes?: ReactNode; children: ReactNode }) {
   return (
     <Pagina larga titulo="Casa e rotinas" descricao="Compras, refeições, limpeza, manutenção e viagens." acoes={acoes}>
       <Abas rotulo="Partes da casa" abas={ABAS} />
@@ -169,7 +172,26 @@ export function Refeicoes() {
         </Botao>
         <p role="status" className="text-sm text-secundario">{aviso}</p>
       </div>
+      <SugestoesDaSemana inicio={inicio} planejadas={daSemana.map((r) => r.titulo)} />
     </Moldura>
+  );
+}
+
+function SugestoesDaSemana({ inicio, planejadas }: { inicio: Dia; planejadas: readonly string[] }) {
+  const hoje = useHoje();
+  const [aberta, setAberta] = useState<string | null>(null);
+  const receitas = useRegistros('receitas', paraReceita);
+  if (!receitas) return null;
+  const sugeridas = sugerirReceitas(receitas, planejadas, inicio);
+  const receita = receitas.find((r) => r.id === aberta);
+  return (
+    <div className="mt-8">
+      {sugeridas.length > 0 && <Estante nome="Sugestões de receitas para a semana" itens={sugeridas.map(naEstante)} aoAbrir={setAberta} />}
+      <Link to="/casa/receitas" className="inline-flex min-h-11 items-center text-destaque-texto underline">
+        {receitas.length > 0 ? 'Ver todas as receitas' : 'Trazer as receitas salvas no Instagram'}
+      </Link>
+      {receita && <DetalhesDaReceita key={receita.id} receita={receita} dia={hoje >= inicio && hoje <= somarDias(inicio, 6) ? hoje : inicio} aoFechar={() => setAberta(null)} />}
+    </div>
   );
 }
 

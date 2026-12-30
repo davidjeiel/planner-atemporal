@@ -18,6 +18,8 @@
 - O Google Calendar só foi testado com um Google simulado. Falta conferir com uma conta real (veja [testes.md](testes.md)).
 - Em um evento que se repete, dá para mudar um dia ou a série toda, mas não "este e os próximos". Para isso, encerre a série em uma data e crie outra.
 - Como no Google, um evento mensal no dia 31 não aparece nos meses mais curtos. Aniversários de 29 de fevereiro aparecem no dia 28 nos outros anos.
+- As sugestões do Instagram não chegam sozinhas: é preciso pedir o arquivo ao Muse e abri-lo no planner. Escolher pastas depende de o Muse seguir o pedido e informar a pasta de cada item.
+- As capas originais e o vídeo das postagens não aparecem no planner, só o endereço da postagem.
 - Tarefas não se repetem.
 - Contas recorrentes são trazidas por um toque, mês a mês, e não criadas sozinhas.
 - Viagens e rotinas da casa aparecem nos calendários do planner, mas não são enviadas ao Google Calendar. De cada rotina aparece só a próxima vez.

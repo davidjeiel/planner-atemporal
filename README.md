@@ -262,6 +262,7 @@ Mais no manual: [Memórias e vision board](docs/manual.md#memórias-e-vision-boa
 
 1. Abra um título, mude a situação para **Concluído** e dê sua avaliação.
 2. Em **Números**, veja o que concluiu por mês e por ano.
+3. Em **Para ler** e **Para assistir**, traga as sugestões dos seus salvos do Instagram.
 
 Mais no manual: [Livros, filmes e séries](docs/manual.md#livros-filmes-e-séries).
 

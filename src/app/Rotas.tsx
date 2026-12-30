@@ -13,8 +13,10 @@ import { Metas } from '@/modules/metas/Metas';
 import { PaginaDaMeta } from '@/modules/metas/PaginaDaMeta';
 import { EscritaLivre, HistoricoDeRespostas, PaginaDaEscrita, PaginaDaPergunta, PerguntasDeAutoconhecimento, SobreMim } from '@/modules/autoconhecimento/Autoconhecimento';
 import { Catalogo, NumerosDaBiblioteca } from '@/modules/biblioteca/Biblioteca';
+import { Sugestoes } from '@/modules/biblioteca/Sugestoes';
 import { Checklists, Compras, Refeicoes, Rotinas, Viagens } from '@/modules/casa/Casa';
 import { FavoritosDoAno, LinhaDoTempo, PaginaDaMemoria } from '@/modules/memorias/Memorias';
+import { Receitas } from '@/modules/casa/Receitas';
 import { TIPOS_DE_PERIODO, type TipoDePeriodo } from '@/modules/perguntas/perguntas';
 import { HistoricoDeReflexoes, PerguntasDeReflexao, Revisao } from '@/modules/reflexoes/Reflexoes';
 import { Roda } from '@/modules/roda/Roda';
@@ -82,9 +84,12 @@ export function Rotas() {
           <Route path="memorias/favoritos/:ano?" element={<FavoritosDoAno />} />
           <Route path="memorias/:id" element={<PaginaDaMemoria />} />
           <Route path="biblioteca" element={<Catalogo />} />
+          <Route path="biblioteca/ler/:id?" element={<Sugestoes ambiente="ler" />} />
+          <Route path="biblioteca/assistir/:id?" element={<Sugestoes ambiente="assistir" />} />
           <Route path="biblioteca/numeros/:ano?" element={<NumerosDaBiblioteca />} />
           <Route path="casa" element={<Compras />} />
           <Route path="casa/refeicoes/:data?" element={<Refeicoes />} />
+          <Route path="casa/receitas/:id?" element={<Receitas />} />
           <Route path="casa/rotinas" element={<Rotinas />} />
           <Route path="casa/viagens" element={<Viagens />} />
           <Route path="casa/checklists" element={<Checklists />} />

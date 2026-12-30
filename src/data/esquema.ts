@@ -5,7 +5,7 @@
  * Regra de evolução: colunas e entidades só podem ser ACRESCENTADAS, sempre ao
  * fim da lista. Ao mudar qualquer coisa aqui, aumente VERSAO_ESQUEMA.
  */
-export const VERSAO_ESQUEMA = 6;
+export const VERSAO_ESQUEMA = 7;
 
 export type Valor = string | number | boolean | null | Valor[] | { [chave: string]: Valor };
 export type TipoCampo = 'texto' | 'inteiro' | 'booleano' | 'json';
@@ -203,6 +203,27 @@ export const ENTIDADES = definir({
       cintura: 'json', abdomen: 'json', quadril: 'json', coxa_esq: 'json', coxa_dir: 'json', panturrilha_esq: 'json', panturrilha_dir: 'json', notas: 'texto',
     },
     conflito: 'manual',
+  },
+  /**
+   * Títulos trazidos dos aplicativos que leem os salvos do Instagram. status: dispensada ou vazio; o que entra na lista vira
+   * um registro da biblioteca, com o id derivado deste. data_ref: dia da postagem. parecida: veio por semelhança, e não de um salvo.
+   */
+  sugestoes: {
+    aba: 'Sugestões',
+    campos: {
+      titulo: 'texto', tipo: 'texto', autor: 'texto', ano: 'inteiro', categoria: 'texto', motivo: 'texto', sinopse: 'texto', generos: 'json', onde: 'json',
+      paginas: 'inteiro', extensao: 'texto', indicado_por: 'texto', link_post: 'texto', link_fonte: 'texto', parecida: 'booleano', post_sumiu: 'booleano',
+    },
+    conflito: 'recente',
+  },
+  // Trazidas do aplicativo Receitas Salvas. status: dispensada ou vazio. ingredientes e passos são listas de textos.
+  receitas: {
+    aba: 'Receitas',
+    campos: {
+      titulo: 'texto', categoria: 'texto', fitness: 'booleano', motivo: 'texto', ingredientes: 'json', passos: 'json', tempo: 'texto', rendimento: 'texto', notas: 'texto',
+      indicado_por: 'texto', link_post: 'texto', post_sumiu: 'booleano', favorita: 'booleano',
+    },
+    conflito: 'recente',
   },
 });
 

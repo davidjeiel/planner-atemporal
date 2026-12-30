@@ -59,7 +59,7 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
     nome: 'Guardar',
     modulos: [
       { id: 'memorias', rota: '/memorias', nome: 'Memórias', descricao: 'Momentos e fotos em uma linha do tempo.', icone: Images },
-      { id: 'biblioteca', rota: '/biblioteca', nome: 'Livros, filmes e séries', descricao: 'O que você leu, viu e quer ver.', icone: LibraryBig },
+      { id: 'biblioteca', rota: '/biblioteca', nome: 'Livros, filmes e séries', descricao: 'O que você leu, viu e quer ver, com sugestões dos seus salvos.', icone: LibraryBig },
       { id: 'notas', rota: '/notas', nome: 'Notas', descricao: 'Anotações livres, com categorias, etiquetas e busca.', icone: NotebookPen },
     ],
   },

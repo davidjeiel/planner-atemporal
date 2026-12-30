@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { usePlanner } from '@/app/contexto';
 import type { Registro } from '@/data/banco';
 import { useEditor } from '@/modules/agenda/contextoEditor';
+import { rotaDaSugestao } from '@/modules/biblioteca/sugestoes';
 import { dataCurta } from '@/shared/datas';
 import { Botao, Campo, Pagina, Selecao, Vazio } from '@/shared/ui';
 import { buscar, TIPOS_BUSCAVEIS, type FiltroDaBusca, type Resultado, type TipoBuscavel } from './busca';
@@ -46,6 +47,8 @@ export function Busca() {
     else if (r.tipo === 'periodos') void navegar(`/${r.id.replace('-', '/')}`);
     else if (r.tipo === 'reflexoes' || r.tipo === 'roda' || r.tipo === 'autoconhecimento') void navegar(rotaDoTexto(registros?.find((x) => x.entidade === r.tipo && x.id === r.id)));
     else if (r.tipo === 'memorias') void navegar(`/memorias/${r.id}`);
+    else if (r.tipo === 'receitas') void navegar(`/casa/receitas/${r.id}`);
+    else if (r.tipo === 'sugestoes') void navegar(rotaDaSugestao(registros?.find((x) => x.entidade === 'sugestoes' && x.id === r.id)));
     else editor.abrirFicha(r.tipo, r.id);
   };
   const vazia = JSON.stringify(filtro) === JSON.stringify(INICIAL);
