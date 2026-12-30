@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
 type Estilo = 'principal' | 'secundario' | 'discreto' | 'perigo';
@@ -27,7 +28,7 @@ export function Pagina({ titulo, descricao, acoes, larga = false, children }: { 
     <div className={`mx-auto w-full px-4 py-6 md:px-8 md:py-10 ${larga ? 'max-w-7xl' : 'max-w-4xl'}`}>
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{titulo}</h1>
+          <h1 tabIndex={-1} className="outline-none text-2xl font-semibold tracking-tight">{titulo}</h1>
           <p className="mt-1 text-secundario">{descricao}</p>
         </div>
         {acoes}
@@ -37,13 +38,20 @@ export function Pagina({ titulo, descricao, acoes, larga = false, children }: { 
   );
 }
 
-export function Cartao({ titulo, acoes, children }: { titulo: string; acoes?: ReactNode; children: ReactNode }) {
+/** Com `para`, o título leva à tela completa do assunto. */
+export function Cartao({ titulo, para, acoes, children }: { titulo: string; para?: string | undefined; acoes?: ReactNode; children: ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="rounded-xl border border-borda bg-cartao p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 id={id} className="font-semibold">
-          {titulo}
+          {para ? (
+            <Link to={para} className="-my-2 inline-flex min-h-11 items-center gap-1 hover:underline">
+              {titulo} <ChevronRight size={16} aria-hidden className="shrink-0 text-secundario" />
+            </Link>
+          ) : (
+            titulo
+          )}
         </h2>
         {acoes}
       </div>
@@ -212,7 +220,8 @@ export function Interruptor({ rotulo, detalhe, ligado, aoMudar }: { rotulo: stri
 export function Dialogo({ titulo, larga = false, aoFechar, children }: { titulo: string; larga?: boolean; aoFechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
-  useEffect(() => {
+  // No efeito de layout, a janela ainda está na página ao fechar, e o navegador devolve o foco a quem a abriu.
+  useLayoutEffect(() => {
     const dialogo = ref.current;
     dialogo?.showModal();
     dialogo?.querySelector<HTMLElement>('[data-foco]')?.focus();

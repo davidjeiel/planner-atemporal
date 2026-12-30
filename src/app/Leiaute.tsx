@@ -1,32 +1,77 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, PanelLeftClose, PanelLeftOpen, Plus, Search } from 'lucide-react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation, useNavigationType } from 'react-router';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { diaValido } from '@/shared/datas';
 import { Dialogo, Botao } from '@/shared/ui';
 import { usePlanner } from './contexto';
 import { EstadoSinc } from './EstadoSinc';
-import { BARRA_INFERIOR, emOrdem, GRUPOS, MODULOS, type Modulo } from './modulos';
+import { agenda, BARRA_INFERIOR, emOrdem, GRUPOS, MODULOS, telaDe, VISOES_DA_AGENDA, type Modulo } from './modulos';
 import { NovaVersao } from './NovaVersao';
 
 const CHAVE_RECOLHIDO = 'planner.menu-recolhido';
 
-function useVisivel() {
-  const desligados = usePlanner().preferencias.modulos_desligados;
-  return (m: Modulo) => m.fixo || !desligados.includes(m.id);
+/** O que o menu mostra: sem os módulos desligados, na ordem escolhida e com a agenda em uma só entrada. */
+function useMenu() {
+  const { modulos_desligados, menu_ordem } = usePlanner().preferencias;
+  const visiveis = (modulos: readonly Modulo[]) => emOrdem(modulos, menu_ordem).filter((m) => m.fixo || !modulos_desligados.includes(m.id));
+  const daAgenda = agenda(visiveis(VISOES_DA_AGENDA));
+  const [inicio, , ...outros] = GRUPOS.map((g) => ({ nome: g.nome, modulos: visiveis(g.modulos) }));
+  const [painel, ...resto] = inicio?.modulos ?? [];
+  const grupos = [{ nome: 'Início', modulos: [...(painel ? [painel] : []), ...(daAgenda ? [daAgenda] : []), ...resto] }, ...outros].filter((g) => g.modulos.length > 0);
+  const terceiro = BARRA_INFERIOR.flatMap((id) => MODULOS.filter((m) => m.id === id && !modulos_desligados.includes(id)))[0];
+  return { grupos, barra: [painel, daAgenda, terceiro].filter((m) => m !== undefined && m !== null) };
+}
+
+/** Uma página interna, como a de uma meta, mantém marcado o módulo a que pertence. */
+function useAberto() {
+  const secao = useLocation().pathname.split('/')[1] ?? '';
+  return (m: Modulo) => (m.id === 'agenda' ? VISOES_DA_AGENDA.some((v) => v.id === secao) : m.rota === `/${secao}`);
+}
+
+/**
+ * Ao mudar de tela, volta ao alto e põe o foco no título, para o teclado e o leitor de telas começarem por ela.
+ * Mudar só a data não conta: quem avança dia a dia continua com o foco na seta.
+ */
+function useChegada() {
+  const tela = telaDe(useLocation().pathname);
+  const voltando = useNavigationType() === 'POP';
+  const anterior = useRef(tela);
+  useEffect(() => {
+    if (anterior.current === tela) return;
+    anterior.current = tela;
+    if (!voltando) window.scrollTo(0, 0);
+    const conteudo = document.getElementById('conteudo');
+    // Uma página que já escolheu onde pôr o foco, como a de uma nota nova, fica como está.
+    if (conteudo?.contains(document.activeElement) && document.activeElement?.matches('input, textarea')) return;
+    const irAoTitulo = () => {
+      const titulo = conteudo?.querySelector<HTMLElement>('h1');
+      titulo?.focus({ preventScroll: true });
+      return Boolean(titulo);
+    };
+    if (!conteudo || irAoTitulo()) return;
+    // O título pode depender dos dados. Até ele chegar, o foco espera no conteúdo, e só segue se ninguém o tirou de lá.
+    conteudo.focus({ preventScroll: true });
+    const espera = new MutationObserver(() => {
+      if (document.activeElement !== conteudo || irAoTitulo()) espera.disconnect();
+    });
+    espera.observe(conteudo, { childList: true, subtree: true });
+    return () => espera.disconnect();
+  }, [tela, voltando]);
 }
 
 export function Leiaute() {
   const [recolhido, setRecolhido] = useState(() => localStorage.getItem(CHAVE_RECOLHIDO) === '1');
   const [maisAberto, setMaisAberto] = useState(false);
-  const visivel = useVisivel();
+  const { grupos, barra } = useMenu();
+  const aberto = useAberto();
+  useChegada();
   const editor = useEditor();
   const hoje = useHoje();
   // Criar a partir de um dia aberto já preenche a data dele.
-  const aberto = /^\/(?:dia|semana)\/([^/]+)$/.exec(useLocation().pathname)?.[1];
-  const criar = () => editor.criar('tarefa', { data: diaValido(aberto) ? aberto : hoje });
-  const barra = BARRA_INFERIOR.flatMap((id) => MODULOS.filter((m) => m.id === id && visivel(m))).slice(0, 4);
+  const diaAberto = /^\/(?:dia|semana)\/([^/]+)$/.exec(useLocation().pathname)?.[1];
+  const criar = () => editor.criar('tarefa', { data: diaValido(diaAberto) ? diaAberto : hoje });
 
   const alternar = () => {
     localStorage.setItem(CHAVE_RECOLHIDO, recolhido ? '0' : '1');
@@ -65,11 +110,11 @@ export function Leiaute() {
           </button>
         </div>
         <nav aria-label="Principal" className="flex-1 overflow-y-auto px-3 pb-3">
-          <Grupos grupos={GRUPOS.slice(0, -1)} recolhido={recolhido} />
+          <Grupos grupos={grupos.slice(0, -1)} recolhido={recolhido} />
         </nav>
         <div className="border-t border-borda p-3">
           <nav aria-label="Sistema">
-            <Grupos grupos={GRUPOS.slice(-1)} recolhido={recolhido} semTitulo />
+            <Grupos grupos={grupos.slice(-1)} recolhido={recolhido} semTitulo />
           </nav>
           <EstadoSinc recolhido={recolhido} />
         </div>
@@ -82,31 +127,52 @@ export function Leiaute() {
             <Search size={18} aria-hidden />
           </Link>
         </div>
-        <main id="conteudo" tabIndex={-1} className="flex-1 pb-36 outline-none md:pb-0">
+        <main id="conteudo" tabIndex={-1} className="flex-1 pb-20 outline-none md:pb-0">
           <Outlet />
         </main>
       </div>
 
-      <button type="button" onClick={criar} aria-label="Criar" className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-destaque text-sobre-destaque shadow-lg md:hidden">
-        <Plus size={24} aria-hidden />
-      </button>
-      <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-borda bg-menu pb-[env(safe-area-inset-bottom)] md:hidden">
-        {barra.map((m) => (
-          <NavLink key={m.id} to={m.rota} end={m.rota === '/'} className={({ isActive }) => `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs ${isActive ? 'text-destaque-texto' : 'text-secundario'}`}>
-            <m.icone size={20} aria-hidden />
-            {m.nome}
-          </NavLink>
-        ))}
-        <button type="button" onClick={() => setMaisAberto(true)} className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-xs text-secundario">
-          <Menu size={20} aria-hidden />
-          Mais
-        </button>
+      <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 border-t border-borda bg-menu pb-[env(safe-area-inset-bottom)] md:hidden">
+        <ul className="grid auto-cols-fr grid-flow-col items-center">
+          {barra.slice(0, 2).map((m) => (
+            <ItemDaBarra key={m.id} modulo={m} aberto={aberto(m)} />
+          ))}
+          <li className="flex justify-center">
+            <button type="button" onClick={criar} aria-label="Criar" className="flex size-12 items-center justify-center rounded-full bg-destaque text-sobre-destaque">
+              <Plus size={24} aria-hidden />
+            </button>
+          </li>
+          {barra.slice(2).map((m) => (
+            <ItemDaBarra key={m.id} modulo={m} aberto={aberto(m)} />
+          ))}
+          <li>
+            {/* Marcado quando a tela aberta só se alcança por aqui, para sempre haver um "você está aqui". */}
+            <button type="button" onClick={() => setMaisAberto(true)} aria-haspopup="dialog" className={`${ITEM_DA_BARRA} ${barra.some(aberto) ? 'text-secundario' : 'font-semibold text-destaque-texto'}`}>
+              <Menu size={22} aria-hidden />
+              Mais
+            </button>
+          </li>
+        </ul>
       </nav>
 
       {maisAberto && (
         <Dialogo titulo="Todos os módulos" aoFechar={() => setMaisAberto(false)}>
-          <nav aria-label="Todos os módulos" className="-mx-3 mb-4 max-h-[60dvh] overflow-y-auto">
-            <Grupos grupos={GRUPOS} aoEscolher={() => setMaisAberto(false)} />
+          <nav aria-label="Todos os módulos" className="mb-4">
+            {grupos.map((g) => (
+              <section key={g.nome} aria-label={g.nome} className="mb-4">
+                <h3 className="mb-2 text-sm text-secundario">{g.nome}</h3>
+                <ul className="grid grid-cols-3 gap-2">
+                  {g.modulos.map((m) => (
+                    <li key={m.id}>
+                      <Link to={m.rota} onClick={() => setMaisAberto(false)} aria-current={aberto(m) ? 'page' : undefined} className="flex h-full min-h-20 flex-col items-center justify-center gap-2 rounded-xl border border-borda bg-fundo p-2 text-center text-xs hyphens-auto aria-[current=page]:border-destaque-texto aria-[current=page]:text-destaque-texto">
+                        <m.icone size={22} aria-hidden className="shrink-0" />
+                        <span className="max-w-full">{m.nome}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </nav>
           <Botao onClick={() => setMaisAberto(false)} className="w-full">
             Fechar
@@ -118,41 +184,39 @@ export function Leiaute() {
   );
 }
 
-interface PropsGrupos {
-  grupos: typeof GRUPOS;
-  recolhido?: boolean;
-  semTitulo?: boolean;
-  aoEscolher?: () => void;
+const ITEM_DA_BARRA = 'flex min-h-16 w-full flex-col items-center justify-center gap-1 text-xs';
+
+function ItemDaBarra({ modulo: m, aberto }: { modulo: Modulo; aberto: boolean }) {
+  return (
+    <li>
+      <Link to={m.rota} aria-current={aberto ? 'page' : undefined} className={`${ITEM_DA_BARRA} ${aberto ? 'font-semibold text-destaque-texto' : 'text-secundario'}`}>
+        <m.icone size={22} aria-hidden />
+        {m.curto ?? m.nome}
+      </Link>
+    </li>
+  );
 }
 
-function Grupos({ grupos, recolhido = false, semTitulo = false, aoEscolher }: PropsGrupos) {
-  const visivel = useVisivel();
-  const { menu_ordem } = usePlanner().preferencias;
-  return grupos.map((grupo) => {
-    const modulos = emOrdem(grupo.modulos, menu_ordem).filter(visivel);
-    if (modulos.length === 0) return null;
-    return (
-      <div key={grupo.nome} className="mt-3 first:mt-0">
-        <p className={recolhido || semTitulo ? 'sr-only' : 'px-3 py-1 text-xs text-secundario'}>{grupo.nome}</p>
-        <ul>
-          {modulos.map((m) => (
-            <li key={m.id}>
-              <NavLink
-                to={m.rota}
-                end={m.rota === '/'}
-                onClick={aoEscolher}
-                title={recolhido ? m.nome : undefined}
-                className={({ isActive }) =>
-                  `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm ${isActive ? 'bg-cartao text-destaque-texto' : 'text-texto hover:bg-cartao'}`
-                }
-              >
-                <m.icone size={18} aria-hidden className="shrink-0" />
-                <span className={recolhido ? 'sr-only' : 'flex-1'}>{m.nome}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  });
+function Grupos({ grupos, recolhido, semTitulo = false }: { grupos: readonly { nome: string; modulos: Modulo[] }[]; recolhido: boolean; semTitulo?: boolean }) {
+  const aberto = useAberto();
+  return grupos.map((grupo, i) => (
+    <div key={grupo.nome} className="mt-3 first:mt-0">
+      <p className={recolhido || semTitulo || i === 0 ? 'sr-only' : 'px-3 py-1 text-xs text-secundario'}>{grupo.nome}</p>
+      <ul>
+        {grupo.modulos.map((m) => (
+          <li key={m.id}>
+            <Link
+              to={m.rota}
+              aria-current={aberto(m) ? 'page' : undefined}
+              title={recolhido ? m.nome : undefined}
+              className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-texto hover:bg-cartao aria-[current=page]:bg-cartao aria-[current=page]:font-semibold aria-[current=page]:text-destaque-texto"
+            >
+              <m.icone size={18} aria-hidden className="shrink-0" />
+              <span className={recolhido ? 'sr-only' : 'flex-1'}>{m.nome}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
 }

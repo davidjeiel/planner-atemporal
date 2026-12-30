@@ -16,6 +16,7 @@ import { Navegador, SaltarPara } from './Navegador';
 import { MetasDoPeriodo } from '@/modules/metas/Metas';
 import { VisionBoard } from '@/modules/visao/VisionBoard';
 import { BLOCOS, Planejamento } from './Planejamento';
+import { Visoes } from './Visoes';
 
 const mesValido = (m: string) => diaValido(`${m}-01`);
 const POR_CELULA = 3;
@@ -41,6 +42,7 @@ export function Mes() {
         </Navegador>
       }
     >
+      <Visoes atual="mes" dia={hoje.startsWith(mes) ? hoje : inicio} hoje={hoje} />
       <Alternador rotulo="Forma de ver o mês" valor={modo} aoMudar={setModo} opcoes={[['grade', 'Calendário'], ['lista', 'Lista']]} className="mb-3" />
       {modo === 'grade' ? (
         <AreaDeArrasto>

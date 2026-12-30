@@ -15,6 +15,7 @@ import { Navegador, SaltarPara } from './Navegador';
 import { MetasDoPeriodo } from '@/modules/metas/Metas';
 import { VisionBoard } from '@/modules/visao/VisionBoard';
 import { BLOCOS, Planejamento } from './Planejamento';
+import { Visoes } from './Visoes';
 
 const anoValido = (a: string) => /^\d{4}$/.test(a) && diaValido(`${a}-01-01`);
 type Recorte = 'ano' | '1' | '2';
@@ -48,6 +49,7 @@ export function Ano() {
         </Navegador>
       }
     >
+      <Visoes atual="ano" dia={hoje.startsWith(ano) ? hoje : `${ano}-01-01`} hoje={hoje} />
       <Alternador<Recorte>
         rotulo="Parte do ano"
         valor={recorte}

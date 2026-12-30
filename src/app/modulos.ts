@@ -8,6 +8,8 @@ export interface Modulo {
   id: string;
   rota: string;
   nome: string;
+  /** Nome que cabe na barra inferior do celular. */
+  curto?: string;
   descricao: string;
   icone: LucideIcon;
   /** Sempre visível: o app não funciona sem ele. */
@@ -23,18 +25,18 @@ export const GRUPOS: { nome: string; modulos: Modulo[] }[] = [
     ],
   },
   {
-    nome: 'Planejar',
+    nome: 'Agenda',
     modulos: [
-      { id: 'ano', rota: '/ano', nome: 'Ano', descricao: 'Os doze meses, suas datas importantes e o foco do ano.', icone: CalendarRange },
-      { id: 'mes', rota: '/mes', nome: 'Mês', descricao: 'Prioridades, compromissos e metas do mês.', icone: CalendarDays },
-      { id: 'semana', rota: '/semana', nome: 'Semana', descricao: 'Sete dias lado a lado, com tarefas e horários.', icone: Calendar },
       { id: 'dia', rota: '/dia', nome: 'Dia', descricao: 'Agenda, prioridades e registros de hoje.', icone: CalendarCheck },
+      { id: 'semana', rota: '/semana', nome: 'Semana', descricao: 'Sete dias lado a lado, com tarefas e horários.', icone: Calendar },
+      { id: 'mes', rota: '/mes', nome: 'Mês', descricao: 'Prioridades, compromissos e metas do mês.', icone: CalendarDays },
+      { id: 'ano', rota: '/ano', nome: 'Ano', descricao: 'Os doze meses, suas datas importantes e o foco do ano.', icone: CalendarRange },
     ],
   },
   {
     nome: 'Realizar',
     modulos: [
-      { id: 'projetos', rota: '/projetos', nome: 'Tarefas e projetos', descricao: 'O que há para fazer, em lista ou em quadro.', icone: SquareKanban },
+      { id: 'projetos', rota: '/projetos', nome: 'Tarefas e projetos', curto: 'Tarefas', descricao: 'O que há para fazer, em lista ou em quadro.', icone: SquareKanban },
       { id: 'metas', rota: '/metas', nome: 'Metas', descricao: 'Objetivos divididos em etapas possíveis.', icone: Target },
       { id: 'habitos', rota: '/habitos', nome: 'Hábitos', descricao: 'Constância ao longo dos dias e dos meses.', icone: CheckCheck },
     ],
@@ -76,5 +78,21 @@ export function emOrdem(modulos: readonly Modulo[], ordem: readonly string[]): M
 }
 
 export const MODULOS = GRUPOS.flatMap((g) => g.modulos);
-/** Ordem de preferência da barra inferior; entram os primeiros ligados. */
-export const BARRA_INFERIOR = ['painel', 'mes', 'habitos', 'dia', 'projetos', 'notas'];
+/** Dia, semana, mês e ano: quatro formas de ver a mesma agenda, com uma só entrada no menu. */
+export const VISOES_DA_AGENDA = GRUPOS.find((g) => g.nome === 'Agenda')?.modulos ?? [];
+/** Terceiro lugar da barra inferior, depois do painel e da agenda; entra o primeiro ligado. */
+export const BARRA_INFERIOR = ['projetos', 'habitos', 'notas', 'financas'];
+
+const CHAVE_VISAO = 'planner.visao-da-agenda';
+export const guardarVisao = (id: string) => localStorage.setItem(CHAVE_VISAO, id);
+
+/** A entrada da agenda no menu. Abre a última visão usada neste aparelho; sem nenhuma ligada, some. */
+export function agenda(visoes: readonly Modulo[]): Modulo | null {
+  const ultima = localStorage.getItem(CHAVE_VISAO);
+  const visao = visoes.find((v) => v.id === ultima) ?? visoes.find((v) => v.id === 'mes') ?? visoes[0];
+  return visao ? { ...visao, id: 'agenda', nome: 'Agenda', icone: CalendarDays } : null;
+}
+
+const DATA = /^\d{4}(-\d{1,2}){0,2}$/;
+/** A tela de um endereço, sem a data: passar de um dia para outro não é mudar de tela. */
+export const telaDe = (endereco: string) => endereco.split('/').filter((p) => p && !DATA.test(p)).join('/');
