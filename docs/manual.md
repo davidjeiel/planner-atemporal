@@ -101,7 +101,18 @@ Em **Para ler** e **Para assistir** ficam as sugestões dos seus salvos do Insta
 
 ## Sugestões do Instagram
 
-O planner não abre o Instagram. Quem lê os salvos são os aplicativos Biblioteca dos Salvos, Locadora do Instagram e Receitas Salvas, no Muse. Para atualizar:
+O planner não abre o Instagram. Quem lê os salvos são os aplicativos Biblioteca dos Salvos, Locadora do Instagram e Receitas Salvas, no Muse.
+
+### Atualização automática
+
+1. Em **Configurações > Sugestões do Instagram**, escreva as pastas de cada aplicativo e ligue **Atualizar sozinho**. O planner cria uma planilha privada, "Planner - Sugestões do Instagram", na pasta dele no seu Google Drive.
+2. Toque em **Copiar pedido** e envie ao Muse, uma única vez. Ele precisa ter acesso ao Google Drive da mesma conta.
+
+A cada atualização dele, o Muse lê as pastas na planilha e grava nela o catálogo. O planner traz as novidades quando está aberto e conectado, e o cartão mostra a data e o resultado da última vez. Mudou as pastas? Basta alterar em **Configurações**.
+
+### À mão
+
+
 
 1. Toque em **Trazer sugestões** e escreva as **pastas do Instagram** que devem valer, uma por linha. Em branco, valem todos os salvos. As pastas de cada aplicativo também ficam em **Configurações**.
 2. Copie o pedido e envie ao Muse. Ele já leva os nomes das pastas.

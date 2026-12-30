@@ -3,7 +3,7 @@ import { paraLinha } from '@/data/linhas';
 import { ErroAppDesatualizado, ErroPlanilhaAlterada } from './erros';
 import type { Pedir } from './http';
 
-const API = 'https://sheets.googleapis.com/v4/spreadsheets';
+export const API_PLANILHAS = 'https://sheets.googleapis.com/v4/spreadsheets';
 const ABA_CONTROLE = 'Controle de sincronização';
 
 interface PropriedadesAba {
@@ -14,15 +14,15 @@ interface PropriedadesAba {
 export type Abas = Record<NomeEntidade, number>;
 
 /** Texto puro: diferente de digitar na célula, "=1+1" continua sendo texto. */
-const linhaDeTexto = (valores: readonly string[]) => ({
+export const linhaDeTexto = (valores: readonly string[]) => ({
   values: valores.map((v) => (v === '' ? {} : { userEnteredValue: { stringValue: v } })),
 });
-const intervalo = (aba: string, trecho: string) => `'${aba.replaceAll("'", "''")}'!${trecho}`;
+export const intervalo = (aba: string, trecho: string) => `'${aba.replaceAll("'", "''")}'!${trecho}`;
 
-async function lerIntervalos(pedir: Pedir, id: string, intervalos: string[]): Promise<unknown[][][]> {
+export async function lerIntervalos(pedir: Pedir, id: string, intervalos: string[]): Promise<unknown[][][]> {
   const busca = new URLSearchParams({ majorDimension: 'ROWS', valueRenderOption: 'UNFORMATTED_VALUE' });
   for (const i of intervalos) busca.append('ranges', i);
-  const r = await pedir<{ valueRanges: { values?: unknown[][] }[] }>(`${API}/${id}/values:batchGet?${busca}`);
+  const r = await pedir<{ valueRanges: { values?: unknown[][] }[] }>(`${API_PLANILHAS}/${id}/values:batchGet?${busca}`);
   return r.valueRanges.map((v) => v.values ?? []);
 }
 
@@ -32,7 +32,7 @@ async function lerIntervalos(pedir: Pedir, id: string, intervalos: string[]): Pr
  */
 export async function prepararPlanilha(pedir: Pedir, id: string): Promise<Abas> {
   const { sheets } = await pedir<{ sheets: { properties: PropriedadesAba }[] }>(
-    `${API}/${id}?fields=sheets.properties(sheetId,title,gridProperties.columnCount)`,
+    `${API_PLANILHAS}/${id}?fields=sheets.properties(sheetId,title,gridProperties.columnCount)`,
   );
   const porNome = new Map(sheets.map((s) => [s.properties.title, s.properties]));
 
@@ -112,7 +112,7 @@ export async function prepararPlanilha(pedir: Pedir, id: string): Promise<Abas> 
 
   // Um único lote: ou a preparação inteira acontece, ou nada muda.
   if (pedidos.length > 0) {
-    await pedir(`${API}/${id}:batchUpdate`, { metodo: 'POST', repetivel: false, corpo: { requests: pedidos } });
+    await pedir(`${API_PLANILHAS}/${id}:batchUpdate`, { metodo: 'POST', repetivel: false, corpo: { requests: pedidos } });
   }
   return abas;
 }
@@ -169,5 +169,5 @@ export async function acrescentar(pedir: Pedir, id: string, abas: Abas, revisoes
     appendCells: { sheetId: abas[entidade], rows: lista.map((r) => linhaDeTexto(paraLinha(r))), fields: 'userEnteredValue' },
   }));
   // Repetir é seguro: linhas com op_id já conhecido são ignoradas na leitura.
-  await pedir(`${API}/${id}:batchUpdate`, { metodo: 'POST', corpo: { requests } });
+  await pedir(`${API_PLANILHAS}/${id}:batchUpdate`, { metodo: 'POST', corpo: { requests } });
 }

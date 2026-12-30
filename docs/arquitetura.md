@@ -36,7 +36,7 @@ Os calendários não guardam nada. `modules/agenda/itens.ts` calcula, a cada mud
 
 ## Sugestões dos salvos do Instagram
 
-`modules/salvos` recebe os catálogos dos aplicativos que leem o Instagram. Eles não rodam aqui dentro: dependem do servidor do Muse ([decisão](adr/0006-sugestoes-por-arquivo.md)). Para ligar mais um, acrescente a fonte em `salvos.ts`, a leitura do catálogo no módulo que mostra as sugestões e a chamada em `importar.ts`.
+`modules/salvos` recebe os catálogos dos aplicativos que leem o Instagram. Eles não rodam aqui dentro: dependem do servidor do Muse ([decisão](adr/0006-sugestoes-por-arquivo.md)). O catálogo chega por arquivo ou, na atualização automática, por uma planilha do Drive que o Muse preenche: `sync/sugestoes.ts` escreve nela as pastas escolhidas e lê os catálogos, por último em cada sincronização, sem que uma falha afete o resto ([decisão](adr/0007-sugestoes-por-planilha.md)). Para ligar mais um, acrescente a fonte em `salvos.ts`, a leitura do catálogo no módulo que mostra as sugestões e a chamada em `importar.ts`.
 
 ## Anexos
 

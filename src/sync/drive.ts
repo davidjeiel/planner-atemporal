@@ -72,6 +72,16 @@ export async function garantirEstrutura(pedir: Pedir, existentes: Partial<Estrut
   return estrutura as Estrutura;
 }
 
+/** A planilha por onde chegam as sugestões do Instagram. Só existe para quem liga a atualização automática. */
+const CAIXA = 'sugestoes';
+export async function garantirCaixa(pedir: Pedir, raiz: string | undefined): Promise<string> {
+  const busca = new URLSearchParams({ q: `trashed = false and appProperties has { key='${MARCA}' and value='${CAIXA}' }`, fields: 'files(id)', orderBy: 'createdTime', pageSize: '1' });
+  const { files } = await pedir<{ files: Arquivo[] }>(`${API}?${busca}`);
+  if (files[0]) return files[0].id;
+  const corpo = { name: 'Planner - Sugestões do Instagram', mimeType: PLANILHA, appProperties: { [MARCA]: CAIXA }, ...(raiz ? { parents: [raiz] } : {}) };
+  return (await pedir<Arquivo>(`${API}?fields=id`, { metodo: 'POST', repetivel: false, corpo })).id;
+}
+
 /** A planilha conhecida ainda está disponível? */
 export async function planilhaDisponivel(pedir: Pedir, id: string): Promise<boolean> {
   try {

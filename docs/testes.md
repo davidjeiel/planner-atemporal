@@ -42,6 +42,7 @@ Requer a [configuração do Google Cloud](google-cloud.md).
 - [ ] Excluir uma nota, restaurar a cópia mesclando e ver a nota de volta nos dois aparelhos
 - [ ] Registrar medidas corporais, conectar e ver a aba nova na planilha
 - [ ] Trazer um catálogo do Muse com pastas escolhidas e conferir o que ficou de fora
+- [ ] Ligar a atualização automática, enviar o pedido ao Muse e conferir se ele consegue abrir e preencher a planilha
 - [ ] Exportar tudo com fotos e abrir o ZIP no computador
 
 ## Critérios de aceitação

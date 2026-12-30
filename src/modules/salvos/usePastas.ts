@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { usePlanner } from '@/app/contexto';
-import { gravarPreferencia, type Preferencias } from '@/modules/configuracoes/preferencias';
+import { gravarPreferencia } from '@/modules/configuracoes/preferencias';
 import { useRascunho } from '@/shared/useRascunho';
-import { lerPastas, type Fonte, type Pastas } from './salvos';
-
-export const pastasDe = (p: Preferencias): Pastas => ({ ler: p.pastas_ler, assistir: p.pastas_assistir, receitas: p.pastas_receitas });
+import { lerPastas, pastasDe, type Fonte } from './salvos';
 
 /** O texto de uma fonte, uma pasta por linha, salvo enquanto se escreve. */
 export function usePastas(fonte: Fonte) {

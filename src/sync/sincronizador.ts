@@ -2,16 +2,20 @@ import { liveQuery, type Subscription } from 'dexie';
 import type { BancoLocal } from '@/data/banco';
 import { ESCOPO_AGENDA, ESCOPOS_LEITURA } from '@/auth/google';
 import { lerPreferencias } from '@/modules/configuracoes/preferencias';
+import { pastasDe } from '@/modules/salvos/salvos';
 import { lerExternos, listarAgendas, sincronizarAgenda, type AgendaDoGoogle } from './agenda';
 import { baixarArquivo, descartar, sincronizarAnexos } from './anexos';
 import { guardarCopia, listarCopias, type CopiaNoDrive } from './copias';
 import { ErroAgendaAusente, ErroAppDesatualizado, ErroAutorizacao, ErroPermissao, ErroPlanilhaAlterada, ErroPlanilhaAusente, ErroRede } from './erros';
 import { criarCliente, type FonteComEscopos, type Pedir } from './http';
+import { atualizarSugestoes, ErroCaixaAusente } from './sugestoes';
 import { sincronizar, type OpcoesSincronizacao, type Sessao } from './motor';
 
 export type Problema = 'planilha-ausente' | 'planilha-alterada' | 'app-desatualizado' | 'permissao' | 'google' | 'local';
 
 export type ProblemaDaAgenda = 'permissao' | 'agenda-ausente' | 'recusado' | 'google';
+
+export type ProblemaDasSugestoes = 'ausente' | 'google';
 
 export interface EstadoMotor {
   sincronizando: boolean;
@@ -20,6 +24,8 @@ export interface EstadoMotor {
   agenda: ProblemaDaAgenda | null;
   /** Algum arquivo não pôde ser enviado ou retirado do Drive. */
   anexos: boolean;
+  /** Falha só na atualização automática das sugestões. */
+  sugestoes: ProblemaDasSugestoes | null;
 }
 
 const ESPERA_APOS_EDICAO = 3000;
@@ -27,9 +33,11 @@ const INTERVALO_MINIMO_AO_VOLTAR = 30_000;
 const INTERVALO_COM_A_JANELA_ABERTA = 5 * 60_000;
 const INTERVALO_DAS_OUTRAS_AGENDAS = 5 * 60_000;
 
+const INTERVALO_DAS_SUGESTOES = 60_000;
+
 /** Decide quando sincronizar. Uma instância por conta aberta. */
 export class Sincronizador {
-  #estado: EstadoMotor = { sincronizando: false, problema: null, agenda: null, anexos: false };
+  #estado: EstadoMotor = { sincronizando: false, problema: null, agenda: null, anexos: false, sugestoes: null };
   #ouvintes = new Set<() => void>();
   #sessao: Sessao = {};
   #agendado: ReturnType<typeof setTimeout> | undefined;
@@ -37,6 +45,7 @@ export class Sincronizador {
   #repetir = false;
   #ultimoInicio = 0;
   #externos = { quando: 0, quais: '' };
+  #sugestoes = { quando: 0, quais: '' };
   #baixando = new Map<string, Promise<ArrayBuffer>>();
   readonly #pedir: Pedir;
 
@@ -105,7 +114,7 @@ export class Sincronizador {
     this.#ultimoInicio = Date.now();
     this.#mudar({ sincronizando: true, problema: null });
     let problema: Problema | null = null;
-    let { agenda, anexos } = this.#estado;
+    let { agenda, anexos, sugestoes } = this.#estado;
     try {
       // Duas abas da mesma conta não sincronizam ao mesmo tempo.
       await navigator.locks.request(`planner-sync-${this.banco.conta}`, async () => {
@@ -114,13 +123,30 @@ export class Sincronizador {
         anexos = (await sincronizarAnexos(this.banco, this.#pedir)) > 0;
         // Depois da planilha: ela traz os vínculos e a agenda escolhidos em outros aparelhos.
         agenda = await this.#rodarAgenda();
+        sugestoes = await this.#rodarSugestoes();
       });
     } catch (erro) {
       problema = classificar(erro);
       // Na próxima vez, confere de novo onde estão a pasta e a planilha.
       this.#sessao = {};
     }
-    this.#mudar({ sincronizando: false, problema, agenda, anexos });
+    this.#mudar({ sincronizando: false, problema, agenda, anexos, sugestoes });
+  }
+
+  /** Por último, e sem interromper o resto: os dados do planner não dependem das sugestões. */
+  async #rodarSugestoes(): Promise<ProblemaDasSugestoes | null> {
+    const preferencias = await lerPreferencias(this.banco);
+    if (!preferencias.google_sugestoes) return null;
+    const quais = JSON.stringify([preferencias.google_sugestoes_id, pastasDe(preferencias)]);
+    if (this.#sugestoes.quais === quais && Date.now() - this.#sugestoes.quando < INTERVALO_DAS_SUGESTOES) return this.#estado.sugestoes;
+    this.#sugestoes = { quando: Date.now(), quais };
+    try {
+      await atualizarSugestoes(this.banco, this.#pedir, preferencias);
+      return null;
+    } catch (erro) {
+      if (erro instanceof ErroRede || erro instanceof ErroAutorizacao) throw erro;
+      return erro instanceof ErroCaixaAusente ? 'ausente' : 'google';
+    }
   }
 
   async #rodarAgenda(): Promise<ProblemaDaAgenda | null> {
@@ -204,6 +230,11 @@ export const MENSAGENS: Record<Problema, string> = {
 
 export const MENSAGEM_DOS_ANEXOS =
   'Uma foto ou um arquivo não pôde ser enviado ao Google Drive. Ele continua neste aparelho, e o planner tentará de novo. Confira se há espaço livre no seu Drive.';
+
+export const MENSAGENS_DAS_SUGESTOES: Record<ProblemaDasSugestoes, string> = {
+  ausente: 'A planilha das sugestões não está mais no seu Google Drive. Restaure-a da lixeira do Drive, ou crie outra e envie o novo pedido ao Muse.',
+  google: 'Não foi possível ler a planilha das sugestões. O planner tentará de novo na próxima sincronização.',
+};
 
 export const MENSAGENS_DA_AGENDA: Record<ProblemaDaAgenda, string> = {
   permissao: 'Falta a sua autorização para o Google Calendar. Seus dados continuam sendo salvos na planilha.',
