@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { GoogleSimulado } from '../testes/apoio/google-simulado';
 
 /** Substitui o script de entrada do Google: devolve um token sem abrir janela. */
@@ -32,3 +32,16 @@ export async function entrar(pagina: Page) {
 
 /** O estado aparece no menu lateral e no topo do celular; só um está visível. */
 export const estado = (pagina: Page, texto: string) => pagina.getByRole('button', { name: texto, exact: true }).filter({ visible: true });
+
+/**
+ * Espera a foto subir e o endereço dela chegar à planilha. Não conta linhas: se a memória é salva no meio de uma
+ * sincronização, ela e o endereço podem seguir juntos em uma linha só.
+ */
+export async function fotoNaPlanilha(google: GoogleSimulado) {
+  const situacao = () => {
+    const [foto, ...outras] = google.arquivos.filter((a) => a.appProperties.anexo);
+    const linhas = google.aba('Anexos');
+    return { fotos: foto ? 1 + outras.length : 0, naPlanilha: Boolean(foto && linhas.some((l) => l.includes(foto.id))) };
+  };
+  await expect.poll(situacao, { timeout: 15_000 }).toEqual({ fotos: 1, naPlanilha: true });
+}

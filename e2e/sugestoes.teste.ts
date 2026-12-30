@@ -1,11 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { GoogleSimulado } from '../testes/apoio/google-simulado';
-import { entrar, simularGoogle } from './apoio';
+import { entrar, estado, simularGoogle } from './apoio';
 
 /** Sugestões trazidas dos aplicativos que leem os salvos do Instagram. O Google é simulado e os catálogos são de teste. */
 const erros: string[] = [];
+let google: GoogleSimulado;
 test.beforeEach(async ({ context, page }) => {
-  await simularGoogle(context, new GoogleSimulado());
+  google = new GoogleSimulado();
+  await simularGoogle(context, google);
   await page.clock.setFixedTime(new Date('2027-03-10T15:00:00Z'));
   erros.length = 0;
   page.on('pageerror', (e) => erros.push(e.message));
@@ -97,4 +99,34 @@ test('uma receita sugerida entra na refeição e leva os ingredientes às compra
   await captura(page, 'refeicoes-com-sugestoes');
   await page.getByRole('button', { name: 'Pôr ingredientes na lista de compras' }).click();
   await expect(page.getByText('2 ingredientes foram para a lista de compras.')).toBeVisible();
+});
+
+test('com a atualização automática ligada, o que o Muse grava na planilha chega sozinho', async ({ page }) => {
+  await entrar(page);
+  await page.goto('./#/configuracoes');
+  const cartao = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Sugestões do Instagram' }) });
+  await cartao.getByLabel('Leitura', { exact: true }).fill('Livros');
+  await cartao.getByLabel('Leitura', { exact: true }).blur();
+  await cartao.getByRole('switch', { name: /Atualizar sozinho/ }).click();
+  await expect(cartao.getByRole('button', { name: 'Copiar pedido' })).toBeVisible();
+  const caixa = () => google.planilhas.get(google.arquivos.find((a) => a.appProperties.plannerAtemporal === 'sugestoes')?.id ?? '') ?? [];
+  const linhas = (aba: string) => caixa().find((a) => a.title === aba)?.linhas ?? [];
+  await expect.poll(() => linhas('Pastas')[1]).toEqual(['biblioteca-dos-salvos', 'Livros']);
+  await cartao.getByText('Ver o pedido').click();
+  await expect(cartao).toContainText('docs.google.com/spreadsheets/d/');
+  await cabe(page);
+
+  linhas('Leitura').push([JSON.stringify({ title: 'Livro do Muse', kind: 'livro', collections: ['Livros'] })]);
+  linhas('Leitura')[1]![1] = '1';
+  linhas('Leitura')[0]![1] = '2027-03-10';
+  await expect(estado(page, 'Sincronizado')).toBeVisible({ timeout: 10_000 });
+  await page.reload();
+  await page.goto('./#/biblioteca/ler');
+  await estado(page, 'Conectar ao Google').click();
+  await expect(page.getByRole('button', { name: /^Livro do Muse/ })).toBeVisible();
+  await page.goto('./#/configuracoes');
+  await expect(cartao).toContainText('1 sugestão nova para ler');
+  await cartao.scrollIntoViewIfNeeded();
+  await captura(page, 'automatica');
+  if (process.env.CAPTURAS) await cartao.screenshot({ path: `${process.env.CAPTURAS}/${test.info().project.name}-cartao.png` });
 });

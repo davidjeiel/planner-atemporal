@@ -4,8 +4,8 @@ import { usePlanner } from '@/app/contexto';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { AreaDeTexto, Aviso, Botao, Dialogo } from '@/shared/ui';
 import { importarCatalogo } from './importar';
-import { ErroDeCatalogo, FONTES, LIMITE_DO_CATALOGO, pedidoDoCatalogo, type Fonte } from './salvos';
-import { pastasDe, usePastas } from './usePastas';
+import { ErroDeCatalogo, FONTES, LIMITE_DO_CATALOGO, pastasDe, pedidoDoCatalogo, type Fonte } from './salvos';
+import { usePastas } from './usePastas';
 
 export function BotaoTrazer({ principal, aoAbrir }: { principal: boolean; aoAbrir: () => void }) {
   return (
@@ -57,6 +57,9 @@ export function TrazerSugestoes({ fonte, aoFechar }: { fonte: Fonte; aoFechar: (
   }
   return (
     <Dialogo titulo="Trazer sugestões" aoFechar={aoFechar}>
+      <p className="mb-4 text-sm text-secundario">
+        {preferencias.google_sugestoes ? 'A atualização automática está ligada. Use os passos abaixo só se quiser trazer um arquivo à mão.' : 'Para não precisar repetir estes passos, ligue a atualização automática em Configurações, Sugestões do Instagram.'}
+      </p>
       <ol className="grid list-none gap-5">
         <li>
           <AreaDeTexto rotulo="1. Pastas do Instagram, uma por linha. Em branco, valem todos os salvos." rows={2} value={texto} onChange={(e) => mudar(e.target.value)} placeholder="Todos os salvos" />

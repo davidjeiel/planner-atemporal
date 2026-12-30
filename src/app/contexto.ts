@@ -3,7 +3,7 @@ import type { Conta } from '@/auth/google';
 import type { BancoLocal } from '@/data/banco';
 import type { Preferencias } from '@/modules/configuracoes/preferencias';
 import type { EstadoSincronizacao, Situacao } from '@/sync/estado';
-import type { Problema, ProblemaDaAgenda, Sincronizador } from '@/sync/sincronizador';
+import type { Problema, ProblemaDaAgenda, ProblemaDasSugestoes, Sincronizador } from '@/sync/sincronizador';
 
 export interface Planner {
   conta: Conta;
@@ -14,6 +14,7 @@ export interface Planner {
   estado: EstadoSincronizacao;
   problema: Problema | null;
   problemaDaAgenda: ProblemaDaAgenda | null;
+  problemaDasSugestoes: ProblemaDasSugestoes | null;
   conectar: () => void;
   /** Pede permissões a mais. Precisa vir de um toque; devolve se todas foram dadas. */
   autorizar: (extras: readonly string[]) => Promise<boolean>;

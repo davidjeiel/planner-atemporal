@@ -34,6 +34,9 @@ const FORMATOS = {
   google_aniversarios: z.boolean().catch(true),
   google_consultas: z.boolean().catch(false),
   google_contas: z.boolean().catch(false),
+  /** Trazer sozinho as sugestões que o Muse grava em uma planilha do Drive, a mesma para todos os aparelhos. */
+  google_sugestoes: z.boolean().catch(false),
+  google_sugestoes_id: z.string().min(1).nullable().catch(null),
   google_leitura: z.array(z.object({ id: z.string(), nome: z.string(), cor: z.string().regex(COR_VALIDA).catch('#7FA3C7') })).catch([]),
 };
 

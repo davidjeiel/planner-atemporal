@@ -140,7 +140,7 @@ function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; co
       erro: motor.problema ? MENSAGENS[motor.problema] : motor.agenda ? MENSAGENS_DA_AGENDA[motor.agenda] : motor.anexos ? MENSAGEM_DOS_ANEXOS : null,
       ...fila,
     };
-    return { conta, banco, preferencias, sincronizador, situacao, estado: calcularEstado(situacao), problema: motor.problema, problemaDaAgenda: motor.agenda, conectar: () => void autorizar(), autorizar, conectando, sair };
+    return { conta, banco, preferencias, sincronizador, situacao, estado: calcularEstado(situacao), problema: motor.problema, problemaDaAgenda: motor.agenda, problemaDasSugestoes: motor.sugestoes, conectar: () => void autorizar(), autorizar, conectando, sair };
   }, [preferencias, fila, online, autorizado, motor, conta, banco, sincronizador, autorizar, conectando, sair]);
 
   if (!planner) return <p className="p-8 text-secundario">Abrindo seu planner…</p>;

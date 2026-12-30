@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { GoogleSimulado } from '../testes/apoio/google-simulado';
-import { entrar, estado, simularGoogle } from './apoio';
+import { entrar, estado, fotoNaPlanilha, simularGoogle } from './apoio';
 
 /** Reflexões, roda, autoconhecimento, memórias, vision board, biblioteca e casa. O Google é simulado. */
 const erros: string[] = [];
@@ -92,9 +92,8 @@ test('uma memória com foto sobe ao Drive e abre em outro aparelho', async ({ pa
   await page.getByRole('button', { name: /^Ampliar/ }).click();
   await expect(page.getByRole('dialog').locator('img')).toBeVisible();
   await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).last().click();
-  await expect.poll(() => google.arquivos.filter((a) => a.appProperties.anexo).length, { timeout: 15_000 }).toBe(1);
+  await fotoNaPlanilha(google);
   await expect(estado(page, 'Sincronizado')).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => google.aba('Anexos').length, { timeout: 15_000 }).toBeGreaterThan(2);
 
   const outro = await browser.newContext({ ...info.project.use, baseURL: info.project.use.baseURL ?? '' });
   await simularGoogle(outro, google);
