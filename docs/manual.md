@@ -10,6 +10,10 @@ Não edite a planilha diretamente: ela guarda o histórico em um formato própri
 
 Ao abrir ou recarregar o aplicativo, toque em **Conectar ao Google** para sincronizar. Antes disso, você pode usar tudo normalmente: as alterações ficam no aparelho e são enviadas depois.
 
+## Se o planner não abrir
+
+Se a tela ficar em "Abrindo seu planner…", feche as outras janelas e abas do planner e toque em **Tentar de novo**. Se continuar, reinicie o navegador ou o aparelho. Não limpe os dados do site: o que ainda não foi enviado ao Google está só no aparelho.
+
 ## Instalar
 
 - **iPhone e iPad:** no Safari, Compartilhar > Adicionar à Tela de Início. Depois, entre de novo no app instalado.

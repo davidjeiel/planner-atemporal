@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { GoogleSimulado } from '../testes/apoio/google-simulado';
 import { entrar, simularGoogle } from './apoio';
@@ -76,4 +77,30 @@ test('no celular, a barra mostra sempre onde a pessoa está', async ({ page, isM
   await expect(page.getByRole('heading', { level: 1, name: 'Finanças' })).toBeFocused();
   await barra.getByRole('button', { name: 'Mais' }).click();
   await expect(page.getByRole('dialog').getByRole('link', { name: 'Finanças' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('com os dados presos em outra janela, a abertura diz o que fazer e segue quando ela fecha', async ({ page, context }) => {
+  const outra = await context.newPage();
+  await outra.goto('./');
+  await expect(outra.getByRole('heading', { name: 'Painel' })).toBeVisible();
+  // Uma gravação que nunca termina, como a de uma janela congelada pelo sistema.
+  await outra.evaluate(() => new Promise<void>((pronto) => {
+    const pedido = indexedDB.open('planner-100200300');
+    pedido.onsuccess = () => {
+      const meta = pedido.result.transaction(['registros', 'revisoes', 'meta'], 'readwrite').objectStore('meta');
+      const segurar = () => { meta.get('nada').onsuccess = segurar; };
+      segurar();
+      pronto();
+    };
+  }));
+  // A hora parada do teste não pode parar também a espera.
+  await page.clock.resume();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Etapa parada: leitura dos dados.')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/abrindo-${test.info().project.name}.png` });
+  await outra.close();
+  await expect(page.getByRole('heading', { name: 'Painel' })).toBeVisible();
 });

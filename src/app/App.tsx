@@ -6,6 +6,7 @@ import { BancoLocal } from '@/data/banco';
 import { usePreferencias } from '@/modules/configuracoes/preferencias';
 import { calcularEstado } from '@/sync/estado';
 import { MENSAGEM_DOS_ANEXOS, MENSAGENS, MENSAGENS_DA_AGENDA, Sincronizador } from '@/sync/sincronizador';
+import { Abrindo } from './Abrindo';
 import { AvisoFlutuante } from './AvisoFlutuante';
 import { ContextoPlanner } from './contexto';
 import { Entrada } from './Entrada';
@@ -143,7 +144,7 @@ function ContaAberta({ conta, conectar, conectando, aoSair }: { conta: Conta; co
     return { conta, banco, preferencias, sincronizador, situacao, estado: calcularEstado(situacao), problema: motor.problema, problemaDaAgenda: motor.agenda, problemaDasSugestoes: motor.sugestoes, conectar: () => void autorizar(), autorizar, conectando, sair };
   }, [preferencias, fila, online, autorizado, motor, conta, banco, sincronizador, autorizar, conectando, sair]);
 
-  if (!planner) return <p className="p-8 text-secundario">Abrindo seu planner…</p>;
+  if (!planner) return <Abrindo banco={banco} />;
   return (
     <ContextoPlanner value={planner}>
       <Rotas />

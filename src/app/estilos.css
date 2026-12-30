@@ -131,6 +131,10 @@
 }
 
 @layer base {
+  /* O fundo em degradê pertence à página inteira, mesmo com pouco conteúdo. */
+  html {
+    min-height: 100%;
+  }
   body {
     @apply bg-fundo text-texto antialiased;
     background-image: linear-gradient(180deg, var(--menu), var(--fundo) 24rem);
