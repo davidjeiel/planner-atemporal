@@ -31,7 +31,7 @@ import { Botao, Cartao, Dialogo, Interruptor, Pagina } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { Peca } from '@/shared/pecas';
 import { useRegistro } from '@/shared/useRegistro';
-import { Numeros, Saudacao } from './Saudacao';
+import { DiasDaSemana, Numeros } from './Hoje';
 import { Assuntos, Ritmo } from './Semana';
 
 /** Cartões do painel, na ordem inicial. */
@@ -77,7 +77,7 @@ export function Painel() {
           </Botao>
         </div>
       }
-      topo={<Saudacao />}
+      topo={<DiasDaSemana />}
     >
       <Modulos />
       <Numeros />

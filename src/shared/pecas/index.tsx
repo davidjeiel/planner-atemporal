@@ -3,7 +3,6 @@ const IMAGENS = import.meta.glob<string>('./*.webp', { eager: true, query: '?url
 const imagem = (nome: string) => IMAGENS[`./${nome}.webp`];
 
 export const mascote = imagem('mascote');
-export const planta = imagem('planta');
 
 const DA_AGENDA = new Set(['dia', 'semana', 'mes', 'ano']);
 

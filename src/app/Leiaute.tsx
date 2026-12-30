@@ -5,8 +5,8 @@ import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { diaValido } from '@/shared/datas';
 import { Azulejo, Botao, Dialogo } from '@/shared/ui';
-import { mascote, Peca } from '@/shared/pecas';
-import { primeiroNome, usePlanner } from './contexto';
+import { Peca } from '@/shared/pecas';
+import { usePlanner } from './contexto';
 import { EstadoSinc } from './EstadoSinc';
 import { agenda, BARRA_INFERIOR, emOrdem, GRUPOS, MODULOS, telaDe, VISOES_DA_AGENDA, type Modulo } from './modulos';
 import { NovaVersao } from './NovaVersao';
@@ -72,7 +72,6 @@ export function Leiaute() {
   const aberto = useAberto();
   useChegada();
   const { pathname } = useLocation();
-  const nome = primeiroNome(usePlanner().conta);
   const menu = useRef<HTMLElement>(null);
   // O menu rola em telas baixas; o módulo aberto precisa estar à vista.
   useEffect(() => {
@@ -103,24 +102,21 @@ export function Leiaute() {
       </a>
 
       <aside className={`marinho relevo sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] shrink-0 flex-col overflow-hidden rounded-[1.75rem] md:flex ${recolhido ? 'w-18' : 'w-64'}`}>
-        <div className={`relative flex flex-col items-center gap-2 px-3 pt-4 pb-3 ${recolhido ? '' : 'baixa:pt-3'}`}>
+        <div className="flex items-center justify-between gap-2 p-3">
+          {!recolhido && (
+            <span className="flex items-center gap-2 pl-2 text-lg font-bold">
+              <img src={`${import.meta.env.BASE_URL}icone.svg`} alt="" className="size-8" /> Planner
+            </span>
+          )}
           <button
             type="button"
             onClick={alternar}
             aria-label={recolhido ? 'Expandir menu' : 'Recolher menu'}
             aria-expanded={!recolhido}
-            className={`flex size-11 items-center justify-center rounded-lg text-secundario hover:bg-cartao hover:text-texto ${recolhido ? '' : 'absolute top-2 right-2'}`}
+            className="flex size-11 items-center justify-center rounded-lg text-secundario hover:bg-cartao hover:text-texto"
           >
             {recolhido ? <PanelLeftOpen size={18} aria-hidden /> : <PanelLeftClose size={18} aria-hidden />}
           </button>
-          {!recolhido && (
-            <>
-              <span aria-hidden className="flex size-24 items-center justify-center overflow-hidden rounded-full border border-borda bg-cartao relevo baixa:hidden">
-                <img src={mascote} alt="" className="mt-2 w-18" />
-              </span>
-              <span className="flex min-h-7 max-w-full items-center px-8 text-center text-lg font-bold wrap-anywhere">{nome ? `Olá, ${nome}!` : 'Planner'}</span>
-            </>
-          )}
         </div>
         <div className="px-3 pb-3">
           <button type="button" onClick={criar} aria-label="Criar" title={recolhido ? 'Criar' : undefined} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-destaque text-sm font-medium text-sobre-destaque relevo-baixo hover:brightness-110">
