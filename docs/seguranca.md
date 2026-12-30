@@ -11,6 +11,7 @@ Revisão feita na versão 1.0.0. O planner guarda dados pessoais, financeiros e 
 | Fórmula injetada na planilha | Valores gravados como texto puro (`stringValue`) | `src/sync/planilha.ts` |
 | Fórmula injetada em CSV | Textos que começam com `=`, `+`, `-` ou `@` ganham um apóstrofo | `src/modules/copias/csv.ts` |
 | Cópia de segurança adulterada | Formato, versão, tipos, datas, ids e tamanhos são conferidos; campos desconhecidos são descartados; o ZIP tem limite de tamanho ao abrir; nada é gravado antes da prévia | `src/modules/copias/copia.ts` |
+| Catálogo de sugestões adulterado | Tipos e tamanhos são conferidos, campos desconhecidos são descartados e só entram endereços `https`. As capas são desenhadas no aparelho: nenhum outro site é consultado | `src/modules/salvos` |
 | Cópia de outra conta ligando registros a eventos errados | Vínculos do Calendar e preferências do Google nunca são restaurados | `src/modules/copias/copia.ts` |
 | Arquivo malicioso como anexo | Só JPEG, PNG, WebP e GIF são exibidos; os demais só podem ser baixados | `src/modules/anexos` |
 | Localização nas fotos | As fotos são redesenhadas antes de guardar, o que descarta os dados da câmera | `src/modules/anexos/anexos.ts` |

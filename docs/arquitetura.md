@@ -18,7 +18,7 @@ src/
   auth/       entrada com Google
   data/       esquema, versões, banco local, exportação
   sync/       HTTP, Drive, Sheets, motor, gatilhos, estados
-  modules/    uma pasta por módulo (painel, agenda, calendarios, tarefas, projetos, habitos, metas, saude, financas, reflexoes, perguntas, roda, autoconhecimento, memorias, visao, anexos, biblioteca, casa, formularios, busca, notas, copias, configuracoes)
+  modules/    uma pasta por módulo (painel, agenda, calendarios, tarefas, projetos, habitos, metas, saude, financas, reflexoes, perguntas, roda, autoconhecimento, memorias, visao, anexos, biblioteca, casa, salvos, formularios, busca, notas, copias, configuracoes)
   shared/     componentes visuais, cores, datas, salvamento automático
 testes/       unidade, integração e o Google simulado
 e2e/          testes de interface no navegador
@@ -33,6 +33,10 @@ Os calendários não guardam nada. `modules/agenda/itens.ts` calcula, a cada mud
 - `modules/agenda/ProvedorDoEditor.tsx` é o único lugar em que se criam e editam registros. Tarefas e eventos têm formulário próprio; os demais usam `modules/formularios/Formulario.tsx`, que grava só os campos mexidos na tela. A lista deles fica em `modules/formularios/fichas.ts`.
 - As regras de cada módulo ficam em um arquivo sem interface (`habitos.ts`, `metas.ts`, `saude.ts`, `financas.ts`, `roda.ts`, `casa.ts`), testado à parte.
 - Os gráficos passam por `shared/graficos`, que carrega o Recharts só quando preciso e oferece os mesmos dados em tabela.
+
+## Sugestões dos salvos do Instagram
+
+`modules/salvos` recebe os catálogos dos aplicativos que leem o Instagram. Eles não rodam aqui dentro: dependem do servidor do Muse ([decisão](adr/0006-sugestoes-por-arquivo.md)). Para ligar mais um, acrescente a fonte em `salvos.ts`, a leitura do catálogo no módulo que mostra as sugestões e a chamada em `importar.ts`.
 
 ## Anexos
 

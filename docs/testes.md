@@ -41,6 +41,7 @@ Requer a [configuração do Google Cloud](google-cloud.md).
 - [ ] Guardar uma cópia no Drive e vê-la na pasta Backups, sem compartilhamento
 - [ ] Excluir uma nota, restaurar a cópia mesclando e ver a nota de volta nos dois aparelhos
 - [ ] Registrar medidas corporais, conectar e ver a aba nova na planilha
+- [ ] Trazer um catálogo do Muse com pastas escolhidas e conferir o que ficou de fora
 - [ ] Exportar tudo com fotos e abrir o ZIP no computador
 
 ## Critérios de aceitação

@@ -9,8 +9,8 @@ import { simplificar } from '@/shared/texto';
 export const TIPOS_BUSCAVEIS = {
   tarefas: 'Tarefas', eventos: 'Eventos', notas: 'Notas', projetos: 'Projetos', metas: 'Metas', etapas: 'Etapas de metas', habitos: 'Hábitos', treinos: 'Treinos', exercicios: 'Exercícios', consultas: 'Consultas',
   registros_saude: 'Saúde', medidas: 'Medidas corporais', transacoes: 'Lançamentos', contas: 'Contas', cartoes: 'Cartões', reservas: 'Reservas', investimentos: 'Investimentos', registros_diarios: 'Dias', periodos: 'Anos, meses e semanas',
-  reflexoes: 'Reflexões', roda: 'Roda da vida', autoconhecimento: 'Autoconhecimento', memorias: 'Memórias', visao: 'Vision board', biblioteca: 'Livros, filmes e séries', compras: 'Compras',
-  refeicoes: 'Refeições', rotinas: 'Rotinas', viagens: 'Viagens', checklists: 'Checklists',
+  reflexoes: 'Reflexões', roda: 'Roda da vida', autoconhecimento: 'Autoconhecimento', memorias: 'Memórias', visao: 'Vision board', biblioteca: 'Livros, filmes e séries', sugestoes: 'Sugestões', compras: 'Compras',
+  refeicoes: 'Refeições', receitas: 'Receitas', rotinas: 'Rotinas', viagens: 'Viagens', checklists: 'Checklists',
 } as const;
 export type TipoBuscavel = keyof typeof TIPOS_BUSCAVEIS;
 export const buscavel = (e: NomeEntidade): e is TipoBuscavel => e in TIPOS_BUSCAVEIS;
@@ -34,7 +34,7 @@ const NAO_TEXTO = new Set([
   'hora', 'tipo', 'hora_inicio', 'hora_fim', 'data_fim', 'fuso', 'repeticao', 'serie_id', 'original', 'prioridade', 'concluida_em',
   'frequencia', 'indicador', 'periodo', 'natureza', 'fatura', 'parcela', 'paga_em', 'horarios', 'exercicios',
   ...['projeto_id', 'meta_id', 'habito_id', 'reserva_id', 'categoria_id', 'conta_id', 'cartao_id', 'compra_id', 'origem_id', 'area_id', 'pergunta_id'],
-  'semestre', 'unidade', 'inicio',
+  'semestre', 'unidade', 'inicio', 'link_post', 'link_fonte',
 ]);
 
 /** Junta o que foi escrito em qualquer campo, inclusive listas. */
@@ -66,7 +66,7 @@ export function buscar(registros: readonly Registro[], f: FiltroDaBusca): Result
     // Marcações e faturas são consequência de outro registro, que já aparece.
     if (vazio(r)) continue;
     if (r.campos.tipo === 'tomada' || (r.entidade === 'contas' && r.campos.cartao_id)) continue;
-    if (r.excluido || r.status === 'cancelado' || excluidas.has(r.campos.serie_id) || !buscavel(r.entidade) || (f.tipo !== 'todos' && r.entidade !== f.tipo)) continue;
+    if (r.excluido || r.status === 'cancelado' || r.status === 'dispensada' || excluidas.has(r.campos.serie_id) || !buscavel(r.entidade) || (f.tipo !== 'todos' && r.entidade !== f.tipo)) continue;
     const data = r.data_ref ?? (r.entidade === 'notas' ? r.atualizado_em.slice(0, 10) : null);
     if ((f.de && (!data || data < f.de)) || (f.ate && (!data || data > f.ate))) continue;
     if (f.situacao !== 'todas' && (r.entidade !== 'tarefas' || (f.situacao === 'feito') !== (r.status === 'feito'))) continue;

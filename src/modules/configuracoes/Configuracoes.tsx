@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { usePlanner } from '@/app/contexto';
 import { emOrdem, GRUPOS, type Modulo } from '@/app/modulos';
 import { baixar, emJson, exportar } from '@/data/exportacao';
+import { PastasDoInstagram } from '@/modules/salvos/PastasDoInstagram';
 import { dataEHora } from '@/shared/datas';
 import { Aviso, Botao, Cartao, Dialogo, Interruptor, Pagina } from '@/shared/ui';
 import { ROTULOS } from '@/sync/estado';
@@ -30,6 +31,7 @@ export function Configuracoes() {
         <Sincronizacao />
         <GoogleCalendar />
         <Calendario />
+        <PastasDoInstagram />
         <Aparencia />
         <Modulos />
         <Aplicativo />

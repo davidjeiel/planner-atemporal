@@ -97,10 +97,23 @@ As fotos sobem para a pasta Anexos do seu Drive, privadas, na sincronização se
 
 Registre situação, progresso, avaliação, resenha e trechos. Ao marcar como concluído, os **Números** do mês e do ano se atualizam.
 
+Em **Para ler** e **Para assistir** ficam as sugestões dos seus salvos do Instagram, em estantes. Abra uma para ver o motivo da indicação e escolher entre pôr na sua lista e dispensar.
+
+## Sugestões do Instagram
+
+O planner não abre o Instagram. Quem lê os salvos são os aplicativos Biblioteca dos Salvos, Locadora do Instagram e Receitas Salvas, no Muse. Para atualizar:
+
+1. Toque em **Trazer sugestões** e escreva as **pastas do Instagram** que devem valer, uma por linha. Em branco, valem todos os salvos. As pastas de cada aplicativo também ficam em **Configurações**.
+2. Copie o pedido e envie ao Muse. Ele já leva os nomes das pastas.
+3. Abra no planner o arquivo que o Muse entregar, ou cole o conteúdo.
+
+Trazer de novo não duplica nada, não altera sua lista e mantém o que você dispensou. O que estiver fora das pastas escolhidas não entra, desde que o arquivo diga a pasta de cada item; se não disser, o planner avisa.
+
 ## Casa e rotinas
 
 - **Compras:** separe vários itens com vírgula. O planner lembra o setor usado da última vez.
 - **Refeições:** planeje a semana, copie para a próxima e leve os ingredientes para a lista de compras. Repetir não duplica.
+- **Receitas:** sugestões dos seus salvos do Instagram, com ingredientes e preparo. **Planejar refeição** põe a receita no dia, e a tela de refeições sugere algumas por semana, com as favoritas primeiro.
 - **Limpeza e rotinas:** a próxima vez é contada a partir do dia em que você fez, não do dia previsto.
 - **Viagens:** datas, roteiro e bagagem, que pode vir de uma checklist.
 - **Checklists:** listas para reutilizar, com **Desmarcar tudo**.

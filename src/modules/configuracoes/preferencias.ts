@@ -21,6 +21,10 @@ const FORMATOS = {
   saude_cuidados: z.boolean().catch(false),
   /** Desenho das medidas corporais. */
   silhueta: z.enum(['feminina', 'masculina']).nullable().catch(null),
+  /** Pastas de salvos do Instagram que cada fonte de sugestões considera. Vazio: todas. */
+  pastas_ler: z.array(z.string()).catch([]),
+  pastas_assistir: z.array(z.string()).catch([]),
+  pastas_receitas: z.array(z.string()).catch([]),
   painel_ordem: z.array(z.string()).catch([]),
   painel_ocultos: z.array(z.string()).catch([]),
   google_agenda: z.boolean().catch(false),

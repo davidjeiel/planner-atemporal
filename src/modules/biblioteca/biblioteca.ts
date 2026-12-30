@@ -4,13 +4,16 @@ import { base, dia, numero, texto, umDe } from '@/data/leitura';
 import type { Dia } from '@/shared/datas';
 import { simplificar } from '@/shared/texto';
 
-export const TIPOS_DE_OBRA = { livro: 'Livro', filme: 'Filme', serie: 'Série' } as const;
+export const TIPOS_DE_OBRA = { livro: 'Livro', manga: 'Mangá', hq: 'HQ', filme: 'Filme', serie: 'Série', anime: 'Anime', animacao: 'Animação' } as const;
 export type TipoDeObra = keyof typeof TIPOS_DE_OBRA;
-export const PLURAIS: Record<TipoDeObra, string> = { livro: 'Livros', filme: 'Filmes', serie: 'Séries' };
+export const PLURAIS: Record<TipoDeObra, string> = { livro: 'Livros', manga: 'Mangás', hq: 'HQs', filme: 'Filmes', serie: 'Séries', anime: 'Animes', animacao: 'Animações' };
 export const SITUACOES_DA_OBRA = { quero: 'Quero ler ou ver', andamento: 'Em andamento', concluido: 'Concluído', abandonado: 'Abandonado' } as const;
 export type SituacaoDaObra = keyof typeof SITUACOES_DA_OBRA;
 /** Em que se mede o progresso de cada tipo. */
-export const UNIDADES: Record<TipoDeObra, string> = { livro: 'páginas', filme: 'minutos', serie: 'episódios' };
+export const UNIDADES: Record<TipoDeObra, string> = { livro: 'páginas', manga: 'páginas', hq: 'páginas', filme: 'minutos', serie: 'episódios', anime: 'episódios', animacao: 'minutos' };
+export const DE_LEITURA: readonly TipoDeObra[] = ['livro', 'manga', 'hq'];
+/** Aparecem nos números mesmo zerados; os demais, só quando houver algum. */
+export const PRINCIPAIS: readonly TipoDeObra[] = ['livro', 'filme', 'serie'];
 
 export interface Obra {
   id: string;
@@ -72,7 +75,7 @@ export interface Numeros {
 }
 export function numerosDoAno(obras: readonly Obra[], ano: string): Numeros {
   const doAno = obras.filter((o) => o.situacao === 'concluido' && o.data?.startsWith(`${ano}-`));
-  const vazio = () => ({ livro: 0, filme: 0, serie: 0 });
+  const vazio = () => ({ livro: 0, manga: 0, hq: 0, filme: 0, serie: 0, anime: 0, animacao: 0 });
   const meses = Array.from({ length: 12 }, vazio);
   const porTipo = vazio();
   for (const o of doAno) {
@@ -83,6 +86,6 @@ export function numerosDoAno(obras: readonly Obra[], ano: string): Numeros {
   const notas = doAno.flatMap((o) => (o.nota === null ? [] : [o.nota]));
   return {
     total: doAno.length, porTipo, meses, media: notas.length > 0 ? notas.reduce((s, n) => s + n, 0) / notas.length : null,
-    paginas: doAno.reduce((s, o) => s + (o.tipo === 'livro' ? (o.total ?? 0) : 0), 0),
+    paginas: doAno.reduce((s, o) => s + (DE_LEITURA.includes(o.tipo) ? (o.total ?? 0) : 0), 0),
   };
 }

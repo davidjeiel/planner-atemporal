@@ -77,7 +77,7 @@ describe('biblioteca e memórias', () => {
       obra('c', { tipo: 'livro', total: 900 }, 'concluido', '2026-12-31'), obra('d', { tipo: 'livro', total: 100 }, 'abandonado', '2027-01-01'),
     ], '2027');
     expect(n).toMatchObject({ total: 2, porTipo: { livro: 1, filme: 1, serie: 0 }, media: 4, paginas: 200 });
-    expect(n.meses[1]).toEqual({ livro: 1, filme: 1, serie: 0 });
+    expect(n.meses[1]).toMatchObject({ livro: 1, filme: 1, serie: 0, anime: 0 });
   });
   it('filtra sem acentos e mostra primeiro o que está em andamento', () => {
     const obras = [obra('Água viva', { autor: 'C. L.' }, 'quero', null), obra('agua', {}, 'andamento', null), obra('outro', {}, 'quero', null)];

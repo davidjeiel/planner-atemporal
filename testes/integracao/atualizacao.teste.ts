@@ -30,7 +30,7 @@ it('uma planilha da Fase 1 ganha as abas novas e mantém o que tinha, no aparelh
   await sincronizar(antigo, pedir, {});
   expect(google.aba('Notas')).toHaveLength(linhas);
   expect(google.aba('Tarefas')).toHaveLength(2);
-  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '6']);
+  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '7']);
 
   const novo = new BancoLocal('atualizacao-2');
   await sincronizar(novo, pedir, {});
@@ -121,4 +121,25 @@ it('uma planilha da versão 5 ganha a aba de medidas, e dois aparelhos completam
   await sincronizar(antigo, pedir, {});
   for (const b of [antigo, novo]) expect(await listar(b, 'medidas')).toMatchObject([{ conflito: 0, campos: { peso: 80.5, cintura: 82.5 } }]);
   expect((await listar(novo, 'registros_saude')).map((r) => r.campos.titulo)).toEqual(['Pressão']);
+});
+
+it('uma planilha da versão 6 ganha as abas de sugestões e de receitas e leva as sugestões a outro aparelho', async () => {
+  const pedir = criarCliente({ token: () => 'token-valido', invalidar: () => undefined });
+  const antigo = new BancoLocal('atualizacao-11');
+  await salvar(antigo, 'biblioteca', 'b1', { campos: { titulo: 'Livro', tipo: 'livro' }, status: 'quero' });
+  await sincronizar(antigo, pedir, {});
+  const abas = [...google.planilhas.values()][0]!;
+  abas.splice(0, abas.length, ...abas.filter((a) => a.title !== 'Sugestões' && a.title !== 'Receitas'));
+  google.aba('Controle de sincronização').find((l) => l[0] === 'versao_esquema')![1] = '6';
+  const { sugestoes: _, receitas: __, ...cursores } = (await antigo.lerMeta<Record<string, unknown>>('cursores'))!;
+  await antigo.gravarMeta('cursores', cursores);
+
+  await salvar(antigo, 'sugestoes', 's1', { campos: { titulo: 'Outro', tipo: 'manga', generos: ['Drama'], parecida: true } });
+  await sincronizar(antigo, pedir, {});
+  expect(google.aba('Sugestões')).toHaveLength(2);
+  expect(google.aba('Receitas')).toHaveLength(1);
+  const novo = new BancoLocal('atualizacao-12');
+  await sincronizar(novo, pedir, {});
+  expect(await listar(novo, 'sugestoes')).toMatchObject([{ campos: { titulo: 'Outro', tipo: 'manga', generos: ['Drama'], parecida: true, ano: null } }]);
+  expect(await listar(novo, 'biblioteca')).toHaveLength(1);
 });

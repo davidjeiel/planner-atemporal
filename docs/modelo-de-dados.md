@@ -62,6 +62,8 @@ Depois delas vêm os campos da entidade. Todo valor é gravado como texto, para 
 | Viagens | `titulo`, `destino`, `data_fim`, `roteiro`, `bagagem`, `notas` | O usuário escolhe |
 | Checklists | `titulo`, `itens` | O usuário escolhe |
 | Medidas corporais | `peso` (kg), `gordura` (%), `pescoco`, `ombros`, `peito`, `braco_esq`, `braco_dir`, `antebraco_esq`, `antebraco_dir`, `cintura`, `abdomen`, `quadril`, `coxa_esq`, `coxa_dir`, `panturrilha_esq`, `panturrilha_dir` (cm), `notas`; o `id` é a data | O usuário escolhe |
+| Sugestões | `titulo`, `tipo`, `autor`, `ano`, `categoria`, `motivo`, `sinopse`, `generos`, `onde`, `paginas`, `extensao`, `indicado_por`, `link_post`, `link_fonte`, `parecida`, `post_sumiu`; `data_ref` é o dia da postagem | Vale a mais recente |
+| Receitas | `titulo`, `categoria`, `fitness`, `motivo`, `ingredientes`, `passos`, `tempo`, `rendimento`, `notas`, `indicado_por`, `link_post`, `post_sumiu`, `favorita` | Vale a mais recente |
 
 Valores em dinheiro são inteiros, em **centavos**.
 
