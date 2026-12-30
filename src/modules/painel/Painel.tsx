@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, SlidersHorizontal } from 'lucide-react';
+import { ArrowDown, ArrowUp, Search, SlidersHorizontal } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router';
 import { usePlanner } from '@/app/contexto';
+import { emOrdem, GRUPOS } from '@/app/modulos';
 import { listar } from '@/data/repositorio';
 import { useEditor } from '@/modules/agenda/contextoEditor';
 import { useHoje } from '@/modules/agenda/useHoje';
@@ -28,11 +29,15 @@ import { diaCurto, diasEntre, fimDoMes, formatar, inicioDoMes, segundaDe, semana
 import { gravarLista, lerLista } from '@/shared/listas';
 import { Botao, Cartao, Dialogo, Interruptor, Pagina } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
+import { Peca } from '@/shared/pecas';
 import { useRegistro } from '@/shared/useRegistro';
-import { Saudacao } from './Saudacao';
+import { Numeros, Saudacao } from './Saudacao';
+import { Assuntos, Ritmo } from './Semana';
 
 /** Cartões do painel, na ordem inicial. */
 const CARTOES: readonly { id: string; nome: string; para?: string; modulo: string | null; Conteudo: () => ReactNode }[] = [
+  { id: 'ritmo', nome: 'Feito nesta semana', modulo: null, Conteudo: Ritmo },
+  { id: 'assuntos', nome: 'Sua semana por assunto', para: '/semana', modulo: 'semana', Conteudo: Assuntos },
   { id: 'atalhos', nome: 'Criar rapidamente', modulo: null, Conteudo: Atalhos },
   { id: 'compromissos', nome: 'Próximos compromissos', para: '/dia', modulo: null, Conteudo: Compromissos },
   { id: 'hoje', nome: 'Tarefas de hoje', para: '/projetos', modulo: 'projetos', Conteudo: TarefasDeHoje },
@@ -51,8 +56,8 @@ const CARTOES: readonly { id: string; nome: string; para?: string; modulo: strin
 
 function useCartoes() {
   const { painel_ordem, modulos_desligados } = usePlanner().preferencias;
-  // Um cartão novo, ainda fora da ordem salva, vai para o fim.
-  const posicao = (id: string) => (painel_ordem.includes(id) ? painel_ordem.indexOf(id) : CARTOES.length);
+  // Um cartão novo, ainda fora da ordem salva, vem primeiro, para ser notado.
+  const posicao = (id: string) => (painel_ordem.includes(id) ? painel_ordem.indexOf(id) : -1);
   return CARTOES.filter((c) => !c.modulo || !modulos_desligados.includes(c.modulo)).sort((a, b) => posicao(a.id) - posicao(b.id));
 }
 
@@ -63,12 +68,19 @@ export function Painel() {
   return (
     <Pagina larga titulo="Painel" descricao="O que importa agora, em um só lugar."
       acoes={
-        <Botao onClick={() => setPersonalizando(true)}>
-          <SlidersHorizontal size={18} aria-hidden /> Personalizar
-        </Botao>
+        <div className="flex gap-3 max-md:w-full">
+          <Link to="/busca" className="afundado flex min-h-11 flex-1 items-center gap-3 rounded-full border border-contorno bg-fundo px-4 text-sm text-secundario hover:text-texto md:w-64">
+            <Search size={18} aria-hidden /> Buscar no planner
+          </Link>
+          <Botao aria-label="Personalizar" title="Personalizar" className="max-lg:px-3" onClick={() => setPersonalizando(true)}>
+            <SlidersHorizontal size={18} aria-hidden /> <span className="max-lg:hidden">Personalizar</span>
+          </Botao>
+        </div>
       }
+      topo={<Saudacao />}
     >
-      <Saudacao />
+      <Modulos />
+      <Numeros />
       <PrimeirosPassos />
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {visiveis.map(({ id, nome, para, Conteudo }) => (
@@ -82,6 +94,29 @@ export function Painel() {
       </div>
       {personalizando && <Personalizar aoFechar={() => setPersonalizando(false)} />}
     </Pagina>
+  );
+}
+
+/** No celular, o começo da lista de módulos em blocos grandes; a lista toda fica em Mais. */
+function Modulos() {
+  const { modulos_desligados, menu_ordem } = usePlanner().preferencias;
+  const modulos = GRUPOS.slice(2, -1).flatMap((g) => emOrdem(g.modulos, menu_ordem)).filter((m) => !modulos_desligados.includes(m.id)).slice(0, 6);
+  if (modulos.length === 0) return null;
+  return (
+    <nav aria-label="Módulos" className="mb-5 md:hidden">
+      <ul className="grid grid-cols-3 gap-x-2 gap-y-4 py-2">
+        {modulos.map((m) => (
+          <li key={m.id}>
+            <Link to={m.rota} className="flex flex-col items-center gap-2 text-center text-sm font-medium">
+              <span aria-hidden className="bloco flex size-20 items-center justify-center rounded-[1.75rem]">
+                <Peca nome={m.id} className="size-14" />
+              </span>
+              <span className="max-w-full hyphens-auto">{m.curto ?? m.nome}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

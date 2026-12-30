@@ -153,8 +153,8 @@ test('o painel obedece à personalização, e as outras agendas só aparecem se 
   await page.getByRole('switch', { name: 'Notas' }).click();
   await page.getByRole('button', { name: 'Descer Criar rapidamente' }).click();
   await page.getByRole('button', { name: 'Pronto' }).click();
-  // Antes dos cartões vem o começo sugerido, porque o planner está vazio.
-  await expect(page.getByRole('heading', { level: 2 }).nth(1)).toHaveText('Próximos compromissos');
+  // Antes vêm o começo sugerido, porque o planner está vazio, e os dois gráficos da semana.
+  await expect(page.getByRole('heading', { level: 2 }).nth(3)).toHaveText('Próximos compromissos');
   await expect(page.getByRole('heading', { name: 'Notas' })).toHaveCount(0);
   await page.goto('./#/configuracoes');
   await page.getByRole('button', { name: 'Escolher agendas' }).click();

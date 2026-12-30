@@ -28,7 +28,7 @@ O botão **Criar** (**+** no celular) abre tarefa, evento, nota, despesa, conta,
 
 - **Computador:** o menu lateral traz Painel, Agenda e Busca no alto e, abaixo, os módulos por grupo. O botão no alto dele o recolhe.
 - **Celular:** a barra de baixo tem Painel, Agenda, Criar, Tarefas e **Mais**, que abre todos os módulos.
-- **Painel:** toque em um dia da semana, em um número do resumo ou no título de um cartão para abrir a tela dele. Enquanto o planner está vazio, **Comece por aqui** sugere os primeiros passos.
+- **Painel:** toque em um dia da semana, em um número do resumo ou no título de um cartão para abrir a tela dele. Enquanto o planner está vazio, **Comece por aqui** sugere os primeiros passos. **Feito nesta semana** conta as tarefas concluídas e os hábitos marcados por dia, e **Sua semana por assunto** mostra do que é feita a agenda. No celular, os primeiros módulos do menu aparecem logo abaixo da saudação.
 - **Teclado:** ao mudar de tela, o foco vai para o título dela; ao fechar uma janela, volta para o botão que a abriu.
 
 ## Calendários

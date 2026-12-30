@@ -1,7 +1,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
-import { moduloDe, TONS, type Tom } from '@/app/modulos';
+import { moduloDe } from '@/app/modulos';
+import { Peca } from '@/shared/pecas';
 
 type Estilo = 'principal' | 'secundario' | 'discreto' | 'perigo';
 const ESTILOS: Record<Estilo, string> = {
@@ -21,34 +22,50 @@ export function Botao({ estilo = 'secundario', className = '', ...resto }: Butto
   );
 }
 
-/** Ícone em relevo, na cor do grupo. É só reforço: o nome sempre vem ao lado. */
-export function Azulejo({ icone: Icone, tom, grande = false }: { icone: LucideIcon; tom: Tom; grande?: boolean }) {
+/** Ícone 3D em um bloco saltado. É só reforço: o nome sempre vem ao lado. */
+export function Azulejo({ peca, grande = false }: { peca: string; grande?: boolean }) {
   return (
-    <span aria-hidden className={`flex shrink-0 items-center justify-center relevo-baixo ${grande ? 'size-14 rounded-xl' : 'size-11 rounded-lg'} ${TONS[tom]}`}>
-      <Icone size={grande ? 26 : 22} />
+    <span aria-hidden className={`bloco flex shrink-0 items-center justify-center ${grande ? 'size-16 rounded-[1.25rem]' : 'size-12 rounded-2xl'}`}>
+      <Peca nome={peca} className={grande ? 'size-11' : 'size-8'} />
     </span>
   );
 }
 
-export function Pagina({ titulo, descricao, acoes, larga = false, children }: { titulo: string; descricao: string; acoes?: ReactNode; larga?: boolean; children: ReactNode }) {
+/** A onda que separa o topo azul-marinho do resto da tela, no celular. */
+const Curva = () => (
+  <svg aria-hidden viewBox="0 0 400 60" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-20 w-full md:hidden">
+    <path d="M0 0C2 24 24 27 90 29C200 32 250 34 320 37C375 40 398 46 400 60V61H0Z" fill="var(--pagina)" />
+    <path d="M0 0C2 24 24 27 90 29C200 32 250 34 320 37C375 40 398 46 400 60" fill="none" stroke="var(--curva)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+  </svg>
+);
+
+/** `topo` fica junto do título: dentro da área azul-marinho no celular, logo abaixo dele nas telas largas. */
+export function Pagina({ titulo, descricao, acoes, topo, larga = false, children }: { titulo: string; descricao: string; acoes?: ReactNode; topo?: ReactNode; larga?: boolean; children: ReactNode }) {
   useEffect(() => {
     document.title = `${titulo} · Planner Atemporal`;
   }, [titulo]);
   const lugar = moduloDe(useLocation().pathname);
+  const largura = `mx-auto w-full px-4 md:px-8 ${larga ? 'max-w-7xl' : 'max-w-4xl'}`;
   return (
-    <div className={`mx-auto w-full px-4 py-6 md:px-8 md:py-10 ${larga ? 'max-w-7xl' : 'max-w-4xl'}`}>
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          {lugar && <Azulejo icone={lugar.modulo.icone} tom={lugar.tom} grande />}
-          <div className="min-w-0">
-            <h1 tabIndex={-1} className="text-2xl font-bold tracking-tight outline-none md:text-3xl">{titulo}</h1>
-            <p className="mt-1 text-secundario">{descricao}</p>
+    <>
+      <header className="relative pt-3 pb-20 max-md:marinho md:pt-10 md:pb-0">
+        <div className={largura}>
+          <div className="flex flex-wrap items-center justify-between gap-4 md:mb-6">
+            <div className="flex min-w-0 items-center gap-4">
+              {lugar && <Azulejo peca={lugar.id} grande />}
+              <div className="min-w-0">
+                <h1 tabIndex={-1} className="text-2xl font-bold tracking-tight wrap-anywhere outline-none md:text-3xl">{titulo}</h1>
+                <p className="mt-1 text-secundario max-md:text-sm">{descricao}</p>
+              </div>
+            </div>
+            {acoes}
           </div>
+          {topo}
         </div>
-        {acoes}
+        <Curva />
       </header>
-      {children}
-    </div>
+      <div className={`${largura} pt-2 pb-6 md:pt-0 md:pb-10`}>{children}</div>
+    </>
   );
 }
 
@@ -56,12 +73,15 @@ export function Pagina({ titulo, descricao, acoes, larga = false, children }: { 
 export function Cartao({ titulo, para, acoes, children }: { titulo: string; para?: string | undefined; acoes?: ReactNode; children: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="rounded-xl border border-borda bg-cartao relevo p-5">
+    <section aria-labelledby={id} className="vidro rounded-xl p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 id={id} className="font-semibold">
           {para ? (
-            <Link to={para} className="-my-2 inline-flex min-h-11 items-center gap-1 hover:underline">
-              {titulo} <ChevronRight size={16} aria-hidden className="shrink-0 text-secundario" />
+            <Link to={para} className="-my-2 inline-flex min-h-11 items-center gap-2 hover:underline">
+              {titulo}
+              <span aria-hidden className="bloco flex size-6 shrink-0 items-center justify-center rounded-full text-secundario">
+                <ChevronRight size={14} />
+              </span>
             </Link>
           ) : (
             titulo
@@ -185,7 +205,7 @@ export function BarraDeProgresso({ rotulo, percentual, excedeu = false }: { rotu
 /** Um número com seu nome. */
 export function Indicador({ nome, valor, detalhe }: { nome: string; valor: ReactNode; detalhe?: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-xl border border-borda bg-cartao relevo p-4">
+    <div className="vidro min-w-0 rounded-xl p-4">
       <dt className="text-sm text-secundario">{nome}</dt>
       <dd className="mt-1 text-xl font-bold wrap-anywhere">{valor}</dd>
       {detalhe && <dd className="mt-1 text-xs text-secundario">{detalhe}</dd>}

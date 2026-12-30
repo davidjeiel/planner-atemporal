@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { BancoLocal } from '@/data/banco';
+import { mascote } from '@/shared/pecas';
 import { Botao } from '@/shared/ui';
 
 const DEMORA = 5000;
@@ -16,7 +17,7 @@ export function Abrindo({ banco }: { banco: BancoLocal }) {
   }, [banco]);
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6 py-12">
-      <img src={`${import.meta.env.BASE_URL}icone.svg`} alt="" className="size-14" />
+      <img src={mascote} alt="" className="w-32" />
       <h1 className="text-2xl font-bold">Abrindo seu planner…</h1>
       <div role="status" className="grid gap-4">
         {demorou && (

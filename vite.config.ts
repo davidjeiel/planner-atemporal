@@ -59,8 +59,8 @@ export default defineConfig(({ mode }) => {
           start_url: '.',
           scope: '.',
           display: 'standalone',
-          background_color: '#1b213b',
-          theme_color: '#1b213b',
+          background_color: '#2b3664',
+          theme_color: '#2b3664',
           categories: ['productivity', 'lifestyle'],
           shortcuts: [
             { name: 'Hoje', url: './#/dia', icons: [{ src: 'icone-192.png', sizes: '192x192', type: 'image/png' }] },
@@ -74,7 +74,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         // Só os arquivos do próprio site entram no cache. Respostas do Google nunca.
-        workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], runtimeCaching: [] },
+        workbox: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'], runtimeCaching: [] },
       }),
     ],
     define: { __VERSAO__: JSON.stringify(process.env.npm_package_version ?? '') },
