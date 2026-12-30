@@ -131,8 +131,8 @@ test('a cópia completa leva as fotos, e elas podem sair do aparelho e voltar do
   await page.getByRole('button', { name: 'Retirar 1 arquivo deste aparelho' }).click();
   await expect(page.getByRole('button', { name: /^Retirar/ })).toHaveCount(0);
   await page.goto('./#/memorias');
-  await expect(page.locator('main img')).toHaveJSProperty('complete', true);
-  await expect(page.locator('main img')).not.toHaveJSProperty('naturalWidth', 0);
+  await expect(page.locator('main img[src^="blob:"]')).toHaveJSProperty('complete', true);
+  await expect(page.locator('main img[src^="blob:"]')).not.toHaveJSProperty('naturalWidth', 0);
 });
 
 test('exporta um tipo de registro em CSV', async ({ page }) => {

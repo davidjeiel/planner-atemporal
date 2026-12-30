@@ -31,57 +31,68 @@
   --rosa-suave: #553254;
   --brilho: rgb(255 255 255 / 0.08);
   --sombra: rgb(4 7 20 / 0.55);
+  /* Cartões translúcidos, blocos dos ícones e barra inferior. */
+  --vidro: rgb(74 88 146 / 0.28);
+  --vidro-borda: rgb(150 166 226 / 0.2);
+  --bloco: linear-gradient(150deg, #414e88, #29325e);
+  --barra: #222b52;
+  --curva: rgb(150 166 226 / 0.45);
   /* O fundo da página, visto de dentro do azul-marinho. */
   --pagina: var(--fundo);
   color-scheme: dark;
 }
 
 [data-tema='claro'] {
-  --fundo: #dfe4f1;
-  --menu: #d5dbeb;
+  --fundo: #d3dbea;
+  --menu: #c6d1e2;
   --cartao: #f3f5fb;
-  --borda: #c5cde1;
-  --contorno: #75809f;
+  --borda: #b9c4da;
+  --contorno: #69759a;
   --texto: #1a2140;
-  --secundario: #4a5372;
-  --sucesso: #1d6646;
-  --atencao: #7a4f06;
-  --erro: #a82f2f;
+  --secundario: #414a69;
+  --sucesso: #175a3d;
+  --atencao: #6e4604;
+  --erro: #9a2626;
   --azul: #2b5caa;
-  --azul-suave: #cbdaf6;
+  --azul-suave: #b9cfee;
   --menta: #17695a;
-  --menta-suave: #c0e4da;
+  --menta-suave: #a5d8cb;
   --pessego: #9a4a0c;
-  --pessego-suave: #f7dcc7;
+  --pessego-suave: #f5d2b8;
   --lilas: #6245a8;
-  --lilas-suave: #dbd2f4;
+  --lilas-suave: #c3b8ea;
   --rosa: #9c3363;
-  --rosa-suave: #f4d3e1;
-  --brilho: rgb(255 255 255 / 0.9);
-  --sombra: rgb(52 64 112 / 0.28);
+  --rosa-suave: #f0c6d8;
+  --brilho: rgb(255 255 255 / 0.85);
+  --sombra: rgb(43 55 100 / 0.38);
+  --vidro: rgb(255 255 255 / 0.5);
+  --vidro-borda: rgb(255 255 255 / 0.75);
+  --bloco: linear-gradient(150deg, #ffffff, #e3e9f5);
+  --barra: #eff2fa;
+  --curva: #ffffff;
   --pagina: var(--fundo);
   color-scheme: light;
 }
 
-/* Menu, barra inferior e saudação são azul-marinho nos dois temas, então levam as próprias cores. */
-.marinho {
+/* Menu, topo no celular e saudação são azul-marinho nos dois temas, então levam as próprias cores. */
+@utility marinho {
   --fundo: #161c38;
   --menu: #1d2446;
-  --cartao: #2f3a69;
-  --borda: #465184;
+  --cartao: #344074;
+  --borda: #4d5990;
   --contorno: #8a96c6;
   --texto: #f2f4fb;
-  --secundario: #bcc5e3;
+  --secundario: #c3cbe6;
   --sucesso: #7fd6a9;
   --atencao: #edc77a;
   --erro: #f7a3a3;
   --destaque-texto: var(--destaque-claro);
-  --brilho: rgb(255 255 255 / 0.12);
-  --sombra: rgb(16 22 52 / 0.45);
+  --brilho: rgb(255 255 255 / 0.14);
+  --sombra: rgb(10 14 38 / 0.6);
   color-scheme: dark;
   color: var(--texto);
-  background-color: #222b52;
-  background-image: linear-gradient(165deg, #2b3664, #1a2143);
+  background-color: #2b3664;
+  background-image: linear-gradient(180deg, #2b3664, #1b2246);
 }
 
 @theme inline {
@@ -114,6 +125,9 @@
   --radius-xl: 1.375rem;
 }
 
+/* Janelas baixas, em que o menu precisa do espaço. */
+@custom-variant baixa (@media (height < 50rem));
+
 /* Luz em cima e sombra embaixo: o relevo suave dos cartões, ícones e botões. */
 @utility relevo {
   box-shadow:
@@ -124,6 +138,28 @@
   box-shadow:
     inset 0 1px 0 var(--brilho),
     0 4px 10px -4px var(--sombra);
+}
+/* Placa translúcida, com a borda iluminada: os cartões. */
+@utility vidro {
+  background-color: var(--vidro);
+  border: 1px solid var(--vidro-borda);
+  box-shadow:
+    inset 0 1px 0 var(--brilho),
+    0 14px 30px -16px var(--sombra);
+}
+/* Bloco claro e saltado em que ficam os ícones. */
+@utility bloco {
+  background-image: var(--bloco);
+  box-shadow:
+    inset 0 1px 0 var(--brilho),
+    inset 0 -2px 4px rgb(43 55 100 / 0.08),
+    0 8px 16px -8px var(--sombra);
+}
+/* Campo afundado, como o da busca. */
+@utility afundado {
+  box-shadow:
+    inset 0 2px 5px var(--sombra),
+    0 1px 0 var(--brilho);
 }
 /* Esmaece o fim de uma lista que continua, para mostrar que ela rola. */
 @utility continua {
@@ -137,8 +173,11 @@
   }
   body {
     @apply bg-fundo text-texto antialiased;
-    background-image: linear-gradient(180deg, var(--menu), var(--fundo) 24rem);
-    background-repeat: no-repeat;
+    /* No celular o fundo é liso, para a curva do topo emendar nele. */
+    @media (width >= 48rem) {
+      background-image: linear-gradient(165deg, var(--menu), var(--fundo) 45rem);
+      background-repeat: no-repeat;
+    }
     /* Uma palavra ou um endereço que não cabe na linha é quebrado. */
     overflow-wrap: break-word;
   }

@@ -87,7 +87,7 @@ test('uma memória com foto sobe ao Drive e abre em outro aparelho', async ({ pa
   await expect(page.getByRole('dialog').getByRole('button', { name: /^Tirar/ })).toBeVisible();
   await salvar(page);
   await page.goto('./#/memorias');
-  await expect(page.getByRole('main').locator('img')).toBeVisible();
+  await expect(page.getByRole('main').locator('img[src^="blob:"]')).toBeVisible();
   await page.getByRole('link', { name: 'Dia de praia' }).first().click();
   await page.getByRole('button', { name: /^Ampliar/ }).click();
   await expect(page.getByRole('dialog').locator('img')).toBeVisible();
@@ -100,7 +100,7 @@ test('uma memória com foto sobe ao Drive e abre em outro aparelho', async ({ pa
   const segunda = await outro.newPage();
   await entrar(segunda);
   await segunda.goto('./#/memorias');
-  const imagem = segunda.getByRole('main').locator('img');
+  const imagem = segunda.getByRole('main').locator('img[src^="blob:"]');
   await expect(imagem).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => imagem.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   await outro.close();

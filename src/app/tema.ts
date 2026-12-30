@@ -3,8 +3,8 @@ import { legivelSobre, textoSobre } from '@/shared/cor';
 
 type Aparencia = Pick<Preferencias, 'tema' | 'destaque'>;
 const CHAVE = 'planner.aparencia';
-// Em cada tema, a superfície em que é mais difícil ler a cor de destaque. O menu é azul-marinho nos dois.
-const FUNDOS = { escuro: '#2b3664', claro: '#d5dbeb' };
+// Em cada tema, a superfície em que é mais difícil ler a cor de destaque. O menu e o topo são azul-marinho nos dois.
+const FUNDOS = { escuro: '#2b3664', claro: '#c6d1e2' };
 
 export function aplicarAparencia({ tema, destaque }: Aparencia): void {
   const raiz = document.documentElement;
@@ -13,7 +13,6 @@ export function aplicarAparencia({ tema, destaque }: Aparencia): void {
   raiz.style.setProperty('--sobre-destaque', textoSobre(destaque));
   raiz.style.setProperty('--destaque-texto', legivelSobre(destaque, FUNDOS[tema]));
   raiz.style.setProperty('--destaque-claro', legivelSobre(destaque, FUNDOS.escuro));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'escuro' ? '#1b213b' : '#d5dbeb');
   localStorage.setItem(CHAVE, JSON.stringify({ tema, destaque }));
 }
 

@@ -22,6 +22,7 @@ src/
   shared/     componentes visuais, cores, datas, salvamento automático
 testes/       unidade, integração e o Google simulado
 e2e/          testes de interface no navegador
+ferramentas/  ilustracoes.py, que gera em 3D as imagens de src/shared/pecas
 ```
 
 ## Calendários

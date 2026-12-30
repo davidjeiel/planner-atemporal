@@ -1,10 +1,11 @@
+import { mascote } from '@/shared/pecas';
 import { Botao } from '@/shared/ui';
 
 export function Entrada({ configurado, conectar, conectando }: { configurado: boolean; conectar: () => void; conectando: boolean }) {
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
       <div className="marinho relevo flex w-full max-w-md flex-col gap-6 rounded-[1.75rem] p-8">
-        <img src={`${import.meta.env.BASE_URL}icone.svg`} alt="" className="size-16" />
+        <img src={mascote} alt="" className="w-32" />
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Planner Atemporal</h1>
           <p className="mt-2 text-secundario">Organize a vida ao longo dos anos, com seus dados guardados na sua própria conta Google.</p>
