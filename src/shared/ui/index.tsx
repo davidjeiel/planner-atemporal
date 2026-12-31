@@ -40,12 +40,12 @@ const Curva = () => (
 );
 
 /** `topo` fica junto do título: dentro da área azul-marinho no celular, logo abaixo dele nas telas largas. */
-export function Pagina({ titulo, descricao, acoes, topo, larga = false, children }: { titulo: string; descricao: string; acoes?: ReactNode; topo?: ReactNode; larga?: boolean; children: ReactNode }) {
+export function Pagina({ titulo, descricao, acoes, topo, larga = false, children }: { titulo: string; descricao: string; acoes?: ReactNode; topo?: ReactNode; larga?: boolean | 'toda'; children: ReactNode }) {
   useEffect(() => {
     document.title = `${titulo} · Planner Atemporal`;
   }, [titulo]);
   const lugar = moduloDe(useLocation().pathname);
-  const largura = `mx-auto w-full px-4 md:px-8 ${larga ? 'max-w-7xl' : 'max-w-4xl'}`;
+  const largura = `mx-auto w-full px-4 md:px-8 ${larga === 'toda' ? 'max-w-[100rem]' : larga ? 'max-w-7xl' : 'max-w-4xl'}`;
   return (
     <>
       <header className="relative pt-3 pb-20 max-md:marinho md:pt-10 md:pb-0">
