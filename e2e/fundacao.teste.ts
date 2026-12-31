@@ -106,6 +106,8 @@ test('pede para reconectar quando o token deixa de valer, sem perder a nota', as
 
 test('mostra o conflito e aplica a escolha', async ({ page, browser }, info) => {
   await entrar(page);
+  // Uma nota escrita durante a primeira sincronização pode seguir nela, sem nunca ficar pendente.
+  await expect(estado(page, 'Sincronizado')).toBeVisible();
   await page.getByRole('button', { name: 'Nova nota' }).click();
   await page.getByLabel('Título').fill('Viagem');
   await expect(estado(page, 'Alterações pendentes')).toBeVisible();

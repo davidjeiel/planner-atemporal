@@ -188,6 +188,48 @@
     inset 0 2px 5px var(--sombra),
     0 1px 0 var(--brilho);
 }
+/* Página do dia: a agenda e a escrita ganham largura, e os cartões curtos preenchem os lados. No celular, uma coluna. */
+@utility grade-do-dia {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'agenda agenda agenda tarefas tarefas'
+      'agenda agenda agenda prioridades prioridades'
+      'estou estou escrita escrita escrita'
+      'memoria memoria memoria memoria memoria';
+    /* Sem os horários, a agenda é baixa e ocupa a linha toda. */
+    &[data-horas='nao'] {
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        'agenda agenda agenda agenda agenda'
+        'tarefas tarefas prioridades prioridades prioridades'
+        'tarefas tarefas estou estou estou'
+        'escrita escrita escrita escrita escrita'
+        'memoria memoria memoria memoria memoria';
+    }
+  }
+  @media (width >= 96rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'agenda tarefas prioridades'
+      'agenda tarefas estou'
+      'agenda escrita escrita'
+      'memoria memoria memoria';
+    &[data-horas='nao'] {
+      grid-template-rows: auto;
+      grid-template-areas:
+        'agenda agenda agenda'
+        'tarefas prioridades estou'
+        'escrita escrita escrita'
+        'memoria memoria memoria';
+    }
+  }
+}
 /* Esmaece o fim de uma lista que continua, para mostrar que ela rola. */
 @utility continua {
   mask-image: linear-gradient(#000 calc(100% - 2rem), transparent);

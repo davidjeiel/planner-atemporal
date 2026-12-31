@@ -12,7 +12,7 @@ const ENERGIA = ['Muito baixa', 'Baixa', 'Média', 'Alta', 'Muito alta'];
 const SONO = ['Péssimo', 'Ruim', 'Regular', 'Bom', 'Ótimo'];
 const COPO = 250;
 
-/** Use key={dia}. */
+/** Use key={dia}. Cada parte ocupa um lugar da grade-do-dia. */
 export function RegistroDoDia({ dia }: { dia: Dia }) {
   const { pronto, valores, alterar, ligar, erro, conflito } = useRegistro('registros_diarios', dia, dia);
   if (!pronto) return null;
@@ -22,46 +22,53 @@ export function RegistroDoDia({ dia }: { dia: Dia }) {
   const prioridades = lerLista(valores.prioridades);
   return (
     <>
-      {erro && <Aviso tipo="erro">{erro}</Aviso>}
-      {conflito && <AvisoDeConflito />}
-      <Cartao titulo="Três prioridades">
-        <ListaEditavel rotulo="Prioridades do dia" itens={prioridades} maximo={3} exemplo="Acrescentar prioridade" aoMudar={(i) => alterar({ prioridades: gravarLista(i) })} />
-      </Cartao>
-      <Cartao titulo="Como estou">
-        <div className="grid gap-4">
-          <Escala rotulo="Humor" niveis={HUMOR} valor={numero('humor')} aoMudar={(humor) => alterar({ humor })} />
-          <Escala rotulo="Energia" niveis={ENERGIA} valor={numero('energia')} aoMudar={(energia) => alterar({ energia })} />
-          <Escala rotulo="Qualidade do sono" niveis={SONO} valor={numero('sono_qualidade')} aoMudar={(sono_qualidade) => alterar({ sono_qualidade })} />
-          <Campo
-            rotulo="Duração do sono (horas e minutos)"
-            type="time"
-            value={sono === null ? '' : paraHora(sono)}
-            onChange={(e) => alterar({ sono_minutos: horaValida(e.target.value) ? minutos(e.target.value) : null })}
-          />
-          <div className="flex items-center justify-between gap-2" role="group" aria-label="Água">
-            <div>
-              <p className="text-sm text-secundario">Água</p>
-              <p aria-live="polite">{agua.toLocaleString('pt-BR')} ml</p>
-            </div>
-            <div className="flex gap-2">
-              <Botao aria-label={`Tirar ${COPO} ml`} className="px-3" disabled={agua === 0} onClick={() => alterar({ agua_ml: Math.max(0, agua - COPO) || null })}>
-                <Minus size={18} aria-hidden />
-              </Botao>
-              <Botao aria-label={`Somar ${COPO} ml`} className="px-3" onClick={() => alterar({ agua_ml: agua + COPO })}>
-                <Plus size={18} aria-hidden />
-              </Botao>
+      <div className="grid gap-4 lg:[grid-area:prioridades]">
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
+        {conflito && <AvisoDeConflito />}
+        <Cartao titulo="Três prioridades">
+          <ListaEditavel rotulo="Prioridades do dia" itens={prioridades} maximo={3} exemplo="Acrescentar prioridade" aoMudar={(i) => alterar({ prioridades: gravarLista(i) })} />
+        </Cartao>
+      </div>
+      <div className="lg:[grid-area:estou]">
+        <Cartao titulo="Como estou">
+          <div className="grid gap-4">
+            <Escala rotulo="Humor" niveis={HUMOR} valor={numero('humor')} aoMudar={(humor) => alterar({ humor })} />
+            <Escala rotulo="Energia" niveis={ENERGIA} valor={numero('energia')} aoMudar={(energia) => alterar({ energia })} />
+            <Escala rotulo="Qualidade do sono" niveis={SONO} valor={numero('sono_qualidade')} aoMudar={(sono_qualidade) => alterar({ sono_qualidade })} />
+            <Campo
+              rotulo="Duração do sono (horas e minutos)"
+              type="time"
+              value={sono === null ? '' : paraHora(sono)}
+              onChange={(e) => alterar({ sono_minutos: horaValida(e.target.value) ? minutos(e.target.value) : null })}
+            />
+            <div className="flex items-center justify-between gap-2" role="group" aria-label="Água">
+              <div>
+                <p className="text-sm text-secundario">Água</p>
+                <p aria-live="polite">{agua.toLocaleString('pt-BR')} ml</p>
+              </div>
+              <div className="flex gap-2">
+                <Botao aria-label={`Tirar ${COPO} ml`} className="px-3" disabled={agua === 0} onClick={() => alterar({ agua_ml: Math.max(0, agua - COPO) || null })}>
+                  <Minus size={18} aria-hidden />
+                </Botao>
+                <Botao aria-label={`Somar ${COPO} ml`} className="px-3" onClick={() => alterar({ agua_ml: agua + COPO })}>
+                  <Plus size={18} aria-hidden />
+                </Botao>
+              </div>
             </div>
           </div>
-        </div>
-      </Cartao>
-      <Cartao titulo="Escrita do dia">
-        <div className="grid gap-3">
-          <EditorDeTexto rotulo="Notas" {...ligar('notas')} />
-          <EditorDeTexto rotulo="Diário" rows={6} {...ligar('diario')} />
-          <EditorDeTexto rotulo="Gratidão" {...ligar('gratidao')} />
-          <EditorDeTexto rotulo="Revisão do dia" {...ligar('revisao')} />
-        </div>
-      </Cartao>
+        </Cartao>
+      </div>
+      <div className="@container lg:[grid-area:escrita]">
+        <Cartao titulo="Escrita do dia">
+          {/* Lado a lado quando cabem, com Notas da altura de Diário. */}
+          <div className="grid gap-3 @xl:grid-cols-2 @xl:[&>:first-child_[role=textbox]]:min-h-45!">
+            <EditorDeTexto rotulo="Notas" {...ligar('notas')} />
+            <EditorDeTexto rotulo="Diário" rows={6} {...ligar('diario')} />
+            <EditorDeTexto rotulo="Gratidão" {...ligar('gratidao')} />
+            <EditorDeTexto rotulo="Revisão do dia" {...ligar('revisao')} />
+          </div>
+        </Cartao>
+      </div>
     </>
   );
 }

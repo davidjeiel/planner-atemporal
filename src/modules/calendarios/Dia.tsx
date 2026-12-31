@@ -26,7 +26,7 @@ export function Dia() {
   const itens = useItens(dia, dia);
   const tarefas = useTarefas()?.filter((t) => t.data === dia);
   return (
-    <Pagina larga titulo="Dia" descricao={`${maiuscula(dataLonga(dia))}${dia === hoje ? ', hoje' : ''}`}
+    <Pagina larga="toda" titulo="Dia" descricao={`${maiuscula(dataLonga(dia))}${dia === hoje ? ', hoje' : ''}`}
       acoes={
         <Navegador anterior={`/dia/${somarDias(dia, -1)}`} seguinte={`/dia/${somarDias(dia, 1)}`} hoje="/dia" nomes={['Dia anterior', 'Dia seguinte']}>
           <SaltarPara rotulo="Ir para o dia" tipo="date" valor={dia} valido={diaValido} aoEscolher={(d) => void navegar(`/dia/${d}`)} />
@@ -35,12 +35,12 @@ export function Dia() {
     >
       <Visoes atual="dia" dia={dia} hoje={hoje} />
       <AreaDeArrasto>
-        <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
-          <div className="grid min-w-0 gap-4">
+        <div className="grade-do-dia" data-horas={preferencias.agenda_horarios ? 'sim' : 'nao'}>
+          <div className="grid min-w-0 gap-4 lg:[grid-area:agenda]">
             <GradeDeHoras dias={[dia]} itens={itens ?? []} hoje={hoje} comHoras={preferencias.agenda_horarios} />
             <Interruptor rotulo="Mostrar horários" ligado={preferencias.agenda_horarios} aoMudar={(v) => void gravarPreferencia(banco, 'agenda_horarios', v)} />
           </div>
-          <div className="grid min-w-0 gap-4">
+          <div className="grid min-w-0 gap-4 lg:[grid-area:tarefas]">
             <Cartao titulo="Tarefas do dia">
               {tarefas?.length === 0 && <p className="mb-3 text-sm text-secundario">Nenhuma tarefa neste dia.</p>}
               <ul>
@@ -64,13 +64,13 @@ export function Dia() {
                 <CuidadosDoDia dia={dia} />
               </Cartao>
             )}
-            <RegistroDoDia key={dia} dia={dia} />
-            {!preferencias.modulos_desligados.includes('memorias') && (
-              <Botao className="justify-self-start" onClick={() => abrirFicha('memorias', undefined, { data_ref: dia })}>
-                Guardar uma memória deste dia
-              </Botao>
-            )}
           </div>
+          <RegistroDoDia key={dia} dia={dia} />
+          {!preferencias.modulos_desligados.includes('memorias') && (
+            <Botao className="justify-self-start lg:[grid-area:memoria]" onClick={() => abrirFicha('memorias', undefined, { data_ref: dia })}>
+              Guardar uma memória deste dia
+            </Botao>
+          )}
         </div>
       </AreaDeArrasto>
     </Pagina>
