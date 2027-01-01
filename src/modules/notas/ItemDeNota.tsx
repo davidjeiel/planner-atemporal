@@ -1,6 +1,7 @@
 import { Pin, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router';
 import { dataEHora } from '@/shared/datas';
+import { textoPuro } from '@/shared/escrita/formatado';
 import type { Nota } from './notas';
 
 export function ItemDeNota({ nota }: { nota: Nota }) {
@@ -11,7 +12,7 @@ export function ItemDeNota({ nota }: { nota: Nota }) {
         {nota.conflito && <TriangleAlert size={14} role="img" aria-label="Com conflito" className="shrink-0 text-atencao" />}
         <span className="truncate">{nota.titulo || 'Sem título'}</span>
       </span>
-      {nota.texto && <span className="mt-1 line-clamp-2 text-sm text-secundario">{nota.texto}</span>}
+      {nota.texto && <span className="mt-1 line-clamp-2 text-sm text-secundario">{textoPuro(nota.texto)}</span>}
       <span className="mt-2 block text-xs text-secundario">{[dataEHora(nota.atualizadaEm), nota.categoria, ...nota.etiquetas].filter(Boolean).join(' · ')}</span>
     </Link>
   );

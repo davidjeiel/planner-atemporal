@@ -40,7 +40,7 @@ test('a reflexão escrita no mês aparece no histórico e na busca', async ({ pa
   await page.getByRole('searchbox').fill('leve');
   await page.getByRole('button', { name: /Fevereiro de 2027/ }).click();
   await expect(page).toHaveURL(/reflexoes\/mes\/2027-02-01/);
-  await expect(page.getByLabel('O que deu certo neste período?')).toHaveValue('Fevereiro foi leve');
+  await expect(page.getByLabel('O que deu certo neste período?')).toHaveText('Fevereiro foi leve');
 });
 
 test('a roda compara semestres e uma área pode ser renomeada', async ({ page }) => {
@@ -61,7 +61,7 @@ test('a roda compara semestres e uma área pode ser renomeada', async ({ page })
 test('a pergunta do dia respondida no painel fica nas respostas', async ({ page }) => {
   await entrar(page);
   const caixa = cartao(page, 'Pergunta do dia').getByRole('textbox');
-  await expect(caixa).toHaveValue('');
+  await expect(caixa).toHaveText('');
   await caixa.fill('Minha resposta');
   await page.goto('./#/autoconhecimento/respostas');
   await expect(page.getByText('Minha resposta')).toBeVisible();

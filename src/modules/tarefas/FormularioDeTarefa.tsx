@@ -14,7 +14,8 @@ import { useHoje } from '@/modules/agenda/useHoje';
 import { diaValido, horaValida, inicioDaSemana, somarDias } from '@/shared/datas';
 import { gravarLista } from '@/shared/listas';
 import { lerEtiquetas } from '@/shared/texto';
-import { AreaDeTexto, Aviso, Botao, Campo, Interruptor, Selecao } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { Aviso, Botao, Campo, Interruptor, Selecao } from '@/shared/ui';
 import { BotaoExcluir } from '@/shared/ui/BotaoExcluir';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { DURACAO_PADRAO, paraTarefa, PRIORIDADES, SITUACOES, type Prioridade, type SituacaoDaTarefa, type Tarefa } from './tarefas';
@@ -138,7 +139,7 @@ function Formulario({ inicial, nova, aoFechar }: { inicial: Tarefa; nova: boolea
         <Selecao rotulo="Meta" valor={t.meta ?? ''} aoMudar={(m) => mudar({ meta: m || null })} opcoes={[['', 'Nenhuma'], ...metas.filter((m) => m.situacao === 'ativa' || m.id === t.meta).map((m) => [m.id, m.titulo] as const)]} />
         <Campo rotulo="Área da vida" value={t.area} onChange={(e) => mudar({ area: e.target.value })} sugestoes={areas} />
       </div>
-      <AreaDeTexto rotulo="Descrição" value={t.descricao} onChange={(e) => mudar({ descricao: e.target.value })} />
+      <EditorDeTexto rotulo="Descrição" value={t.descricao} onChange={(e) => mudar({ descricao: e.target.value })} />
       <div>
         <p className="text-sm text-secundario">Checklist</p>
         <ListaEditavel rotulo="Checklist" itens={t.checklist} aoMudar={(checklist) => mudar({ checklist })} exemplo="Acrescentar passo" />

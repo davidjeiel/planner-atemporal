@@ -3,6 +3,7 @@ import { texto } from '@/data/leitura';
 import { salvar } from '@/data/repositorio';
 import { diaValido, horaValida, somarDias, type Dia } from '@/shared/datas';
 import { lerLista, type ItemDeLista } from '@/shared/listas';
+import { textoPuro } from '@/shared/escrita/formatado';
 import { simplificar } from '@/shared/texto';
 
 export const SITUACOES = { a_fazer: 'A fazer', fazendo: 'Fazendo', feito: 'Feito' } as const;
@@ -85,7 +86,7 @@ export function filtrarTarefas(tarefas: readonly Tarefa[], f: FiltroDeTarefas, h
     .filter((t) => !f.projeto || (f.projeto === 'nenhum' ? !t.projeto : t.projeto === f.projeto))
     .filter(noPeriodo)
     .filter((t) => {
-      const alvo = simplificar([t.titulo, t.descricao, ...t.etiquetas].join(' '));
+      const alvo = simplificar([t.titulo, textoPuro(t.descricao), ...t.etiquetas].join(' '));
       return palavras.every((p) => alvo.includes(p));
     })
     .sort(ordenarTarefas);

@@ -13,6 +13,8 @@ import { useAnexosPorDono } from '@/modules/anexos/useAnexos';
 import { Navegador, SaltarPara } from '@/modules/calendarios/Navegador';
 import { AvisoDeConflito, FAVORITOS, lerFavoritos } from '@/modules/calendarios/Planejamento';
 import { dataCurta, dataLonga, diaValido, formatar, maiuscula, nomeDoMes } from '@/shared/datas';
+import { textoPuro } from '@/shared/escrita/formatado';
+import { TextoFormatado } from '@/shared/escrita/TextoFormatado';
 import { Abas, Botao, Campo, Cartao, Interruptor, Pagina, Selecao, Vazio } from '@/shared/ui';
 import { useRegistro } from '@/shared/useRegistro';
 import { filtrarMemorias, marcosDe, nesteDia, paraMemoria, type FiltroDeMemorias, type Marco, type Memoria } from './memorias';
@@ -88,7 +90,7 @@ export function LinhaDoTempo() {
                       <span className="block text-xs text-secundario">
                         {dataCurta(t.marco.data)} · {t.marco.tipo}
                       </span>
-                      <span className="mt-1 line-clamp-3 block wrap-anywhere whitespace-pre-wrap">{t.marco.titulo || t.marco.texto}</span>
+                      <span className="mt-1 line-clamp-3 block wrap-anywhere whitespace-pre-wrap">{t.marco.titulo || textoPuro(t.marco.texto)}</span>
                     </Link>
                   )}
                 </li>
@@ -122,7 +124,7 @@ function CartaoDaMemoria({ memoria: m, fotos }: { memoria: Memoria; fotos: reado
           )}
         </span>
         <span className="block text-xs text-secundario">{[detalhes(m), fotos.length > 1 && `${fotos.length} fotos`].filter(Boolean).join(' · ')}</span>
-        {m.descricao && <span className="mt-1 line-clamp-2 block text-sm text-secundario">{m.descricao}</span>}
+        {m.descricao && <span className="mt-1 line-clamp-2 block text-sm text-secundario">{textoPuro(m.descricao)}</span>}
       </span>
     </Link>
   );
@@ -161,7 +163,7 @@ export function PaginaDaMemoria() {
         {m.conflito && <AvisoDeConflito />}
         {m.data && <p className="text-secundario">{maiuscula(dataLonga(m.data))}</p>}
         {m.pessoas && <p>Com {m.pessoas}</p>}
-        {m.descricao && <p className="leading-relaxed wrap-anywhere whitespace-pre-wrap">{m.descricao}</p>}
+        {m.descricao && <TextoFormatado valor={m.descricao} />}
         {fotos.length > 0 ? <Galeria fotos={fotos} titulo={m.titulo || 'Memória'} /> : <Vazio acao={<Botao onClick={() => abrirFicha('memorias', id)}>Acrescentar fotos</Botao>}>Esta memória ainda não tem fotos.</Vazio>}
       </div>
     </Pagina>

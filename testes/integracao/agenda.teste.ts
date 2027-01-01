@@ -57,6 +57,27 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+describe('descrição com formatação', () => {
+  const RICA = '<!--formatado--><p>Levar o <strong>contrato</strong> e o <a href="https://exemplo.com/mapa">mapa</a></p><ul><li><p>caneta</p></li></ul>';
+  it('vai ao Google como texto, e uma mudança de horário feita lá não a desfaz', async () => {
+    const a = aparelho();
+    const id = novoId();
+    await salvarEvento(a.banco, id, dados({ descricao: RICA }));
+    await a.sinc();
+    expect(agenda().ativos()[0]?.description).toBe('Levar o contrato e o mapa (https://exemplo.com/mapa)\n• caneta');
+    const antesDe = escritas();
+    await a.sinc();
+    expect(escritas()).toBe(antesDe);
+    agenda().agora = depois;
+    agenda().gravar(agenda().propria(), noGoogle(id), { start: { dateTime: '2027-03-01T15:00:00-03:00' }, end: { dateTime: '2027-03-01T16:00:00-03:00' } });
+    await a.sinc();
+    expect(await a.evento(id)).toMatchObject({ horaInicio: '15:00', descricao: RICA });
+    agenda().gravar(agenda().propria(), noGoogle(id), { description: 'Outra' });
+    await a.sinc();
+    expect(await a.evento(id)).toMatchObject({ descricao: 'Outra' });
+  });
+});
+
 describe('envio', () => {
   it('cria a agenda uma vez, envia o evento uma vez e não repete nada', async () => {
     const [a, b] = [aparelho(), aparelho()];

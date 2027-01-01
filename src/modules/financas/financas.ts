@@ -3,6 +3,7 @@ import type { Valor } from '@/data/esquema';
 import { base, dia, idDerivado, numero, texto, umDe } from '@/data/leitura';
 import { excluir, salvar } from '@/data/repositorio';
 import { fimDoMes, somarDias, somarMeses, type Dia } from '@/shared/datas';
+import { textoPuro } from '@/shared/escrita/formatado';
 import { simplificar } from '@/shared/texto';
 
 /** 2027-03 */
@@ -238,7 +239,7 @@ export function filtrarLancamentos(transacoes: readonly Transacao[], f: FiltroDe
   };
   const daOrigem = (t: Transacao) => !f.origem || (f.origem === 'contas' ? t.conta !== null : f.origem === `cartao:${t.cartao}` || f.origem === `reserva:${t.reserva}`);
   return transacoes.filter(
-    (t) => t.data !== null && (!de || t.data >= de) && (!ate || t.data <= ate) && (f.tipo === 'todos' || t.tipo === f.tipo) && naCategoria(t) && daOrigem(t) && simplificar(`${t.titulo} ${t.notas}`).includes(busca),
+    (t) => t.data !== null && (!de || t.data >= de) && (!ate || t.data <= ate) && (f.tipo === 'todos' || t.tipo === f.tipo) && naCategoria(t) && daOrigem(t) && simplificar(`${t.titulo} ${textoPuro(t.notas)}`).includes(busca),
   );
 }
 

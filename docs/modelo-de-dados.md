@@ -111,6 +111,10 @@ Um dia alterado de uma série é um registro próprio em Eventos, com `serie_id`
 
 A aba **Controle de sincronização** guarda a versão do esquema.
 
+## Textos com formatação
+
+Um campo de texto sem formatação é guardado como foi escrito. Com ela, começa por `<!--formatado-->` e segue em um HTML mínimo: `p`, `h3`, `h4`, `ul`, `ol`, `li`, `blockquote`, `br`, `strong`, `em`, `u`, `s`, `a`, `span` e `mark`. As cores são nomes (`data-cor="azul"`), que cada tema traduz. `src/shared/escrita/formatado.ts` lê, escreve e extrai só o texto, para a busca, os resumos, o Calendar e o CSV. A versão 8 do esquema existe por isso: ela não tem coluna nova, mas impede que um aplicativo antigo mostre os códigos.
+
 ## Evolução do esquema
 
 Colunas e abas só podem ser acrescentadas, sempre ao fim. O app cria o que falta ao abrir a planilha. Se a planilha for de uma versão mais nova que o app, ele não grava nada e pede atualização.

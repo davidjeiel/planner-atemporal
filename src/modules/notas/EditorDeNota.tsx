@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { usePlanner } from '@/app/contexto';
 import type { Valor } from '@/data/esquema';
 import { excluir, salvar } from '@/data/repositorio';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
 import { Aviso, Botao, Campo, Dialogo, Pagina, Vazio } from '@/shared/ui';
 import { useRascunho } from '@/shared/useRascunho';
 import { lerEtiquetas } from '@/shared/texto';
@@ -89,19 +90,7 @@ function Editor({ id }: { id: string }) {
           </Aviso>
         )}
         <Campo rotulo="Título" value={campos.titulo} onChange={(e) => alterar({ titulo: e.target.value })} onBlur={() => void salvarJa()} />
-        <div>
-          <label htmlFor="texto-da-nota" className="mb-1 block text-sm text-secundario">
-            Texto
-          </label>
-          <textarea
-            id="texto-da-nota"
-            value={campos.texto}
-            onChange={(e) => alterar({ texto: e.target.value })}
-            onBlur={() => void salvarJa()}
-            rows={14}
-            className="w-full rounded-lg border border-borda bg-fundo p-3 leading-relaxed"
-          />
-        </div>
+        <EditorDeTexto rotulo="Texto" rows={14} value={campos.texto} onChange={(e) => alterar({ texto: e.target.value })} onBlur={() => void salvarJa()} />
         <Campo rotulo="Categoria" sugestoes={categorias} value={campos.categoria} onChange={(e) => alterar({ categoria: e.target.value })} onBlur={() => void salvarJa()} autoComplete="off" />
         <Campo rotulo="Etiquetas, separadas por vírgula" value={campos.etiquetas} onChange={(e) => alterar({ etiquetas: e.target.value })} onBlur={() => void salvarJa()} />
       </div>

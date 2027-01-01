@@ -28,7 +28,7 @@ test('entra, escreve uma nota e a vê em outro aparelho', async ({ page, browser
   const pagina = await outro.newPage();
   await entrar(pagina);
   await pagina.getByRole('link', { name: /Lista da feira/ }).click();
-  await expect(pagina.getByLabel('Texto')).toHaveValue('=SOMA(1;2) <img src=x onerror=alert(1)>');
+  await expect(pagina.getByLabel('Texto')).toHaveText('=SOMA(1;2) <img src=x onerror=alert(1)>');
   await expect(pagina.getByLabel(/Etiquetas/)).toHaveValue('casa, compras');
   await outro.close();
   expect(erros).toEqual([]);
@@ -106,6 +106,8 @@ test('pede para reconectar quando o token deixa de valer, sem perder a nota', as
 
 test('mostra o conflito e aplica a escolha', async ({ page, browser }, info) => {
   await entrar(page);
+  // Uma nota escrita durante a primeira sincronização pode seguir nela, sem nunca ficar pendente.
+  await expect(estado(page, 'Sincronizado')).toBeVisible();
   await page.getByRole('button', { name: 'Nova nota' }).click();
   await page.getByLabel('Título').fill('Viagem');
   await expect(estado(page, 'Alterações pendentes')).toBeVisible();

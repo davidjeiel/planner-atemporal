@@ -1,6 +1,7 @@
 import type { Registro } from '@/data/banco';
 import { base, dia, texto } from '@/data/leitura';
 import { diaDoInstante, type Dia } from '@/shared/datas';
+import { textoPuro } from '@/shared/escrita/formatado';
 import { simplificar } from '@/shared/texto';
 
 export const CATEGORIAS_SUGERIDAS = ['Acontecimento', 'Conquista', 'Viagem', 'Família', 'Aprendizado', 'Gratidão'];
@@ -33,7 +34,7 @@ export function filtrarMemorias(memorias: readonly Memoria[], f: FiltroDeMemoria
   return memorias
     .filter((m) => (!f.categoria || m.categoria === f.categoria) && (!f.ano || m.data?.startsWith(f.ano)) && (!f.favoritas || m.favorita))
     .filter((m) => {
-      const alvo = simplificar([m.titulo, m.descricao, m.local, m.pessoas, m.categoria].join(' '));
+      const alvo = simplificar([m.titulo, textoPuro(m.descricao), m.local, m.pessoas, m.categoria].join(' '));
       return palavras.every((p) => alvo.includes(p));
     })
     .sort((a, b) => (b.data ?? '').localeCompare(a.data ?? '') || a.titulo.localeCompare(b.titulo, 'pt-BR'));

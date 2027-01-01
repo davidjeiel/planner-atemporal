@@ -7,7 +7,8 @@ import { useHoje } from '@/modules/agenda/useHoje';
 import type { PropsDaFicha } from '@/modules/formularios/Formulario';
 import { Ausente, EmConflito } from '@/modules/tarefas/FormularioDeTarefa';
 import { dataCurta, diaValido, type Dia } from '@/shared/datas';
-import { AreaDeTexto, Aviso, Botao, Campo } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { Aviso, Botao, Campo } from '@/shared/ui';
 import { BotaoExcluir } from '@/shared/ui/BotaoExcluir';
 import { Corpo } from './Corpo';
 import { CHAVES_DAS_PARTES, escreverMedida, INFORMADAS, lerMedida, NOMES_DAS_MEDIDAS, paraMedidas, PARTES, type Informada, type Medidas, type Parte } from './medidas';
@@ -116,7 +117,7 @@ function Campos({ lista, original, inicial, foco, aoFechar }: { lista: readonly 
           )}
         />
       </div>
-      <AreaDeTexto rotulo="Notas" value={notas} onChange={(e) => mudar('notas', e.target.value)} />
+      <EditorDeTexto rotulo="Notas" value={notas} onChange={(e) => mudar('notas', e.target.value)} />
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <div className="flex flex-wrap justify-end gap-2">
         {original && <BotaoExcluir aoExcluir={() => void excluir(banco, 'medidas', original.id).then(aoFechar)} />}

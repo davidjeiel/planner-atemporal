@@ -30,7 +30,7 @@ it('uma planilha da Fase 1 ganha as abas novas e mantém o que tinha, no aparelh
   await sincronizar(antigo, pedir, {});
   expect(google.aba('Notas')).toHaveLength(linhas);
   expect(google.aba('Tarefas')).toHaveLength(2);
-  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '7']);
+  expect(google.aba('Controle de sincronização')[1]).toEqual(['versao_esquema', '8']);
 
   const novo = new BancoLocal('atualizacao-2');
   await sincronizar(novo, pedir, {});

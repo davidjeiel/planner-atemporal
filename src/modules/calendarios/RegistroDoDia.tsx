@@ -1,7 +1,8 @@
 import { Minus, Plus } from 'lucide-react';
 import { horaValida, minutos, paraHora, type Dia } from '@/shared/datas';
 import { gravarLista, lerLista } from '@/shared/listas';
-import { AreaDeTexto, Aviso, Botao, Campo, Cartao } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { Aviso, Botao, Campo, Cartao } from '@/shared/ui';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
 import { useRegistro } from '@/shared/useRegistro';
 import { AvisoDeConflito } from './Planejamento';
@@ -60,11 +61,11 @@ export function RegistroDoDia({ dia }: { dia: Dia }) {
       <div className="@container lg:[grid-area:escrita]">
         <Cartao titulo="Escrita do dia">
           {/* Lado a lado quando cabem, com Notas da altura de Diário. */}
-          <div className="grid gap-3 @xl:grid-cols-2 @xl:[&>:first-child_textarea]:min-h-42">
-            <AreaDeTexto rotulo="Notas" {...ligar('notas')} />
-            <AreaDeTexto rotulo="Diário" rows={6} {...ligar('diario')} />
-            <AreaDeTexto rotulo="Gratidão" {...ligar('gratidao')} />
-            <AreaDeTexto rotulo="Revisão do dia" {...ligar('revisao')} />
+          <div className="grid gap-3 @xl:grid-cols-2 @xl:[&>:first-child_[role=textbox]]:min-h-45!">
+            <EditorDeTexto rotulo="Notas" {...ligar('notas')} />
+            <EditorDeTexto rotulo="Diário" rows={6} {...ligar('diario')} />
+            <EditorDeTexto rotulo="Gratidão" {...ligar('gratidao')} />
+            <EditorDeTexto rotulo="Revisão do dia" {...ligar('revisao')} />
           </div>
         </Cartao>
       </div>

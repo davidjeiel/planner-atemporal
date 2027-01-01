@@ -8,6 +8,7 @@ Revisão feita na versão 1.0.0. O planner guarda dados pessoais, financeiros e 
 | Roubo do token | Fica só na memória, é descartado ao sair e não vai para o cache nem para o banco local. Um teste procura por ele no aparelho | `src/auth`, `e2e/fundacao.teste.ts` |
 | Segredos no código | Não há. O ID do cliente é público por natureza | `.env.example` |
 | Script injetado em um texto | O React escreve tudo como texto; o código não usa HTML vindo de dados. A política da página só aceita scripts do próprio site e do Google | `vite.config.ts` |
+| Código em um texto formatado | A leitura monta uma árvore só com as etiquetas, as cores e os endereços previstos, e as telas a desenham com o React. O editor recusa o que foge desse formato, inclusive ao colar. Links só abrem `http`, `https`, `mailto` e `tel` | `src/shared/escrita`, `testes/unidade/escrita.teste.ts` |
 | Fórmula injetada na planilha | Valores gravados como texto puro (`stringValue`) | `src/sync/planilha.ts` |
 | Fórmula injetada em CSV | Textos que começam com `=`, `+`, `-` ou `@` ganham um apóstrofo | `src/modules/copias/csv.ts` |
 | Cópia de segurança adulterada | Formato, versão, tipos, datas, ids e tamanhos são conferidos; campos desconhecidos são descartados; o ZIP tem limite de tamanho ao abrir; nada é gravado antes da prévia | `src/modules/copias/copia.ts` |

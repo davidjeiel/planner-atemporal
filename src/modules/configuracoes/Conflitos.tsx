@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { usePlanner } from '@/app/contexto';
 import type { Registro } from '@/data/banco';
-import { definicao } from '@/data/esquema';
+import { definicao, type Valor } from '@/data/esquema';
 import { descreverConflito, resolverConflito } from '@/data/repositorio';
 import { nomeDoPeriodo } from '@/modules/reflexoes/periodos';
 import { dataCurta, dataEHora } from '@/shared/datas';
+import { formatado, textoPuro } from '@/shared/escrita/formatado';
+import { TextoFormatado } from '@/shared/escrita/TextoFormatado';
 import { Botao, Cartao } from '@/shared/ui';
 import { mostrar, NOMES_DOS_CAMPOS } from './campos';
 
@@ -29,6 +31,13 @@ export function Conflitos() {
   );
 }
 
+/** Duas versões podem diferir só na formatação, então ela aparece aqui. */
+function Versao({ campo, valor }: { campo: string; valor: Valor }) {
+  const classe = 'block max-h-48 overflow-y-auto wrap-anywhere whitespace-pre-wrap';
+  if (typeof valor === 'string' && formatado(valor)) return <TextoFormatado valor={valor} className={classe} />;
+  return <span className={classe}>{mostrar(campo, valor) || '(vazio)'}</span>;
+}
+
 function Resolver({ registro }: { registro: Registro }) {
   const { banco } = usePlanner();
   const [escolhas, setEscolhas] = useState<Record<string, 'a' | 'b'>>({});
@@ -49,7 +58,7 @@ function Resolver({ registro }: { registro: Registro }) {
       }}
     >
       <p className="mb-2 font-medium">
-        {definicao(registro.entidade).aba}: {registro.entidade === 'periodos' ? nomeDoPeriodo(registro.id) : registro.entidade === 'registros_diarios' || registro.entidade === 'medidas' ? dataCurta(registro.id) : typeof titulo === 'string' && titulo ? titulo : 'Sem título'}
+        {definicao(registro.entidade).aba}: {registro.entidade === 'periodos' ? nomeDoPeriodo(registro.id) : registro.entidade === 'registros_diarios' || registro.entidade === 'medidas' ? dataCurta(registro.id) : typeof titulo === 'string' && titulo ? textoPuro(titulo) : 'Sem título'}
       </p>
       {conflito.divergencias.map((d) => (
         <fieldset key={d.campo} className="mb-3">
@@ -65,7 +74,7 @@ function Resolver({ registro }: { registro: Registro }) {
                   className="mt-1 size-4 shrink-0 accent-(--destaque-texto)"
                 />
                 <span className="min-w-0">
-                  <span className="block max-h-48 overflow-y-auto wrap-anywhere whitespace-pre-wrap">{mostrar(d.campo, d[lado]) || '(vazio)'}</span>
+                  <Versao campo={d.campo} valor={d[lado]} />
                   <span className="mt-1 block text-xs text-secundario">
                     {conflito[lado].dispositivo}, {dataEHora(conflito[lado].atualizado_em)}
                   </span>

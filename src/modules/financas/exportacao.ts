@@ -1,5 +1,6 @@
 import { decimal, montarCsv, seguro } from '@/modules/copias/csv';
 import { dataCurta } from '@/shared/datas';
+import { textoComLinks } from '@/shared/escrita/formatado';
 import { mesDe, NATUREZAS, TIPOS_DE_TRANSACAO, type Mes, type Transacao } from './financas';
 import type { Financas } from './useFinancas';
 
@@ -28,7 +29,7 @@ export function lancamentosEmCsv(lancamentos: readonly Transacao[], dados: Pick<
       t.cartao && t.fatura ? mesCurto(t.fatura) : '',
       conta(t.conta),
       reserva(t.reserva),
-      seguro(t.notas),
+      seguro(textoComLinks(t.notas)),
     ]),
   ]);
 }

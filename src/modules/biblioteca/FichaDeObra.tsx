@@ -6,7 +6,9 @@ import { salvar } from '@/data/repositorio';
 import { useRegistros } from '@/data/useRegistros';
 import { useHoje } from '@/modules/agenda/useHoje';
 import { Formulario, paraAlteracao, type PropsDaFicha } from '@/modules/formularios/Formulario';
-import { AreaDeTexto, Botao } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { TextoFormatado } from '@/shared/escrita/TextoFormatado';
+import { Botao } from '@/shared/ui';
 import { lerTrechos, paraObra, SITUACOES_DA_OBRA, TIPOS_DE_OBRA, UNIDADES, type TipoDeObra } from './biblioteca';
 import { EscolherEstrelas } from './Estrelas';
 
@@ -73,14 +75,14 @@ function Trechos({ valor, mudar }: { valor: Valor; mudar: (v: Valor) => void }) 
       <ul className="grid gap-2">
         {trechos.map((t, i) => (
           <li key={t.id} className="flex items-start gap-2 rounded-lg border border-borda p-3 text-sm">
-            <span className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">{t.texto}</span>
+            <TextoFormatado valor={t.texto} className="min-w-0 flex-1" />
             <button type="button" aria-label={`Remover trecho ${i + 1}`} onClick={() => gravar(trechos.filter((x) => x.id !== t.id))} className="-m-2 flex size-11 shrink-0 items-center justify-center text-secundario hover:text-texto">
               <X size={16} aria-hidden />
             </button>
           </li>
         ))}
       </ul>
-      <AreaDeTexto rotulo="Trecho favorito" rows={2} value={novo} onChange={(e) => setNovo(e.target.value)} className="mt-2" />
+      <EditorDeTexto rotulo="Trecho favorito" rows={2} value={novo} onChange={(e) => setNovo(e.target.value)} className="mt-2" />
       <Botao
         className="mt-2"
         disabled={!novo.trim()}

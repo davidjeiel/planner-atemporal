@@ -48,7 +48,7 @@ function useChegada() {
     if (!voltando) window.scrollTo(0, 0);
     const conteudo = document.getElementById('conteudo');
     // Uma página que já escolheu onde pôr o foco, como a de uma nota nova, fica como está.
-    if (conteudo?.contains(document.activeElement) && document.activeElement?.matches('input, textarea')) return;
+    if (conteudo?.contains(document.activeElement) && document.activeElement?.matches('input, textarea, [contenteditable=true]')) return;
     const irAoTitulo = () => {
       const titulo = conteudo?.querySelector<HTMLElement>('h1');
       titulo?.focus({ preventScroll: true });

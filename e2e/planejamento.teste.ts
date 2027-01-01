@@ -117,9 +117,9 @@ test('o registro do dia é salvo sozinho e fica no seu dia', async ({ page }) =>
   await page.getByRole('group', { name: 'Humor' }).getByRole('button', { name: 'Bom', exact: true }).click();
   await page.getByLabel('Diário').fill('Um dia bom.');
   await page.getByRole('button', { name: 'Dia seguinte' }).click();
-  await expect(page.getByLabel('Diário')).toHaveValue('');
+  await expect(page.getByLabel('Diário')).toHaveText('');
   await page.getByRole('button', { name: 'Dia anterior' }).click();
-  await expect(page.getByLabel('Diário')).toHaveValue('Um dia bom.');
+  await expect(page.getByLabel('Diário')).toHaveText('Um dia bom.');
   await page.reload();
   await expect(page.getByText('500 ml')).toBeVisible();
   await expect(page.getByRole('group', { name: 'Humor' }).getByRole('button', { name: 'Bom', exact: true })).toHaveAttribute('aria-pressed', 'true');

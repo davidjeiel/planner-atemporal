@@ -8,7 +8,8 @@ import { iguais } from '@/data/versoes';
 import { escreverDinheiro, lerDinheiro } from '@/modules/financas/financas';
 import { Ausente, EmConflito } from '@/modules/tarefas/FormularioDeTarefa';
 import { diaValido, horaValida } from '@/shared/datas';
-import { AreaDeTexto, Aviso, Botao, Campo, Interruptor, Selecao } from '@/shared/ui';
+import { EditorDeTexto } from '@/shared/escrita/EditorDeTexto';
+import { Aviso, Botao, Campo, Interruptor, Selecao } from '@/shared/ui';
 import { BotaoExcluir } from '@/shared/ui/BotaoExcluir';
 
 export type Valores = Record<string, Valor>;
@@ -182,7 +183,7 @@ function Controle({ campo: c, valor, mudar, todos, foco }: { campo: CampoDaFicha
   if (c.tipo === 'livre') return c.conteudo(valor, mudar, todos);
   if (c.tipo === 'sim') return <Interruptor rotulo={rotulo} ligado={valor === true} aoMudar={mudar} {...(c.detalhe ? { detalhe: c.detalhe } : {})} />;
   if (c.tipo === 'opcoes') return <Selecao rotulo={rotulo} opcoes={c.opcoes} valor={texto} aoMudar={mudar} />;
-  if (c.tipo === 'area') return <AreaDeTexto rotulo={rotulo} value={texto} onChange={(e) => mudar(e.target.value)} />;
+  if (c.tipo === 'area') return <EditorDeTexto rotulo={rotulo} value={texto} onChange={(e) => mudar(e.target.value)} />;
   return (
     <Campo
       rotulo={rotulo}

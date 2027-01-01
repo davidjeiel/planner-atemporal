@@ -8,6 +8,7 @@ import { gravarPreferencia, lerPreferencias, type Preferencias } from '@/modules
 import { paraConta } from '@/modules/financas/financas';
 import { DURACAO_DA_CONSULTA, paraConsulta } from '@/modules/saude/saude';
 import { DURACAO_PADRAO, paraTarefa } from '@/modules/tarefas/tarefas';
+import { textoComLinks } from '@/shared/escrita/formatado';
 import { diasEntre, diaValido, fusoValido, instanteDe, minutos, noFuso, somarDias, somarMinutos } from '@/shared/datas';
 import { ErroAgendaAusente, ErroGoogle } from './erros';
 import type { Pedir } from './http';
@@ -113,7 +114,7 @@ function paraGoogle(c: Conteudo, novo: boolean): Record<string, unknown> {
 function doEvento(e: Evento): Conteudo {
   return {
     titulo: e.privado ? TITULO_GENERICO : nulo(e.titulo),
-    descricao: e.privado ? null : nulo(e.descricao),
+    descricao: e.privado ? null : nulo(textoComLinks(e.descricao)),
     local: e.privado ? null : nulo(e.local),
     data: e.data,
     hora_inicio: e.horaInicio,
@@ -391,7 +392,7 @@ function conteudoLocal(origem: Origem, r: Registro, { fuso }: Preferencias): Con
   const fim = t.hora ? somarMinutos(t.data, t.hora, t.duracao) : { data: t.data, hora: null };
   return {
     titulo: t.privado ? TITULO_GENERICO : nulo(t.titulo),
-    descricao: t.privado ? null : nulo(t.descricao),
+    descricao: t.privado ? null : nulo(textoComLinks(t.descricao)),
     local: null, data: t.data, hora_inicio: t.hora, data_fim: fim.data, hora_fim: fim.hora, fuso: t.hora ? fuso : null, repeticao: null,
   };
 }

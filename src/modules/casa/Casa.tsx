@@ -10,6 +10,7 @@ import { Navegador, SaltarPara } from '@/modules/calendarios/Navegador';
 import { Estante } from '@/modules/salvos/Estantes';
 import { dataCurta, diaCurto, diasEntre, diaValido, formatar, inicioDaSemana, maiuscula, sequencia, somarDias, type Dia } from '@/shared/datas';
 import { gravarLista, lerLista } from '@/shared/listas';
+import { TextoFormatado } from '@/shared/escrita/TextoFormatado';
 import { Abas, Botao, Campo, Cartao, Pagina, Selecao, Vazio } from '@/shared/ui';
 import { BotaoExcluir } from '@/shared/ui/BotaoExcluir';
 import { ListaEditavel } from '@/shared/ui/ListaEditavel';
@@ -395,8 +396,8 @@ function CartaoDaViagem({ viagem: v, checklists }: { viagem: Viagem; checklists:
         {datasDaViagem(v)}
         {dias !== null && dias > 0 && ` · ${dias === 1 ? 'falta 1 dia' : `faltam ${dias} dias`}`}
       </p>
-      {v.roteiro && <p className="mt-3 wrap-anywhere whitespace-pre-wrap">{v.roteiro}</p>}
-      {v.notas && <p className="mt-3 text-sm wrap-anywhere whitespace-pre-wrap text-secundario">{v.notas}</p>}
+      {v.roteiro && <TextoFormatado valor={v.roteiro} className="mt-3" />}
+      {v.notas && <TextoFormatado valor={v.notas} className="mt-3 text-sm text-secundario" />}
       <h3 className="mt-4 text-sm text-secundario">
         Bagagem e preparativos{bagagem.length > 0 && `: ${bagagem.filter((i) => i.feito).length} de ${bagagem.length}`}
       </h3>
